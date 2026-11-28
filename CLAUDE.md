@@ -114,10 +114,11 @@ In the table show:
 - Service or application name
 - Author
 - User
+- Integrity
+
 - Used CPU power in %
 - Real transferred data in (convert it properly to shortest print out using B, KiB, MiB, GiB, TiB)
 
-Yes, add the User column. Run elevated to see everything. Add integrity and elevation details. Verify processes. Show on table with OK or NOT OK icon.
 Order table by CPU power %.
 
 Table can be sorted by all headers.
