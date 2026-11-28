@@ -93,8 +93,8 @@ private:
     ProcessInfoList m_processes;
 };
 
-// View of the live processes for QML: sortable by every column (default CPU
-// usage, highest first) and filterable. Receives the scan results from the
+// View of the live processes for QML: sortable by every column (default
+// network traffic, highest first) and filterable. Receives the scan results from the
 // background scanner.
 class ProcessModel : public QSortFilterProxyModel
 {

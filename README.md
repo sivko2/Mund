@@ -93,7 +93,8 @@ Each scan checks all live processes; the table shows:
 | CPU | CPU usage since the previous scan, in % of all logical processors (the first scan shows the average since the process started) |
 | Network traffic | Network data sent + received by the process (TCP and UDP, IPv4 and IPv6, including local loopback traffic) since Mund started watching it, in the shortest unit with one decimal (e.g. `512 B`, `12.1 KiB`, `3.4 GiB`; B, KiB, MiB, GiB, TiB); hover for the exact number of bytes |
 
-- Rows are **ordered by CPU usage, highest first** by default. Click any column
+- Rows are **ordered by network traffic, highest first** by default (without
+  administrator rights traffic is unknown, so rows then fall back to name order). Click any column
   header to sort by it (text A→Z, numbers highest first); click it again to
   reverse. ▼/▲ marks the sort column. Unknown values (—) are always last;
   equal values are ordered by name. The order is updated after every scan.
@@ -364,7 +365,7 @@ Mund/
   **ThreatDetector** (`threatdetector.cpp`) sets the exclamation marks and
   **Firewall** (`firewall.cpp`) reports which processes are blocked. The result is sent with a
   queued signal to **ProcessModel** (`processmodel.cpp`) in the GUI thread, a
-  `QSortFilterProxyModel` QML singleton that sorts the rows (default CPU usage) and
+  `QSortFilterProxyModel` QML singleton that sorts the rows (default network traffic) and
   filters them by the search text. **Refresh now** wakes the scanner at once.
 - **AppSettings** is a C++ QML singleton holding the four settings (stored with
   `QSettings` in the registry). Its `settingsChanged()` signal is connected to
