@@ -25,7 +25,7 @@ Pack it as a simple graphical Windows 11 installer that also install the applica
 
 Implementation: Inno Setup script (installer/Mund.iss, built by the CMake target "installer"). Because a real Windows service runs in session 0 and cannot show a tray icon, Mund is installed into C:\Program Files\Mund and started elevated at every user logon by the Task Scheduler task \Mund (template installer/MundTask.xml). Uninstall and upgrade stop a running Mund.
 
-Don't show option to run Mund. Don't run after installation at all.
+Don't show option to run Mund. Always run Mund after installation, before the installer closes.
 
 ------------------
 

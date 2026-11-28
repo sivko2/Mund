@@ -280,8 +280,9 @@ installer:
   privileges", no time limit). Windows does not start elevated programs from the
   `Run` registry key; an older `Run` entry is removed on upgrade.
 
-The installer does not offer to start Mund when it finishes; Mund starts at the
-next sign-in (if autostart was selected) or from the Start menu.
+The installer starts Mund (2-second intro, then the tray) when the installation
+finishes, before the wizard closes; there is no checkbox for this. Afterwards
+Mund starts at each sign-in (if autostart was selected) or from the Start menu.
 
 Mund always runs with administrator rights (its manifest requests
 `requireAdministrator`), so starting it from the Start menu shows a UAC prompt.
