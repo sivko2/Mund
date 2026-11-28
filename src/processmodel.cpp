@@ -1,5 +1,11 @@
 #include "processmodel.h"
 
+#include "firewall.h"
+#include "processsecurity.h"
+
+#include <iterator>
+
+#include <QCoreApplication>
 #include <QHash>
 #include <QLocale>
 #include <QQmlEngine>
@@ -9,6 +15,24 @@ namespace
 
 // Text shown for values Windows does not reveal
 constexpr char UNKNOWN_TEXT[] = "—";
+
+// Number of bytes in one KiB (and of each unit in the next one)
+constexpr double BYTES_PER_KIB = 1024.0;
+
+// Units of network traffic, from bytes up to tebibytes
+constexpr const char *TRAFFIC_UNITS[] = {"B", "KiB", "MiB", "GiB", "TiB"};
+
+// Number of network traffic units
+constexpr int TRAFFIC_UNIT_COUNT = static_cast<int>(std::size(TRAFFIC_UNITS));
+
+// Windows processes whose traffic Mund never blocks: blocking them could
+// make Windows unusable (lower case executable names)
+constexpr const char *CRITICAL_EXECUTABLES[] = {
+    "lsass.exe", "lsaiso.exe", "csrss.exe", "smss.exe", "wininit.exe", "services.exe", "winlogon.exe",
+};
+
+// Number of threat levels (ThreatLevel::None up to ThreatLevel::Malicious)
+constexpr int THREAT_LEVEL_COUNT = static_cast<int>(ThreatLevel::Malicious) + 1;
 
 /*
  * Formats a CPU usage value for the table.
@@ -29,21 +53,61 @@ QString formatCpu(double percent)
 }
 
 /*
- * Formats a network traffic amount for the table.
+ * Formats a network traffic amount for the table in the shortest form: the
+ * largest binary unit (B, KiB, MiB, GiB, TiB) that keeps the number below
+ * 1024, with one decimal (whole bytes below 1 KiB).
  *
  * Parameters:
  * - kib: Amount in KiB, or PROCESS_VALUE_UNKNOWN.
  *
- * Returns: Text such as "12,345 KiB", or a dash when unknown.
+ * Returns: Text such as "512 B", "12.1 KiB" or "3.4 GiB", or a dash when
+ * unknown.
  */
-QString formatKiB(double kib)
+QString formatTraffic(double kib)
 {
     if (kib < 0.0)
     {
         return QString::fromUtf8(UNKNOWN_TEXT);
     }
 
-    return QStringLiteral("%1 KiB").arg(QLocale().toString(static_cast<qint64>(kib + 0.5)));
+    const double bytes = kib * BYTES_PER_KIB;
+
+    if (bytes < BYTES_PER_KIB)
+    {
+        return QStringLiteral("%1 B").arg(static_cast<qint64>(bytes + 0.5));
+    }
+
+    double value = bytes / BYTES_PER_KIB;
+    int unit = 1;
+
+    // Moves up while the value, rounded to one decimal, would reach 1024
+    // (1023.96 KiB is shown as "1.0 MiB", not "1024.0 KiB").
+    while (unit < TRAFFIC_UNIT_COUNT - 1 && value >= BYTES_PER_KIB - 0.05)
+    {
+        value /= BYTES_PER_KIB;
+        ++unit;
+    }
+
+    return QStringLiteral("%1 %2").arg(QLocale().toString(value, 'f', 1),
+                                       QLatin1String(TRAFFIC_UNITS[unit]));
+}
+
+/*
+ * Formats an exact network traffic amount for the tooltip.
+ *
+ * Parameters:
+ * - kib: Amount in KiB, or PROCESS_VALUE_UNKNOWN.
+ *
+ * Returns: Text such as "12,345 bytes", or an empty string when unknown.
+ */
+QString formatTrafficBytes(double kib)
+{
+    if (kib < 0.0)
+    {
+        return QString();
+    }
+
+    return QStringLiteral("%1 bytes").arg(QLocale().toString(static_cast<qint64>(kib * BYTES_PER_KIB + 0.5)));
 }
 
 /*
@@ -272,7 +336,7 @@ QVariant ProcessListModel::data(const QModelIndex &index, int role) const
             return formatCpu(info.cpuPercent);
 
         case NetworkColumn:
-            return formatKiB(info.networkKiB);
+            return formatTraffic(info.networkKiB);
 
         default:
             return QVariant();
@@ -295,6 +359,9 @@ QVariant ProcessListModel::data(const QModelIndex &index, int role) const
 
         case VerifiedColumn:
             return info.verifyDetail;
+
+        case NetworkColumn:
+            return formatTrafficBytes(info.networkKiB);
 
         default:
             return QString();
@@ -349,6 +416,18 @@ QVariant ProcessListModel::data(const QModelIndex &index, int role) const
 
     case VerifyStatusRole:
         return static_cast<int>(info.verifyStatus);
+
+    case ThreatLevelRole:
+        return static_cast<int>(info.threatLevel);
+
+    case ThreatDetailRole:
+        return info.threatFindings.join(QLatin1Char('\n'));
+
+    case FirewallBlockedRole:
+        return info.firewallBlocked;
+
+    case ProcessNameRole:
+        return info.name;
 
     default:
         return QVariant();
@@ -419,6 +498,10 @@ QHash<int, QByteArray> ProcessListModel::roleNames() const
     names.insert(ServiceRole, "isService");
     names.insert(NumericRole, "numeric");
     names.insert(VerifyStatusRole, "verifyStatus");
+    names.insert(ThreatLevelRole, "threatLevel");
+    names.insert(ThreatDetailRole, "threatDetail");
+    names.insert(FirewallBlockedRole, "firewallBlocked");
+    names.insert(ProcessNameRole, "processName");
 
     return names;
 }
@@ -487,6 +570,52 @@ void ProcessListModel::setProcesses(const ProcessInfoList &processes)
 }
 
 /*
+ * Finds the row of a process.
+ *
+ * Parameters:
+ * - pid: Process identifier.
+ * - info: Receives the process.
+ *
+ * Returns: True when the process is in the table.
+ */
+bool ProcessListModel::processByPid(quint32 pid, ProcessInfo &info) const
+{
+    for (const ProcessInfo &process : m_processes)
+    {
+        if (process.pid == pid)
+        {
+            info = process;
+
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/*
+ * Updates the firewall state of a process right after it was changed (the
+ * next scan confirms it).
+ *
+ * Parameters:
+ * - pid: Process identifier.
+ * - blocked: 1 when blocked, 0 when not.
+ */
+void ProcessListModel::setFirewallBlocked(quint32 pid, int blocked)
+{
+    for (int row = 0; row < m_processes.size(); ++row)
+    {
+        if (m_processes.at(row).pid == pid)
+        {
+            m_processes[row].firewallBlocked = blocked;
+            emit dataChanged(index(row, 0), index(row, ColumnCount - 1), {FirewallBlockedRole});
+
+            return;
+        }
+    }
+}
+
+/*
  * Creates the proxy model, sorted by CPU usage (highest first). The order is
  * kept up to date after every scan.
  *
@@ -496,8 +625,15 @@ void ProcessListModel::setProcesses(const ProcessInfoList &processes)
 ProcessModel::ProcessModel(QObject *parent_ptr)
     : QSortFilterProxyModel(parent_ptr),
       m_sort_column(ProcessListModel::CpuColumn),
-      m_sort_descending(true)
+      m_sort_descending(true),
+      m_flagged_only(false),
+      m_flagged_count(0)
 {
+    for (int i = 0; i < THREAT_LEVEL_COUNT; ++i)
+    {
+        m_threat_counts.append(0);
+    }
+
     setSourceModel(&m_source);
     setSortRole(ProcessListModel::SortRole);
     setSortCaseSensitivity(Qt::CaseInsensitive);
@@ -612,6 +748,85 @@ bool ProcessModel::sortDescending() const
 }
 
 /*
+ * Returns how many processes the last scan flagged per threat level.
+ *
+ * Returns: Counts indexed by threat level (0 none, 1 green, 2 yellow,
+ * 3 magenta, 4 red).
+ */
+QVariantList ProcessModel::threatCounts() const
+{
+    return m_threat_counts;
+}
+
+/*
+ * Returns how many processes the last scan flagged.
+ *
+ * Returns: Number of processes with any threat finding.
+ */
+int ProcessModel::flaggedCount() const
+{
+    return m_flagged_count;
+}
+
+/*
+ * Tells whether only flagged processes are shown.
+ *
+ * Returns: True when processes without a threat finding are hidden.
+ */
+bool ProcessModel::flaggedOnly() const
+{
+    return m_flagged_only;
+}
+
+/*
+ * Shows only flagged processes, or all processes.
+ *
+ * Parameters:
+ * - flagged_only: True to hide processes without a threat finding.
+ */
+void ProcessModel::setFlaggedOnly(bool flagged_only)
+{
+    if (flagged_only == m_flagged_only)
+    {
+        return;
+    }
+
+    beginFilterChange();
+    m_flagged_only = flagged_only;
+    endFilterChange(QSortFilterProxyModel::Direction::Rows);
+    emit flaggedOnlyChanged();
+}
+
+/*
+ * Decides whether a row is shown: with "flagged only" it must have a threat
+ * finding, and its cells or threat findings must contain the filter text.
+ *
+ * Parameters:
+ * - source_row: Row in the source model.
+ * - source_parent: Parent index (always invalid for the table).
+ *
+ * Returns: True when the row is shown.
+ */
+bool ProcessModel::filterAcceptsRow(int source_row, const QModelIndex &source_parent) const
+{
+    const QModelIndex name_index = m_source.index(source_row, ProcessListModel::NameColumn);
+
+    if (m_flagged_only && m_source.data(name_index, ProcessListModel::ThreatLevelRole).toInt() == 0)
+    {
+        return false;
+    }
+
+    if (QSortFilterProxyModel::filterAcceptsRow(source_row, source_parent))
+    {
+        return true;
+    }
+
+    return m_source.data(name_index, ProcessListModel::ThreatDetailRole)
+        .toString()
+        .contains(m_filter_text, Qt::CaseInsensitive);
+}
+
+/*
  * Sorts by a column (clicked table header). Clicking the current sort column
  * reverses the direction; a new column starts A to Z for text and highest
  * first for numbers.
@@ -714,6 +929,95 @@ bool ProcessModel::lessThan(const QModelIndex &source_left, const QModelIndex &s
 }
 
 /*
+ * Tells why the traffic of a process cannot be blocked or unblocked.
+ *
+ * Parameters:
+ * - pid: Process identifier.
+ *
+ * Returns: Reason for the user, or an empty string when it is allowed.
+ */
+QString ProcessModel::blockRestriction(quint32 pid) const
+{
+    ProcessInfo info;
+
+    if (!m_source.processByPid(pid, info))
+    {
+        return tr("The process has ended");
+    }
+
+    if (pid == static_cast<quint32>(QCoreApplication::applicationPid()))
+    {
+        return tr("Mund does not block itself");
+    }
+
+    if (info.path.isEmpty())
+    {
+        return tr("Windows does not reveal the executable of this process");
+    }
+
+    const QString exe_name = info.exeName.toLower();
+
+    for (const char *name_ptr : CRITICAL_EXECUTABLES)
+    {
+        if (exe_name == QLatin1String(name_ptr))
+        {
+            return tr("Critical Windows process - blocking it could make Windows unusable");
+        }
+    }
+
+    if (!isCurrentProcessElevated())
+    {
+        return tr("Changing the Windows firewall requires administrator rights");
+    }
+
+    return QString();
+}
+
+/*
+ * Blocks or unblocks all network traffic of a process with the Windows
+ * firewall. Services of a shared service host (svchost.exe) are blocked one
+ * by one, never the whole host.
+ *
+ * Parameters:
+ * - pid: Process identifier.
+ * - blocked: True to block, false to unblock.
+ *
+ * Returns: Map with "ok" (bool) and "message" (text for the user).
+ */
+QVariantMap ProcessModel::setTrafficBlocked(quint32 pid, bool blocked)
+{
+    QVariantMap result;
+    const QString restriction = blockRestriction(pid);
+
+    if (!restriction.isEmpty())
+    {
+        result.insert(QStringLiteral("ok"), false);
+        result.insert(QStringLiteral("message"), restriction);
+
+        return result;
+    }
+
+    ProcessInfo info;
+    m_source.processByPid(pid, info);
+    const QString name = info.name.isEmpty() ? info.exeName : info.name;
+    QString message;
+    const bool ok = blocked ? Firewall::block(info.path, info.serviceKeys, name, message)
+                            : Firewall::unblock(info.path, info.serviceKeys, message);
+
+    if (ok)
+    {
+        m_source.setFirewallBlocked(pid, blocked ? 1 : 0);
+    }
+
+    // The next scan reads the firewall rules again and confirms the state.
+    emit refreshRequested();
+    result.insert(QStringLiteral("ok"), ok);
+    result.insert(QStringLiteral("message"), QStringLiteral("%1: %2").arg(name, message));
+
+    return result;
+}
+
+/*
  * Asks the background scanner for an immediate scan.
  */
 void ProcessModel::refresh()
@@ -731,5 +1035,26 @@ void ProcessModel::updateProcesses(const ProcessInfoList &processes)
 {
     m_source.setProcesses(processes);
     m_last_scan_time = QDateTime::currentDateTime();
+
+    QList<int> counts(THREAT_LEVEL_COUNT, 0);
+
+    for (const ProcessInfo &info : processes)
+    {
+        counts[static_cast<int>(info.threatLevel)] += 1;
+    }
+
+    m_threat_counts.clear();
+    m_flagged_count = 0;
+
+    for (int i = 0; i < THREAT_LEVEL_COUNT; ++i)
+    {
+        m_threat_counts.append(counts.at(i));
+
+        if (i > 0)
+        {
+            m_flagged_count += counts.at(i);
+        }
+    }
+
     emit processesUpdated();
 }

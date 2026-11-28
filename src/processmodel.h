@@ -8,6 +8,8 @@
 #include <QAbstractTableModel>
 #include <QDateTime>
 #include <QSortFilterProxyModel>
+#include <QVariantList>
+#include <QVariantMap>
 #include <QtQml/qqmlregistration.h>
 
 class QJSEngine;
@@ -56,7 +58,19 @@ public:
         NumericRole,
 
         // Verification result (-1 unknown, 0 NOT OK, 1 OK)
-        VerifyStatusRole
+        VerifyStatusRole,
+
+        // Threat level (0 none, 1 green, 2 yellow, 3 magenta, 4 red)
+        ThreatLevelRole,
+
+        // Findings of the threat detector, one per line
+        ThreatDetailRole,
+
+        // Firewall state (-1 unknown, 0 not blocked, 1 blocked)
+        FirewallBlockedRole,
+
+        // Service or application name (same in every column)
+        ProcessNameRole
     };
 
     explicit ProcessListModel(QObject *parent_ptr = nullptr);
@@ -71,6 +85,8 @@ public:
     QHash<int, QByteArray> roleNames() const override;
 
     void setProcesses(const ProcessInfoList &processes);
+    bool processByPid(quint32 pid, ProcessInfo &info) const;
+    void setFirewallBlocked(quint32 pid, int blocked);
 
 private:
     // Current rows
@@ -91,6 +107,9 @@ class ProcessModel : public QSortFilterProxyModel
     Q_PROPERTY(QString filterText READ filterText WRITE setFilterText NOTIFY filterTextChanged)
     Q_PROPERTY(int sortColumnIndex READ sortColumnIndex NOTIFY sortChanged)
     Q_PROPERTY(bool sortDescending READ sortDescending NOTIFY sortChanged)
+    Q_PROPERTY(QVariantList threatCounts READ threatCounts NOTIFY processesUpdated)
+    Q_PROPERTY(int flaggedCount READ flaggedCount NOTIFY processesUpdated)
+    Q_PROPERTY(bool flaggedOnly READ flaggedOnly WRITE setFlaggedOnly NOTIFY flaggedOnlyChanged)
 
 public:
     static ProcessModel *instance();
@@ -105,7 +124,15 @@ public:
     int sortColumnIndex() const;
     bool sortDescending() const;
 
+    QVariantList threatCounts() const;
+    int flaggedCount() const;
+
+    bool flaggedOnly() const;
+    void setFlaggedOnly(bool flagged_only);
+
     Q_INVOKABLE void sortByColumn(int column);
+    Q_INVOKABLE QString blockRestriction(quint32 pid) const;
+    Q_INVOKABLE QVariantMap setTrafficBlocked(quint32 pid, bool blocked);
     Q_INVOKABLE void refresh();
 
 public slots:
@@ -121,10 +148,14 @@ signals:
     // Emitted when the sort column or direction changes.
     void sortChanged();
 
+    // Emitted when showing only flagged processes is switched on or off.
+    void flaggedOnlyChanged();
+
     // Emitted when the user asks for an immediate scan.
     void refreshRequested();
 
 protected:
+    bool filterAcceptsRow(int source_row, const QModelIndex &source_parent) const override;
     bool lessThan(const QModelIndex &source_left, const QModelIndex &source_right) const override;
 
 private:
@@ -144,4 +175,13 @@ private:
 
     // True when sorted from highest to lowest (Z to A for text)
     bool m_sort_descending;
+
+    // True when only processes with a threat finding are shown
+    bool m_flagged_only;
+
+    // Number of processes per threat level (index = ThreatLevel value)
+    QVariantList m_threat_counts;
+
+    // Number of processes with any threat finding
+    int m_flagged_count;
 };

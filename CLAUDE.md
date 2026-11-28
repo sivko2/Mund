@@ -108,15 +108,129 @@ Check all live processes.
 
 List them on main app window inside a table.
 
+If the table is empty, don't show any text inside it.
+
 In the table show:
 - Service or application name
 - Author
+- User
 - Used CPU power in %
-- Transferred data in KiB
+- Real transferred data in (convert it properly to shortest print out using B, KiB, MiB, GiB, TiB)
 
+Yes, add the User column. Run elevated to see everything. Add integrity and elevation details. Verify processes. Show on table with OK or NOT OK icon.
 Order table by CPU power %.
 
 Table can be sorted by all headers.
+
+Check if author and users oin the list are legit. Mark their service/application names YELLOW exclamination mark icon.
+
+Check if application/service names and owners are the detected as employee monitoring/ insider threat apps. They need to be marked with MAGENTA exclamination mark icon. The following ones are candidates: 
+- Teramind, 
+- ActivTrak, 
+- Veriato (formerly Spector 360), 
+- InterGuard, 
+- StaffCop, 
+- Controlio, 
+- Kickidler, 
+- CurrentWare, 
+- Hubstaff, 
+- Time Doctor, 
+- DeskTime, 
+- Insightful (Workpuls), 
+- WorkTime, 
+- Work Examiner, 
+- Monitask, 
+- Mipko Employee Monitor, and
+- Proofpoint ITM (ObserveIT).
+
+Check if application/service names and owners are the detected as schools and parental control apps. They need to be marked with GREEN exclamination mark icon. The following ones are candidates: 
+- GoGuardian, 
+- Securly, 
+- Lightspeed, 
+- NetSupport School, 
+- LanSchool, 
+- Impero, 
+- Qustodio, 
+- Net Nanny, 
+- Kaspersky Safe Kids, and
+- Norton Family.
+
+Check if application/service names and owners are the stalkerware apps. They need to be marked with RED exclamination mark icon. The following ones are candidates: 
+- efog, 
+- Elite Keylogger, 
+- Actual Keylogger, 
+- Ardamax, 
+- Revealer, 
+- Perfect Keylogger, 
+- All In One Keylogger, 
+- Spyrix, 
+- Spytector, 
+- Realtime-Spy, 
+- SniperSpy,
+- WebWatcher, 
+- Spytech SpyAgent, 
+- NetVizor, 
+- Wolfeye, 
+- iKeyMonitor, 
+- Hoverwatch, 
+- KidLogger, and
+- FlexiSPY.
+
+Check if application/service names and owners are the fraudster and criminal tooling apps. They need to be marked with RED exclamination mark icon. The following ones are candidates:
+- NetSupport RAT, 
+- Remcos, 
+- AsyncRAT,
+- DcRAT, 
+- Quasar, 
+- njRAT, 
+- NanoCore, 
+- DarkComet, 
+- XWorm, 
+- Warzone
+- Ave Maria,
+- NetWire,
+- Dridex, 
+- QakBot, 
+- IcedID, 
+- TrickBot, 
+- Ursnif, 
+- Emotet,
+- Agent Tesla, 
+- FormBook, 
+- Lumma, and 
+- RedLine.
+
+Additionally check for the following application/service impersonations:
+- AnyDesk, 
+- TeamViewer, 
+- UltraViewer, 
+- Ammyy Admin, 
+- ScreenConnect,
+- ConnectWise Control
+- Splashtop, 
+- Supremo, 
+- RustDesk, 
+- LogMeIn, 
+- Atera, 
+- MeshAgent,
+- MeshCentral, 
+- NetSupport Manager, and 
+- Remote Utilities.
+
+To tell them apart on a machine:
+- Services: Get-CimInstance Win32_Service | select Name,DisplayName,PathName,StartName,StartMode. Look for binaries outside C:\Windows and C:\Program Files, and for generic or misspelled display names.
+- Persistence: Sysinternals Autoruns covers services, scheduled tasks, WMI, and Run keys. Fraudsters often use scheduled tasks and HKCU\...\Run instead of real services.
+- Ownership: a corporate agent is normally pushed by GPO/Intune/MECM, code-signed by the vendor, and disclosed in an acceptable-use policy. Covert tools tend to be unsigned or self-signed, hide their tray icon, and use random or system-like names.
+
+
+PROTECTION ACTIONS
+==================
+
+On each row inside the main app table, add pop-up menu to:
+- Block traffic if application or service is not blocked by Windows firewall
+- Unblock traffic if application or service is already blocked by Windows firewall
+
+Block traffic action adds the selected application to the blocked list in Windows firewall. Unblock traffic action removes the selected application from the blocked list in Windows firewall.
 
 
 C/C++ CODINGS STANDARD

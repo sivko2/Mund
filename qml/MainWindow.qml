@@ -30,9 +30,75 @@ ApplicationWindow {
     title: AppInfo.name
     color: Theme.background
 
+    // Result of the last block / unblock action shown in the footer
+    property string actionMessage: ""
+    property bool actionOk: true
+
     onClosing: function (close) {
         close.accepted = false;
         window.hide();
+    }
+
+    // Shows the result of a protection action for a few seconds.
+    function showActionResult(result) {
+        window.actionOk = result.ok;
+        window.actionMessage = result.message;
+        actionMessageTimer.restart();
+    }
+
+    Timer {
+        id: actionMessageTimer
+        interval: 8000
+        onTriggered: window.actionMessage = ""
+    }
+
+    // Protection actions of a table row (right click)
+    Menu {
+        id: rowMenu
+
+        // Process the menu was opened for
+        property int pid: 0
+        property string processName: ""
+        property int blocked: -1
+
+        // Why the action is not allowed (empty when allowed)
+        property string restriction: ""
+
+        function openFor(pid, name, blocked, x, y) {
+            rowMenu.pid = pid;
+            rowMenu.processName = name;
+            rowMenu.blocked = blocked;
+            rowMenu.restriction = ProcessModel.blockRestriction(pid);
+            rowMenu.popup(window.contentItem, x, y);
+        }
+
+        MenuItem {
+            text: rowMenu.processName
+            enabled: false
+            font.bold: true
+        }
+        MenuSeparator {}
+        MenuItem {
+            text: qsTr("Block traffic")
+            visible: rowMenu.blocked !== 1
+            height: visible ? implicitHeight : 0
+            enabled: rowMenu.restriction.length === 0
+            onTriggered: window.showActionResult(ProcessModel.setTrafficBlocked(rowMenu.pid, true))
+        }
+        MenuItem {
+            text: qsTr("Unblock traffic")
+            visible: rowMenu.blocked === 1
+            height: visible ? implicitHeight : 0
+            enabled: rowMenu.restriction.length === 0
+            onTriggered: window.showActionResult(ProcessModel.setTrafficBlocked(rowMenu.pid, false))
+        }
+        MenuItem {
+            text: rowMenu.restriction
+            visible: rowMenu.restriction.length > 0
+            height: visible ? implicitHeight : 0
+            enabled: false
+            font.pixelSize: 11
+        }
     }
 
     ColumnLayout {
@@ -111,14 +177,57 @@ ApplicationWindow {
             }
             Label {
                 text: ProcessModel.filterText.length > 0
+                      || ProcessModel.flaggedOnly
                       ? qsTr("%1 of %2").arg(processTable.rows).arg(ProcessModel.processCount)
                       : ProcessModel.processCount
                 color: Theme.textMuted
             }
+
+            // Number of flagged processes per threat colour (red first)
+            Repeater {
+                model: [4, 3, 2, 1]
+
+                delegate: RowLayout {
+                    id: legendItem
+
+                    required property int modelData
+
+                    readonly property int count: ProcessModel.threatCounts[modelData] || 0
+
+                    visible: count > 0
+                    spacing: 4
+                    Layout.leftMargin: 6
+
+                    Image {
+                        source: Theme.threatIcons[legendItem.modelData]
+                        sourceSize: Qt.size(16, 16)
+                        Layout.preferredWidth: 16
+                        Layout.preferredHeight: 16
+                    }
+                    Label {
+                        text: legendItem.count
+                        color: Theme.text
+                        font.bold: true
+                    }
+
+                    HoverHandler {
+                        id: legendHover
+                    }
+
+                    ToolTip.visible: legendHover.hovered
+                    ToolTip.delay: 300
+                    ToolTip.text: Theme.threatNames[legendItem.modelData]
+                }
+            }
             Item { Layout.fillWidth: true }
+            CheckBox {
+                text: qsTr("Flagged only")
+                checked: ProcessModel.flaggedOnly
+                onToggled: ProcessModel.flaggedOnly = checked
+            }
             TextField {
                 id: searchField
-                placeholderText: qsTr("Search name, author, user, OK…")
+                placeholderText: qsTr("Search name, author, user, finding…")
                 Layout.preferredWidth: 260
                 text: ProcessModel.filterText
                 onTextEdited: ProcessModel.filterText = text
@@ -242,6 +351,10 @@ ApplicationWindow {
                         required property string path
                         required property string toolTip
                         required property int verifyStatus
+                        required property int threatLevel
+                        required property string threatDetail
+                        required property int firewallBlocked
+                        required property string processName
 
                         implicitHeight: 30
                         color: processTable.hoveredRow === row
@@ -253,6 +366,15 @@ ApplicationWindow {
                             anchors.leftMargin: 12
                             anchors.rightMargin: 12
                             spacing: 6
+
+                            // Exclamation mark of a flagged process in the Name column
+                            Image {
+                                visible: cell.column === 0 && cell.threatLevel > 0
+                                source: cell.threatLevel > 0 ? Theme.threatIcons[cell.threatLevel] : ""
+                                sourceSize: Qt.size(16, 16)
+                                Layout.preferredWidth: 16
+                                Layout.preferredHeight: 16
+                            }
 
                             // OK / NOT OK icon of the Verified column
                             Image {
@@ -291,6 +413,34 @@ ApplicationWindow {
                                     font.pixelSize: 10
                                 }
                             }
+
+                            // Tag of a process blocked by the Windows firewall
+                            Rectangle {
+                                visible: cell.column === 0 && cell.firewallBlocked === 1
+                                radius: 3
+                                color: Theme.danger
+                                implicitWidth: blockedLabel.implicitWidth + 10
+                                implicitHeight: blockedLabel.implicitHeight + 2
+
+                                Label {
+                                    id: blockedLabel
+                                    anchors.centerIn: parent
+                                    text: qsTr("blocked")
+                                    color: Theme.surface
+                                    font.pixelSize: 10
+                                    font.bold: true
+                                }
+                            }
+                        }
+
+                        // Right click opens the protection actions of the row
+                        TapHandler {
+                            acceptedButtons: Qt.RightButton
+                            onTapped: function (eventPoint) {
+                                const position = cell.mapToItem(window.contentItem, eventPoint.position);
+                                rowMenu.openFor(Number(cell.pid), cell.processName, cell.firewallBlocked,
+                                                position.x, position.y);
+                            }
                         }
 
                         HoverHandler {
@@ -311,19 +461,13 @@ ApplicationWindow {
                                       ? cell.display + "\n"
                                         + qsTr("Process: %1 (PID %2)").arg(cell.exeName).arg(cell.pid)
                                         + (cell.path.length > 0 ? "\n" + cell.path : "")
+                                        + (cell.threatLevel > 0
+                                           ? "\n\n" + Theme.threatNames[cell.threatLevel] + ":\n• "
+                                             + cell.threatDetail.split("\n").join("\n• ")
+                                           : "")
                                       : cell.toolTip
                     }
 
-                    Label {
-                        anchors.centerIn: parent
-                        visible: processTable.rows === 0
-                        text: ProcessModel.processCount === 0
-                              ? (AppSettings.protectionEnabled
-                                 ? qsTr("Scanning live processes…")
-                                 : qsTr("Protection is off - abuse detection is on hold"))
-                              : qsTr("No process matches \"%1\"").arg(ProcessModel.filterText)
-                        color: Theme.textMuted
-                    }
                 }
             }
         }
@@ -333,7 +477,17 @@ ApplicationWindow {
             Layout.fillWidth: true
             spacing: 8
 
+            // Result of the last block / unblock action (shown for a while)
             Label {
+                visible: window.actionMessage.length > 0
+                text: window.actionMessage
+                color: window.actionOk ? Theme.ok : Theme.danger
+                font.bold: true
+                elide: Text.ElideRight
+                Layout.fillWidth: true
+            }
+            Label {
+                visible: window.actionMessage.length === 0
                 text: !AppSettings.protectionEnabled
                       ? (ProcessModel.processCount === 0
                          ? qsTr("Protection off - abuse detection on hold")

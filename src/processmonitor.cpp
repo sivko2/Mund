@@ -16,6 +16,10 @@ constexpr DWORD IDLE_PROCESS_PID = 0;
 // Process identifier of the Windows kernel (System)
 constexpr DWORD SYSTEM_PROCESS_PID = 4;
 
+// Longest time the firewall rules are reused before they are read again
+// (they are also read again right after Mund changes them)
+constexpr qint64 FIREWALL_REFRESH_MS = 5000;
+
 // Author shown for the kernel processes that have no executable file
 constexpr char KERNEL_AUTHOR[] = "Microsoft Corporation";
 
@@ -100,8 +104,17 @@ ProcessMonitor::ProcessMonitor()
     : m_processor_count(qMax(1, static_cast<int>(GetActiveProcessorCount(ALL_PROCESSOR_GROUPS)))),
       m_previous_wall_time(0),
       m_previous_idle_time(0),
-      m_network_start_tried(false)
+      m_network_start_tried(false),
+      m_firewall_readable(false),
+      m_own_pid(static_cast<quint32>(GetCurrentProcessId()))
 {
+    wchar_t own_path[MAX_PATH * 4];
+    const DWORD length = GetModuleFileNameW(nullptr, own_path, static_cast<DWORD>(std::size(own_path)));
+
+    if (length > 0 && length < std::size(own_path))
+    {
+        m_own_path = QString::fromWCharArray(own_path, static_cast<int>(length));
+    }
 }
 
 /*
@@ -122,7 +135,17 @@ ProcessInfoList ProcessMonitor::collect()
 
     const bool network_active = m_network_monitor.isActive();
     const QHash<quint32, quint64> network_bytes = m_network_monitor.takeBytes();
-    const QHash<quint32, QStringList> services = serviceNamesByPid();
+    QHash<quint32, QStringList> service_keys;
+    const QHash<quint32, QStringList> services = serviceNamesByPid(service_keys);
+
+    // Firewall rules change rarely; reading them takes a moment.
+    if (Firewall::takeChanged() || !m_firewall_timer.isValid()
+        || m_firewall_timer.elapsed() >= FIREWALL_REFRESH_MS)
+    {
+        m_blocked_keys = Firewall::readBlockedKeys(&m_firewall_readable);
+        m_firewall_timer.start();
+    }
+
     m_security.beginScan();
     const quint64 wall_time = currentWallTime();
     const quint64 wall_delta = wall_time - m_previous_wall_time;
@@ -145,6 +168,7 @@ ProcessInfoList ProcessMonitor::collect()
     {
         ProcessInfo info;
         info.pid = entry.th32ProcessID;
+        info.parentPid = entry.th32ParentProcessID;
         info.exeName = QString::fromWCharArray(entry.szExeFile);
 
         if (info.pid == IDLE_PROCESS_PID)
@@ -253,6 +277,7 @@ ProcessInfoList ProcessMonitor::collect()
         {
             info.isService = true;
             info.name = service_names->join(QStringLiteral(", "));
+            info.serviceKeys = service_keys.value(info.pid);
         }
 
         // Processes created by the kernel itself have no executable file
@@ -279,6 +304,23 @@ ProcessInfoList ProcessMonitor::collect()
 
         m_security.inspect(info, process, kernel_process, info.author);
 
+        // Mund knows its own executable: the row of the running Mund process
+        // is legitimate even when the build is not code-signed.
+        if (info.pid == m_own_pid && !m_own_path.isEmpty()
+            && info.path.compare(m_own_path, Qt::CaseInsensitive) == 0
+            && info.verifyStatus != VerifyStatus::Ok)
+        {
+            info.verifyStatus = VerifyStatus::Ok;
+            info.trustError = 0;
+            info.verifyDetail = QStringLiteral("Mund - this application (the running Mund process "
+                                               "itself; this build is not code-signed)");
+        }
+
+        if (m_firewall_readable && !info.path.isEmpty())
+        {
+            info.firewallBlocked = Firewall::isBlocked(m_blocked_keys, info.path, info.serviceKeys) ? 1 : 0;
+        }
+
         if (process != nullptr)
         {
             CloseHandle(process);
@@ -294,6 +336,7 @@ ProcessInfoList ProcessMonitor::collect()
     }
 
     CloseHandle(snapshot);
+    m_threat_detector.analyze(processes);
 
     m_previous_samples = samples;
     m_previous_network_totals = network_totals;
@@ -380,10 +423,14 @@ const ProcessMonitor::VersionStrings &ProcessMonitor::versionStrings(const QStri
 /*
  * Lists the running Windows services grouped by their host process.
  *
+ * Parameters:
+ * - service_keys: Receives the service names (keys), e.g. "Dnscache", keyed
+ *   by process identifier, in the same order as the display names.
+ *
  * Returns: Service display names keyed by process identifier (empty when the
  * service control manager cannot be opened).
  */
-QHash<quint32, QStringList> ProcessMonitor::serviceNamesByPid()
+QHash<quint32, QStringList> ProcessMonitor::serviceNamesByPid(QHash<quint32, QStringList> &service_keys)
 {
     QHash<quint32, QStringList> result;
     SC_HANDLE manager = OpenSCManagerW(nullptr, nullptr, SC_MANAGER_ENUMERATE_SERVICE);
@@ -429,6 +476,7 @@ QHash<quint32, QStringList> ProcessMonitor::serviceNamesByPid()
             if (pid != 0)
             {
                 result[pid].append(QString::fromWCharArray(services_ptr[i].lpDisplayName));
+                service_keys[pid].append(QString::fromWCharArray(services_ptr[i].lpServiceName));
             }
         }
     }

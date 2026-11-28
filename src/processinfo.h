@@ -6,6 +6,7 @@
 #include <QList>
 #include <QMetaType>
 #include <QString>
+#include <QStringList>
 
 // Value used for CPU usage when Windows denies access to the process, and for
 // network traffic when it cannot be measured (no administrator rights)
@@ -16,6 +17,9 @@ constexpr int PROCESS_INTEGRITY_UNKNOWN = -1;
 
 // Elevation state used when the process token cannot be read
 constexpr int PROCESS_ELEVATION_UNKNOWN = -1;
+
+// Firewall state used when the firewall rules cannot be read
+constexpr int PROCESS_FIREWALL_UNKNOWN = -1;
 
 // Result of verifying a process (executable signature and account).
 enum class VerifyStatus : int
@@ -30,11 +34,34 @@ enum class VerifyStatus : int
     Ok = 1
 };
 
+// Threat category of a process found by the threat detector, ordered by
+// severity (the table shows the icon of the most severe finding).
+enum class ThreatLevel : int
+{
+    // Nothing suspicious found
+    None = 0,
+
+    // School or parental control app (GREEN exclamation mark)
+    Parental = 1,
+
+    // Author or user is not legitimate (YELLOW exclamation mark)
+    Suspicious = 2,
+
+    // Employee monitoring or insider threat app (MAGENTA exclamation mark)
+    Monitoring = 3,
+
+    // Stalkerware, criminal tooling or impersonation (RED exclamation mark)
+    Malicious = 4
+};
+
 // Snapshot of one live process at the time of a scan.
 struct ProcessInfo
 {
     // Process identifier
     quint32 pid = 0;
+
+    // Identifier of the process that created this one (may be reused)
+    quint32 parentPid = 0;
 
     // Service display name(s) or application name (file description)
     QString name;
@@ -50,6 +77,13 @@ struct ProcessInfo
 
     // True when the process hosts one or more Windows services
     bool isService = false;
+
+    // Names (keys) of the hosted Windows services, e.g. "Dnscache"
+    QStringList serviceKeys;
+
+    // 1 when a Windows firewall rule blocks the application (or one of its
+    // services), 0 when not, or PROCESS_FIREWALL_UNKNOWN
+    int firewallBlocked = PROCESS_FIREWALL_UNKNOWN;
 
     // CPU usage since the previous scan in percent of all logical
     // processors, or PROCESS_VALUE_UNKNOWN
@@ -80,6 +114,19 @@ struct ProcessInfo
 
     // Explanation of the verification result
     QString verifyDetail;
+
+    // Trust error (HRESULT) of a failed signature check, or 0 when the
+    // executable is validly signed or could not be checked
+    quint32 trustError = 0;
+
+    // True when the executable was deleted after the process started
+    bool fileMissing = false;
+
+    // Most severe finding of the threat detector
+    ThreatLevel threatLevel = ThreatLevel::None;
+
+    // Findings of the threat detector, one line each
+    QStringList threatFindings;
 
     // Network data sent plus received (TCP and UDP, IPv4 and IPv6) since
     // Mund started watching the process, in KiB, or PROCESS_VALUE_UNKNOWN

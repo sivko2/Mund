@@ -34,6 +34,26 @@ QtObject {
     readonly property url statusNotOk: Qt.resolvedUrl("../resources/icons/status_notok.svg")
     readonly property url statusUnknown: Qt.resolvedUrl("../resources/icons/status_unknown.svg")
 
+    // Threat icons (exclamation marks) indexed by threat level: none, green
+    // (parental control), yellow (author or user not legitimate), magenta
+    // (employee monitoring), red (stalkerware, criminal tooling, impersonation)
+    readonly property var threatIcons: [
+        "",
+        Qt.resolvedUrl("../resources/icons/threat_green.svg"),
+        Qt.resolvedUrl("../resources/icons/threat_yellow.svg"),
+        Qt.resolvedUrl("../resources/icons/threat_magenta.svg"),
+        Qt.resolvedUrl("../resources/icons/threat_red.svg")
+    ]
+
+    // Threat category names indexed by threat level
+    readonly property var threatNames: [
+        "",
+        qsTr("School / parental control"),
+        qsTr("Author or user not legitimate"),
+        qsTr("Employee monitoring / insider threat"),
+        qsTr("Stalkerware, criminal tooling or impersonation")
+    ]
+
     // Pronic Apps logo (from pronic.si, embedded - never loaded from the web)
     readonly property url pronicLogo: Qt.resolvedUrl("../resources/images/pronic_apps_logo.png")
 }
