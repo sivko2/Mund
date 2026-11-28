@@ -616,15 +616,15 @@ void ProcessListModel::setFirewallBlocked(quint32 pid, int blocked)
 }
 
 /*
- * Creates the proxy model, sorted by CPU usage (highest first). The order is
- * kept up to date after every scan.
+ * Creates the proxy model, sorted by network traffic (highest first). The
+ * order is kept up to date after every scan.
  *
  * Parameters:
  * - parent_ptr: Parent object (may be nullptr).
  */
 ProcessModel::ProcessModel(QObject *parent_ptr)
     : QSortFilterProxyModel(parent_ptr),
-      m_sort_column(ProcessListModel::CpuColumn),
+      m_sort_column(ProcessListModel::NetworkColumn),
       m_sort_descending(true),
       m_flagged_only(false),
       m_flagged_count(0)
