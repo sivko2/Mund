@@ -1,0 +1,40 @@
+// Windows resources: application icon and version information.
+
+#include <winver.h>
+
+#include "version.h"
+#include "buildrun.h"
+
+IDI_ICON1 ICON MUND_ICON_PATH
+
+// Application manifest: 1 = CREATEPROCESS_MANIFEST_RESOURCE_ID, 24 = RT_MANIFEST
+1 24 MUND_MANIFEST_PATH
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION     MUND_VERSION_MAJOR, MUND_VERSION_MINOR, MUND_BUILDRUN, 0
+PRODUCTVERSION  MUND_VERSION_MAJOR, MUND_VERSION_MINOR, MUND_BUILDRUN, 0
+FILEFLAGSMASK   0x3fL
+FILEFLAGS       0x0L
+FILEOS          VOS_NT_WINDOWS32
+FILETYPE        VFT_APP
+FILESUBTYPE     VFT2_UNKNOWN
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "CompanyName",      MUND_COMPANY_NAME
+            VALUE "FileDescription",  MUND_APP_DESCRIPTION
+            VALUE "FileVersion",      MUND_STRINGIFY(MUND_VERSION_MAJOR.MUND_VERSION_MINOR.MUND_BUILDRUN)
+            VALUE "InternalName",     MUND_APP_NAME
+            VALUE "LegalCopyright",   MUND_COPYRIGHT_RC
+            VALUE "OriginalFilename", "Mund.exe"
+            VALUE "ProductName",      MUND_APP_NAME
+            VALUE "ProductVersion",   MUND_STRINGIFY(MUND_VERSION_MAJOR.MUND_VERSION_MINOR.MUND_BUILDRUN)
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END

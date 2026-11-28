@@ -1,0 +1,158 @@
+A name of this application is Mund (as a system protector).
+
+The application is used for protecting operaring system (e.g., Windows 11) against different cyber-attackes (will be introduced through development).
+
+Follow coding standards mentioned below.
+
+
+REQUREMENTS
+===========
+
+It MUST BE written in Qt using:
+- C/C++, and
+- QML for user inrerface with JavaScript inside QMLs when opening windows and dialogs from pop-up menu (system tray).
+
+It runs on Windows 11. It runs as a service inside the system tray. It is a background application.
+
+
+INSTALLER
+=========
+
+Pack it as a simple graphical Windows 11 installer that also install the application as a service (shown inside system tray, use administrator rights) or uninstall it from there.
+
+Don't show option to run Mund. Don't run after installation at all.
+
+MAIN APP
+========
+
+When application starts, it shows an intro dialog for 2 seconds and than it hides inside system tray. Add Pronic Apps logo icon. Make it small.
+
+Application MUST not communicate with other servers.
+
+Only one instance of Mund can run. It uses Material style.
+
+Create logo of this protection application and use it for window and system tray icon.
+
+Pop-up menu:
+- put menu item called Open Mund
+- put menu item called Settings...
+- put menu item called About...
+- put menu delimiter here
+- put menu item called Exit
+
+Setting menu item opens settings window.
+
+About menu item opens about dialog.
+
+Exit menu item opens exit dialog.
+
+Create icon for application and window.
+
+
+ABOUT DIALOG
+------------
+
+About menu item shows modal dialog with a title bar that contains: Hunt v<MAJOR>.<MINOR>-b<BUILDRUN>
+
+It also shows copyright to: Pronic Apps, Roman Verhovšek s.p.
+
+It also includes Mund icon and mentioning Qt.
+
+It also includes Pronic Apps logo icon. Make it small.
+
+MAJOR and MINOR are defined in makefile. MAJOR is 0. MINOR is 1. BUILDRUN start from 1 and each time build is done it increases by 1.
+
+
+EXIT DIALOG
+-----------
+
+Exit menu item shows a modal YES/NO question dialog asking if you really want to exit.
+
+
+SETTINGS WINDOW
+---------------
+
+Setting menu opens settings modal window with Close button that must stay above main app window.
+
+Values inside settings are stored so at the next application start-up they are back.
+
+Any change automatically propagates to background functionality.
+
+The window contains the following values in that order:
+- Protection as checkbox (default: on) - abuse detection is on hold if off.
+- Start hidden as checkbox (default: on)
+- Refresh time as drop down with the following values: 1 second, 10 seconds, 1 minute (default), 5 minute, 15 minute, 30 minute, and 1 hour
+- Runtime priority as drop down with the following values: Lowest (default), Low, Medium, High, and Highest
+
+Default is ON.
+
+Abuse detection is on hold if OFF.
+
+Default is ON.
+
+
+BACKGROUND FUNCTIONALITY
+------------------------
+
+Background functionality runs in a thread with the thread priority defined in settings.
+
+It scans for abuses.
+
+At start up, the application starts scanning for abuses in a forever loop (stopped when the application exits) with a sleep time defined in settings.
+
+
+ABUSE DETECTION
+---------------
+
+Check all live processes.
+
+List them on main app window inside a table.
+
+In the table show:
+- Service or application name
+- Author
+- Used CPU power in %
+- Transferred data in KiB
+
+Order table by CPU power %.
+
+Table can be sorted by all headers.
+
+
+C/C++ CODINGS STANDARD
+======================
+
+Use Allman coding style.
+
+Add '_ptr' suffix for pointers. Add '_ptr_ptr' prefix for pointers of pointers.
+
+Use empty line before if statement unless { is before. Use empty line after if statement unless } is after.
+
+Use empty line before while loop statement unless { is before. Use empty line after while loop statement unless } is after.
+
+Use empty line before for loop statement unless { is before. Use empty line after for loop statement unless } is after.
+
+Use empty line before return.
+
+Even if it is one line inside if statement, wrap the block inside { and }.
+
+Even if it is one line inside for loop statement, wrap the block inside { and }.
+
+Even if it is one line inside while loop statement, wrap the block inside { and }.
+
+Put function return type and function name into the same line.
+
+Use empty line before all cases in swtich statement unless { is before.
+
+Comment defines, constants, and global variables. Use // instead of /* and */.
+
+Comment types and structures.
+
+Comment functions by additionaly listing the parameters and return values. Parameters are listed with 'Parameters:' in first line, followed by each parameter per line starting with dash. Omit 'Parameters:' if there are no parmaters in the function.
+
+Start comments with upper case.
+
+Multiline comments for functions should end with ' */' in last line.
+
+
+

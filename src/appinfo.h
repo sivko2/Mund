@@ -1,0 +1,48 @@
+// AppInfo - application identity and version, exposed to QML as a singleton.
+
+#pragma once
+
+#include <QObject>
+#include <QString>
+#include <QtQml/qqmlregistration.h>
+
+class QJSEngine;
+class QQmlEngine;
+
+// Read-only application information (name, version, build run) for C++ and
+// QML, plus the signal used to bring the running instance to the front.
+class AppInfo : public QObject
+{
+    Q_OBJECT
+    QML_ELEMENT
+    QML_SINGLETON
+
+    Q_PROPERTY(QString name READ name CONSTANT)
+    Q_PROPERTY(QString description READ description CONSTANT)
+    Q_PROPERTY(int versionMajor READ versionMajor CONSTANT)
+    Q_PROPERTY(int versionMinor READ versionMinor CONSTANT)
+    Q_PROPERTY(int buildRun READ buildRun CONSTANT)
+    Q_PROPERTY(QString versionText READ versionText CONSTANT)
+    Q_PROPERTY(QString qtVersion READ qtVersion CONSTANT)
+    Q_PROPERTY(bool elevated READ elevated CONSTANT)
+
+public:
+    static AppInfo *instance();
+    static AppInfo *create(QQmlEngine *qml_engine_ptr, QJSEngine *js_engine_ptr);
+
+    QString name() const;
+    QString description() const;
+    int versionMajor() const;
+    int versionMinor() const;
+    int buildRun() const;
+    QString versionText() const;
+    QString qtVersion() const;
+    bool elevated() const;
+
+signals:
+    // Emitted when another launch of Mund asks this instance to show itself.
+    void activationRequested();
+
+private:
+    explicit AppInfo(QObject *parent_ptr = nullptr);
+};

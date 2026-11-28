@@ -1,0 +1,22 @@
+// Generated from src/version.h.in by CMake - do not edit.
+#pragma once
+
+#define MUND_APP_NAME          "Mund"
+#define MUND_APP_DESCRIPTION   "Mund - System Protector"
+
+// Company shown in the .exe file properties
+#define MUND_COMPANY_NAME      "Pronic Apps"
+
+// Copyright shown in the .exe file properties (UTF-16 escapes: \x00A9 = ©, \x0161 = š)
+#define MUND_COPYRIGHT_RC      L"Copyright \x00A9 2026 Pronic Apps, Roman Verhov\x0161ek s.p."
+
+#define MUND_VERSION_MAJOR     @MUND_VERSION_MAJOR@
+#define MUND_VERSION_MINOR     @MUND_VERSION_MINOR@
+
+#define MUND_ICON_PATH         "@CMAKE_CURRENT_SOURCE_DIR@/resources/icons/mund.ico"
+
+// Application manifest (execution level from the MUND_REQUIRE_ADMIN CMake option)
+#define MUND_MANIFEST_PATH     "@MUND_GENERATED_DIR@/mund.manifest"
+
+#define MUND_STRINGIFY_(x)     #x
+#define MUND_STRINGIFY(x)      MUND_STRINGIFY_(x)

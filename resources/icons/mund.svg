@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Mund logo: a guardian shield carrying a stylised "M" whose centre forms a protective chevron. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="shieldFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2F8CFF"/>
+      <stop offset="1" stop-color="#0A3A8C"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#A9D4FF"/>
+      <stop offset="1" stop-color="#1B5FC1"/>
+    </linearGradient>
+  </defs>
+  <!-- Outer shield -->
+  <path d="M128 10 L230 46 V118 C230 182 188 226 128 248 C68 226 26 182 26 118 V46 Z"
+        fill="url(#rim)"/>
+  <!-- Inner shield -->
+  <path d="M128 26 L216 57 V118 C216 174 180 212 128 232 C76 212 40 174 40 118 V57 Z"
+        fill="url(#shieldFill)"/>
+  <!-- Subtle highlight on the left half -->
+  <path d="M128 26 L40 57 V118 C40 174 76 212 128 232 Z" fill="#FFFFFF" opacity="0.08"/>
+  <!-- Stylised M -->
+  <path d="M78 178 V86 L128 140 L178 86 V178"
+        fill="none" stroke="#FFFFFF" stroke-width="24"
+        stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

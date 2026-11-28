@@ -1,0 +1,167 @@
+﻿; Mund - Inno Setup script.
+; Built by the CMake "installer" target (cmake/MakeInstaller.cmake), which
+; passes AppVersion, AppVersionText, SourceDir, ResourceDir and OutputDir.
+
+#ifndef AppVersion
+  #define AppVersion "0.2.0"
+#endif
+#ifndef AppVersionText
+  #define AppVersionText "v0.2-b0"
+#endif
+#ifndef SourceDir
+  #define SourceDir "..\build\deploy"
+#endif
+#ifndef ResourceDir
+  #define ResourceDir "..\resources\icons"
+#endif
+#ifndef OutputDir
+  #define OutputDir "..\build\installer"
+#endif
+
+#define AppName "Mund"
+#define AppExe  "Mund.exe"
+
+[Setup]
+AppId={{8C3B1F5E-7E1D-4C2A-9D0B-6A1F2E3D4C5B}
+AppName={#AppName}
+AppVersion={#AppVersion}
+AppVerName={#AppName} {#AppVersionText}
+AppPublisher=Pronic Apps
+AppCopyright=Copyright © 2026 Pronic Apps, Roman Verhovšek s.p.
+VersionInfoCompany=Pronic Apps
+VersionInfoVersion={#AppVersion}
+DefaultDirName={autopf}\{#AppName}
+DisableProgramGroupPage=yes
+PrivilegesRequired=admin
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
+MinVersion=10.0.22000
+OutputDir={#OutputDir}
+OutputBaseFilename=MundSetup-{#AppVersionText}
+SetupIconFile={#ResourceDir}\mund.ico
+UninstallDisplayIcon={app}\{#AppExe}
+UninstallDisplayName={#AppName}
+WizardStyle=modern
+Compression=lzma2
+SolidCompression=yes
+
+[Languages]
+Name: "english"; MessagesFile: "compiler:Default.isl"
+
+[Tasks]
+Name: "autostart"; Description: "Run {#AppName} in the system tray with administrator rights when a user signs in"; GroupDescription: "Background protection:"
+
+[Files]
+Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+; Logon task template, used by CreateLogonTask() only (not installed)
+Source: "{#SourcePath}\MundTask.xml"; Flags: dontcopy
+
+[Icons]
+Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"
+Name: "{autoprograms}\Uninstall {#AppName}"; Filename: "{uninstallexe}"
+
+; No [Run] section: the installer does not offer to start Mund after
+; installation. Mund starts at the next sign-in (logon task) or from the
+; Start menu.
+
+[Code]
+const
+  // Registry key used for autostart before Mund required administrator rights
+  RunKey = 'Software\Microsoft\Windows\CurrentVersion\Run';
+
+  // Name of the logon task in Task Scheduler
+  LogonTaskName = '{#AppName}';
+
+// Runs schtasks.exe; returns True when it succeeded.
+function RunSchTasks(const Params: String): Boolean;
+var
+  ResultCode: Integer;
+begin
+  Result := Exec(ExpandConstant('{sys}\schtasks.exe'), Params, '', SW_HIDE,
+                 ewWaitUntilTerminated, ResultCode) and (ResultCode = 0);
+end;
+
+// Creates (or replaces) the logon task that starts Mund elevated at sign-in.
+// The task XML is passed to the Task Scheduler COM API as a string, which
+// avoids the UTF-16 file that schtasks.exe /XML would need.
+procedure CreateLogonTask();
+var
+  RawXml: AnsiString;
+  Xml, ExePath: String;
+  Service, Folder: Variant;
+  EmptyArg: Variant;  // Left unassigned: passed as an empty (omitted) argument
+begin
+  ExtractTemporaryFile('MundTask.xml');
+
+  if not LoadStringFromFile(ExpandConstant('{tmp}\MundTask.xml'), RawXml) then
+  begin
+    SuppressibleMsgBox('Cannot read the logon task template.', mbError, MB_OK, IDOK);
+    Exit;
+  end;
+
+  ExePath := ExpandConstant('{app}\{#AppExe}');
+  StringChangeEx(ExePath, '&', '&amp;', True);
+  Xml := String(RawXml);
+  StringChangeEx(Xml, 'encoding="UTF-8"', 'encoding="UTF-16"', True);
+  StringChangeEx(Xml, '__MUND_EXE__', ExePath, True);
+
+  try
+    Service := CreateOleObject('Schedule.Service');
+    Service.Connect();
+    Folder := Service.GetFolder('\');
+    // 6 = TASK_CREATE_OR_UPDATE, 4 = TASK_LOGON_GROUP
+    Folder.RegisterTask(LogonTaskName, Xml, 6, EmptyArg, EmptyArg, 4, EmptyArg);
+  except
+    SuppressibleMsgBox('{#AppName} could not be set up to start at sign-in:' + #13#10 +
+                       GetExceptionMessage() + #13#10#13#10 +
+                       'You can start it from the Start menu.', mbError, MB_OK, IDOK);
+  end;
+end;
+
+// Removes the logon task and the old Run-key autostart.
+procedure RemoveAutostart();
+begin
+  RunSchTasks('/Delete /TN "' + LogonTaskName + '" /F');
+  RegDeleteValue(HKLM, RunKey, '{#AppName}');
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if CurStep = ssPostInstall then
+  begin
+    RemoveAutostart();
+
+    if WizardIsTaskSelected('autostart') then
+    begin
+      CreateLogonTask();
+    end;
+  end;
+end;
+
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+begin
+  if CurUninstallStep = usUninstall then
+  begin
+    RemoveAutostart();
+  end;
+end;
+
+procedure StopMund();
+var
+  ResultCode: Integer;
+begin
+  Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /T /IM {#AppExe}', '', SW_HIDE,
+       ewWaitUntilTerminated, ResultCode);
+end;
+
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+begin
+  StopMund();
+  Result := '';
+end;
+
+function InitializeUninstall(): Boolean;
+begin
+  StopMund();
+  Result := True;
+end;

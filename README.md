@@ -1,0 +1,343 @@
+# Mund
+
+**Mund** (Old Germanic for *protection*) is a **system protector**: a background
+application that protects the operating system - currently Windows 11 - against
+cyber-attacks. It lives in the system tray and continuously monitors all live
+processes (CPU usage, network traffic); further protection modules will be
+added in upcoming versions.
+
+Made by **Pronic Apps, Roman Verhovšek s.p.**
+
+The user interface uses the Qt Quick Controls **Material** style and follows the
+Windows light/dark setting.
+
+Current version: **v0.2** (full version text: `v<MAJOR>.<MINOR>-b<BUILDRUN>`, e.g. `v0.2-b17`).
+
+---
+
+## Using the application
+
+When Mund starts it shows a 2-second intro screen (Mund logo, "System Protector",
+version and a small Pronic Apps logo), then hides itself in the **system tray**.
+If the *Start hidden* setting is off, the main window opens after the intro.
+
+Tray icon:
+
+| Action | Result |
+|---|---|
+| Double-click / click the icon | Opens the main window |
+| Right-click → **Open Mund** | Opens the main window |
+| Right-click → **Settings...** | Modal settings window (see below) |
+| Right-click → **About...** | Modal about dialog, title `Hunt v0.2-b<BUILDRUN>`: Mund logo, version, Qt version, small Pronic Apps logo and copyright |
+| Right-click → **Exit** | Modal YES/NO confirmation, then Mund quits |
+
+- Settings, About and Exit are **application-modal**: while one is open, the main
+  window cannot be used until it is closed. They always stay above the main
+  window - the main window becomes their owner, also when it is opened from the
+  tray while a dialog is already open. The Exit dialog additionally stays on top
+  of all other windows.
+- Opening a dialog that is already open brings it to the front instead of
+  opening a second one.
+- The tray tooltip shows the version and whether protection is active or paused.
+- Closing the main window only hides it — Mund keeps running in the tray.
+- Only one Mund runs on the computer (across all user sessions). Launching it
+  again brings the running instance's main window to the front; if Mund already
+  runs in another user's session, a message says so and the new launch exits.
+
+### Settings
+
+| Setting | Values | Default |
+|---|---|---|
+| Protection | On / Off - when off, abuse detection is on hold (no scans) | On |
+| Start hidden | On: only the tray icon after the intro / Off: the main window opens after the intro | On |
+| Refresh time | 1 second, 10 seconds, 1 minute, 5 minutes, 15 minutes, 30 minutes, 1 hour | 1 minute |
+| Runtime priority | Lowest, Low, Medium, High, Highest | Lowest |
+
+The settings are shown in this order. Changes take effect immediately (there is
+only a **Close** button) and are stored in
+`HKCU\Software\Mund\Mund` (`Background` and `Startup` keys), so they are restored at
+the next start-up. Switching Protection on starts a scan at once; while it is off
+the main window and tray tooltip show *Protection paused* and **Refresh now** is
+disabled. Start hidden takes effect at the next start-up.
+
+### Background functionality
+
+At start-up Mund starts a background scanner thread that scans for abuses in a
+forever loop until the application exits. It sleeps for the *refresh time*
+between scans and runs with the thread priority set by *runtime priority*.
+While *Protection* is off, abuse detection is on hold: the thread waits without
+scanning and the table keeps the last results.
+
+### Main window - live processes
+
+The main window shows:
+
+- a header with the Mund logo, "System Protector", the version and the protection
+  status (*Protection active* in green or *Protection paused* in orange),
+- a toolbar with the number of live processes, a search box and **Refresh now**,
+- the live process table (below),
+- a footer with the time of the last scan and the refresh time (or *Protection
+  off - abuse detection on hold*) and the **Settings**, **About** and
+  **Hide to tray** buttons.
+
+Each scan checks all live processes; the table shows:
+
+| Column | Source |
+|---|---|
+| Service or application | Display name(s) of the Windows services hosted by the process; otherwise the file description of the executable; otherwise the `.exe` name |
+| Author | *Company name* from the executable's version resource |
+| CPU | CPU usage since the previous scan, in % of all logical processors (the first scan shows the average since the process started) |
+| Network traffic | Network data sent + received by the process (TCP and UDP, IPv4 and IPv6, including local loopback traffic) since Mund started watching it, in KiB |
+
+- Rows are **ordered by CPU usage, highest first** by default. Click any column
+  header to sort by it (text A→Z, numbers highest first); click it again to
+  reverse. ▼/▲ marks the sort column. Unknown values (—) are always last;
+  equal values are ordered by name. The order is updated after every scan.
+- Rows are updated in place after a scan, so the scroll position is kept.
+- The search box filters by any column; hover a name to see the `.exe`, PID and path.
+- **Refresh now** starts a scan immediately instead of waiting for the refresh
+  time (disabled while Protection is off).
+- Services are marked with a *service* tag next to their name.
+- A dash (—) means Windows does not reveal the value (protected processes, or
+  other users' processes when Mund runs without administrator rights).
+- Network traffic is measured with a private, local Event Tracing for Windows
+  (ETW) session (`Mund-Network-Trace`, provider Microsoft-Windows-Kernel-Network),
+  the same source Resource Monitor uses. It needs administrator rights; without
+  them the column shows a dash (—). Windows keeps no per-process network total,
+  so traffic from before Mund started is not included.
+
+### Privacy - no data leaves the computer
+
+Mund works completely offline and **never sends data to other servers** (in line
+with EU data protection rules such as the GDPR):
+
+- No telemetry, update checks, crash reports or cloud lookups.
+- Process information and settings stay on the computer (settings only in the
+  local registry, `HKCU\Software\Mund\Mund`).
+- The QML engine is given an offline network access manager
+  (`src/offlineguard.cpp`): any request to a non-local URL is blocked and logged
+  as `mund.offline`; only `qrc:` and `file:` resources load.
+- The installer downloads nothing and sends nothing.
+
+New features must keep this rule; do not add code that transmits data.
+
+---
+
+## Requirements
+
+| Tool | Version used | Location (default Qt installer) |
+|---|---|---|
+| Qt (MinGW 64-bit kit) | 6.12.0 (6.10+ required) | `C:\Qt\6.12.0\mingw_64` |
+| MinGW | 13.1 | `C:\Qt\Tools\mingw1310_64` |
+| CMake | 3.25+ | `C:\Qt\Tools\CMake_64` |
+| Ninja | any | `C:\Qt\Tools\Ninja` |
+| Inno Setup 6 | 6.x | only for the installer |
+
+Qt modules: Quick, QuickControls2, Widgets, Network (only to block network access, see Privacy), Svg (Svg is only used by the icon tool).
+Windows libraries (part of MinGW): `version` (executable version resources) and
+`advapi32` (service control manager).
+
+Install Inno Setup (needed only for the `installer` target):
+
+```powershell
+winget install --id JRSoftware.InnoSetup -e --scope user
+```
+
+---
+
+## Building
+
+### Qt Creator
+
+Open `CMakeLists.txt`, select the **Desktop Qt 6.12.0 MinGW 64-bit** kit and build.
+
+### Command line (PowerShell)
+
+```powershell
+$env:PATH = "C:\Qt\6.12.0\mingw_64\bin;C:\Qt\Tools\mingw1310_64\bin;C:\Qt\Tools\Ninja;C:\Qt\Tools\CMake_64\bin;$env:PATH"
+
+cmake -S . -B build\Release -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=C:\Qt\6.12.0\mingw_64
+cmake --build build\Release
+```
+
+Output: `build\Release\Mund.exe`.
+
+### Build targets
+
+| Target | What it does |
+|---|---|
+| `appMund` (default) | Builds `Mund.exe` |
+| `installer` | Builds the app, deploys the Qt runtime and creates `build\Release\installer\MundSetup-v0.2-b<N>.exe` |
+| `icons` | Regenerates the PNG icons and `mund.ico` from `resources/icons/mund.svg` |
+
+```powershell
+cmake --build build\Release --target installer
+cmake --build build\Release --target icons
+```
+
+### Version and build number
+
+- `MUND_VERSION_MAJOR` and `MUND_VERSION_MINOR` are set at the top of `CMakeLists.txt`.
+- `BUILDRUN` is kept in `buildrun.txt` and increased by 1 on **every build**
+  (by `cmake/BumpBuildRun.cmake`), shared by Debug and Release builds.
+  Delete `buildrun.txt` to restart counting from 1. Every configured build
+  folder (including test builds) increments the same counter.
+- The version is shown in the About dialog and stored in the `.exe` file
+  properties and the installer name.
+
+---
+
+## Running
+
+### From the build folder
+
+By default `Mund.exe` requires administrator rights (CMake option
+`MUND_REQUIRE_ADMIN=ON`), so start Qt Creator or the terminal **as administrator**
+to run or debug it. Alternatively configure with `-DMUND_REQUIRE_ADMIN=OFF` for a
+development build that runs without elevation (other users' and protected
+processes then show a dash). The Qt Creator Debug build folder
+(`build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug`) is configured this way; Release
+builds and the installer keep `ON`.
+
+The Qt and MinGW DLLs must be on `PATH` (Qt Creator does this automatically):
+
+```powershell
+$env:PATH = "C:\Qt\6.12.0\mingw_64\bin;C:\Qt\Tools\mingw1310_64\bin;$env:PATH"
+.\build\Release\Mund.exe
+```
+
+To see QML/Qt log messages from the GUI executable:
+
+```powershell
+$env:QT_FORCE_STDERR_LOGGING = "1"
+Start-Process .\build\Release\Mund.exe -RedirectStandardError mund.log
+```
+
+### Installed
+
+Run `MundSetup-v0.2-b<N>.exe` (administrator rights and Windows 11 required). The
+installer:
+
+- installs Mund into `C:\Program Files\Mund` with the Qt runtime,
+- adds Start-menu shortcuts (Mund, Uninstall Mund),
+- optionally (checked by default) starts Mund **with administrator rights** in the
+  tray whenever a user signs in, through the Task Scheduler task `\Mund`
+  (template `installer/MundTask.xml`: logon trigger, group *Users*, "run with highest
+  privileges", no time limit). Windows does not start elevated programs from the
+  `Run` registry key; an older `Run` entry is removed on upgrade.
+
+The installer does not offer to start Mund when it finishes; Mund starts at the
+next sign-in (if autostart was selected) or from the Start menu.
+
+Mund always runs with administrator rights (its manifest requests
+`requireAdministrator`), so starting it from the Start menu shows a UAC prompt.
+Users without administrator rights cannot run Mund.
+
+Uninstall from **Settings → Apps → Installed apps → Mund** or the Start-menu
+*Uninstall Mund* shortcut. A running Mund is stopped automatically during
+upgrade and uninstall.
+
+> **Note on "service":** a real Windows service runs in session 0 and cannot show
+> a tray icon, so Mund is installed as a tray application started at logon.
+> Future protection features that need system privileges can run in a separate
+> Windows service that the tray application talks to.
+
+---
+
+## Code overview
+
+```
+Mund/
+├── CMakeLists.txt            Build definition, version MAJOR/MINOR, targets
+├── buildrun.txt              Persistent build-run counter (auto-updated)
+├── qtquickcontrols2.conf     Qt Quick Controls style: Material, theme, accent
+├── cmake/
+│   ├── BumpBuildRun.cmake    Increments BUILDRUN, writes generated/buildrun.h
+│   └── MakeInstaller.cmake   windeployqt + Inno Setup packaging
+├── src/
+│   ├── main.cpp              Entry point: QApplication, single instance, QML engine
+│   ├── appinfo.h/.cpp        AppInfo QML singleton (name, version, activation signal)
+│   ├── appsettings.h/.cpp    AppSettings QML singleton (persisted user settings)
+│   ├── offlineguard.h/.cpp   Blocks all non-local network requests of the QML engine
+│   ├── scanner.h/.cpp        Background scanner thread (abuse scanning loop)
+│   ├── processinfo.h         ProcessInfo: one row of the process table
+│   ├── processmonitor.h/.cpp Enumerates processes: names, authors, CPU %, I/O
+│   ├── processmodel.h/.cpp   ProcessModel QML singleton (sortable, filterable table)
+│   ├── singleinstance.h/.cpp Machine-wide named mutex + event (one instance only)
+│   ├── version.h.in          Template for generated/version.h (MAJOR, MINOR, icon path)
+│   ├── mund.manifest.in      Application manifest template (execution level)
+│   └── mund.rc               Windows resources: .exe icon, manifest, version info
+├── qml/
+│   ├── Main.qml              Root: tray icon + pop-up menu, intro, main window,
+│   │                         openDialog() JavaScript that creates dialogs on demand
+│   ├── SplashWindow.qml      2-second start-up intro screen (Mund + small Pronic logo)
+│   ├── MainWindow.qml        Main window: live process table (hides instead of closing)
+│   ├── AboutDialog.qml       Modal about dialog ("Hunt v0.2-b<N>", Pronic logo)
+│   ├── ExitDialog.qml        Modal YES/NO exit confirmation
+│   ├── SettingsWindow.qml    Modal settings window (protection, start hidden,
+│   │                         refresh time, runtime priority)
+│   └── Theme.qml             Material-matching colours (light/dark) and icon URLs
+├── resources/icons/
+│   ├── mund.svg              Logo source
+│   └── mund.ico, mund_*.png  Generated icons (window, tray, .exe, installer)
+├── resources/images/
+│   └── pronic_apps_logo.png  Pronic Apps logo from pronic.si (intro + About, embedded)
+├── tools/icongen/            Tool that renders mund.svg into PNGs + .ico
+└── installer/
+    ├── Mund.iss              Inno Setup installer script
+    └── MundTask.xml          Logon task template (elevated autostart)
+```
+
+### How it fits together
+
+- **C++** (`src/`) starts a `QApplication` with `quitOnLastWindowClosed = false`,
+  so the app keeps running with no windows open. It enforces a single instance
+  and loads the QML module `Mund`.
+- **Scanner** (`scanner.cpp`) is a `QThread` running the forever scan loop. Each
+  scan calls **ProcessMonitor** (`processmonitor.cpp`), which uses the Win32 API:
+  Toolhelp snapshot for the process list, `GetProcessTimes` for CPU usage,
+  **NetworkMonitor** (`networkmonitor.cpp`, ETW kernel network events) for network traffic, version resources for name and
+  author, and `EnumServicesStatusEx` for service names. The result is sent with a
+  queued signal to **ProcessModel** (`processmodel.cpp`) in the GUI thread, a
+  `QSortFilterProxyModel` QML singleton that sorts the rows (default CPU usage) and
+  filters them by the search text. **Refresh now** wakes the scanner at once.
+- **AppSettings** is a C++ QML singleton holding the four settings (stored with
+  `QSettings` in the registry). Its `settingsChanged()` signal is connected to
+  `Scanner::applySettings()`, which wakes the sleeping thread: protection off puts
+  scanning on hold, protection on scans at once, a new refresh time takes effect
+  immediately and a new priority is set on the thread. *Start hidden* is read by
+  `Main.qml` when the intro ends.
+- **OfflineGuard** (`offlineguard.cpp`) gives the QML engine a network access
+  manager that blocks all non-local requests (see Privacy).
+- **AppInfo** is a C++ singleton exposed to QML. It provides the name and version
+  values from `version.h` and `buildrun.h`, and emits `activationRequested()` when
+  a second launch asks the running instance to show itself.
+- **QML** (`qml/`) defines the whole user interface. `Main.qml` owns the
+  `Qt.labs.platform` `SystemTrayIcon` and its menu. Menu items call the JavaScript
+  function `openDialog("<File>.qml")`, which creates each dialog with
+  `Qt.createComponent()` and destroys it when it closes. Opening a dialog that is
+  already open brings it to the front instead. A visible main window is passed as
+  the dialog's `transientParent`, so modal dialogs stay above it.
+- Controls use the **Material** style (Dense variant, Blue accent), configured in
+  `qtquickcontrols2.conf`; the Material theme and `Theme.qml` colours follow the
+  Windows light/dark setting.
+
+### Adding a new tray dialog
+
+1. Create `qml/MyDialog.qml` with an `ApplicationWindow` root; for a modal dialog
+   set `modality: Qt.ApplicationModal` and
+   `flags: Qt.Dialog | Qt.WindowTitleHint | Qt.WindowCloseButtonHint`.
+2. Add it to `QML_FILES` in `CMakeLists.txt`.
+3. Add a `Platform.MenuItem` in `qml/Main.qml` with
+   `onTriggered: root.openDialog("MyDialog.qml")`; end the text with `...`
+   because the item opens a window (like *Settings...* and *About...*).
+
+---
+
+## Coding standard
+
+C/C++ code follows the standard in `CLAUDE.md`: Allman style, `_ptr` suffix for
+pointers (`_ptr_ptr` for pointers to pointers), braces around every `if`/`for`/
+`while` body, empty lines around those statements and before `return`, `//`
+comments for constants, types and globals, and function comments that list
+`Parameters:` and `Returns:` and end with ` */`.

@@ -1,0 +1,84 @@
+# Mund - Git ignore rules
+
+# ---------------------------------------------------------------
+# Build output (CMake build dirs, Qt Creator kits, installer .exe)
+# ---------------------------------------------------------------
+/build/
+/build-*/
+/out/
+/cmake-build-*/
+CMakeUserPresets.json
+
+# CMake artefacts if someone configures in-source by mistake
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+install_manifest.txt
+CTestTestfile.cmake
+compile_commands.json
+_deps/
+Makefile
+build.ninja
+.ninja_deps
+.ninja_log
+
+# Installer output
+MundSetup-*.exe
+
+# ---------------------------------------------------------------
+# Qt / Qt Creator (per-user, per-machine settings)
+# ---------------------------------------------------------------
+/.qtcreator/
+*.pro.user
+*.pro.user.*
+CMakeLists.txt.user
+CMakeLists.txt.user.*
+*.qbs.user
+*.qbs.user.*
+*.autosave
+.qmlls.ini
+.qtc_clangd/
+
+# Qt-generated sources
+moc_*.cpp
+moc_*.h
+qrc_*.cpp
+ui_*.h
+*.qmlc
+*.jsc
+*_qmlcache.qrc
+
+# ---------------------------------------------------------------
+# Compiled objects and binaries
+# ---------------------------------------------------------------
+*.o
+*.obj
+*.a
+*.lib
+*.dll
+*.exe
+*.pdb
+*.ilk
+*.exp
+*.res
+
+# ---------------------------------------------------------------
+# Other IDEs / editors
+# ---------------------------------------------------------------
+.vs/
+.vscode/
+.idea/
+*.swp
+*~
+
+# ---------------------------------------------------------------
+# OS junk
+# ---------------------------------------------------------------
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# ---------------------------------------------------------------
+# Claude Code local (per-user) settings
+# ---------------------------------------------------------------
+.claude/settings.local.json
