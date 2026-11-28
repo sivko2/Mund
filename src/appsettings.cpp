@@ -11,16 +11,19 @@ namespace
 // Default of the Protection setting (on)
 constexpr bool DEFAULT_PROTECTION_ENABLED = true;
 
+// Default of the Auto-blocking setting (on)
+constexpr bool DEFAULT_AUTO_BLOCK_ENABLED = true;
+
 // Default of the Start hidden setting (on)
 constexpr bool DEFAULT_START_HIDDEN = true;
 
 // Refresh times in seconds, in the order shown in the Settings window
-constexpr int REFRESH_TIME_SECONDS[] = {1, 10, 60, 300, 900, 1800, 3600};
+constexpr int REFRESH_TIME_SECONDS[] = {1, 5, 10, 30, 60};
 
 // Number of selectable refresh times
 constexpr int REFRESH_TIME_COUNT = static_cast<int>(std::size(REFRESH_TIME_SECONDS));
 
-// Index of the default refresh time (1 minute)
+// Index of the default refresh time (10 seconds)
 constexpr int DEFAULT_REFRESH_TIME_INDEX = 2;
 
 // Thread priorities, in the order shown in the Settings window
@@ -39,6 +42,9 @@ constexpr int DEFAULT_RUNTIME_PRIORITY_INDEX = 0;
 
 // Registry value holding the Protection setting (true = abuse detection runs)
 constexpr char KEY_PROTECTION_ENABLED[] = "Background/ProtectionEnabled";
+
+// Registry value holding the Auto-blocking setting (true = block marked apps)
+constexpr char KEY_AUTO_BLOCK_ENABLED[] = "Background/AutoBlockEnabled";
 
 // Registry value holding the Start hidden setting
 constexpr char KEY_START_HIDDEN[] = "Startup/StartHidden";
@@ -60,6 +66,7 @@ constexpr char KEY_RUNTIME_PRIORITY[] = "Background/RuntimePriority";
 AppSettings::AppSettings(QObject *parent_ptr)
     : QObject(parent_ptr),
       m_protection_enabled(DEFAULT_PROTECTION_ENABLED),
+      m_auto_block_enabled(DEFAULT_AUTO_BLOCK_ENABLED),
       m_start_hidden(DEFAULT_START_HIDDEN),
       m_refresh_time_index(DEFAULT_REFRESH_TIME_INDEX),
       m_runtime_priority_index(DEFAULT_RUNTIME_PRIORITY_INDEX)
@@ -131,6 +138,36 @@ void AppSettings::setProtectionEnabled(bool enabled)
 }
 
 /*
+ * Returns whether applications and services marked with an exclamation mark
+ * icon are blocked automatically (only while protection is on).
+ *
+ * Returns: True when auto-blocking is on.
+ */
+bool AppSettings::autoBlockEnabled() const
+{
+    return m_auto_block_enabled;
+}
+
+/*
+ * Switches auto-blocking on or off, stores it and announces the change.
+ *
+ * Parameters:
+ * - enabled: True to block marked applications and services automatically.
+ */
+void AppSettings::setAutoBlockEnabled(bool enabled)
+{
+    if (enabled == m_auto_block_enabled)
+    {
+        return;
+    }
+
+    m_auto_block_enabled = enabled;
+    save();
+    emit autoBlockEnabledChanged();
+    emit settingsChanged();
+}
+
+/*
  * Returns whether Mund starts hidden in the system tray.
  *
  * Returns: True when the main window is not shown at start-up.
@@ -167,13 +204,7 @@ void AppSettings::setStartHidden(bool hidden)
  */
 QStringList AppSettings::refreshTimeNames() const
 {
-    return {tr("1 second"),
-            tr("10 seconds"),
-            tr("1 minute"),
-            tr("5 minutes"),
-            tr("15 minutes"),
-            tr("30 minutes"),
-            tr("1 hour")};
+    return {tr("1 second"), tr("5 seconds"), tr("10 seconds"), tr("30 seconds"), tr("1 minute")};
 }
 
 /*
@@ -266,12 +297,14 @@ QThread::Priority AppSettings::threadPriority() const
 
 /*
  * Loads the stored values. Missing or invalid values fall back to the
- * defaults (protection on, start hidden, 1 minute, Lowest).
+ * defaults (protection on, auto-blocking on, start hidden, 10 seconds,
+ * Lowest).
  */
 void AppSettings::load()
 {
     QSettings settings;
     m_protection_enabled = settings.value(KEY_PROTECTION_ENABLED, DEFAULT_PROTECTION_ENABLED).toBool();
+    m_auto_block_enabled = settings.value(KEY_AUTO_BLOCK_ENABLED, DEFAULT_AUTO_BLOCK_ENABLED).toBool();
     m_start_hidden = settings.value(KEY_START_HIDDEN, DEFAULT_START_HIDDEN).toBool();
 
     const int seconds = settings.value(KEY_REFRESH_TIME_SECONDS,
@@ -306,6 +339,7 @@ void AppSettings::save() const
 {
     QSettings settings;
     settings.setValue(KEY_PROTECTION_ENABLED, m_protection_enabled);
+    settings.setValue(KEY_AUTO_BLOCK_ENABLED, m_auto_block_enabled);
     settings.setValue(KEY_START_HIDDEN, m_start_hidden);
     settings.setValue(KEY_REFRESH_TIME_SECONDS, REFRESH_TIME_SECONDS[m_refresh_time_index]);
     settings.setValue(KEY_RUNTIME_PRIORITY, m_runtime_priority_index);

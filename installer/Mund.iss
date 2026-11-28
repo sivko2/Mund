@@ -74,6 +74,109 @@ const
   // Name of the logon task in Task Scheduler
   LogonTaskName = '{#AppName}';
 
+  // Uninstall key Inno Setup writes for this AppId (holds DisplayVersion)
+  UninstallKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{#emit SetupSetting("AppId")}_is1';
+
+  // Win32 constants used to raise windows above all others
+  HWND_TOPMOST     = -1;
+  HWND_NOTOPMOST   = -2;
+  SWP_NOSIZE       = $0001;
+  SWP_NOMOVE       = $0002;
+  SWP_SHOWWINDOW   = $0040;
+  WIN_ICONWARNING  = $0030;
+  WIN_TOPMOST      = $00040000;
+
+var
+  // True once the wizard has been raised to the top on its first page
+  WizardRaised: Boolean;
+
+function SetWindowPos(hWnd: HWND; hWndInsertAfter: HWND; X, Y, cx, cy: Integer;
+                      uFlags: UINT): BOOL;
+  external 'SetWindowPos@user32.dll stdcall';
+
+function SetForegroundWindow(hWnd: HWND): BOOL;
+  external 'SetForegroundWindow@user32.dll stdcall';
+
+function MessageBox(hWnd: HWND; lpText, lpCaption: String; uType: UINT): Integer;
+  external 'MessageBoxW@user32.dll stdcall';
+
+// Returns the next dot-separated number of Version and removes it from Version.
+function NextVersionPart(var Version: String): Integer;
+var
+  DotPos: Integer;
+begin
+  DotPos := Pos('.', Version);
+
+  if DotPos = 0 then
+  begin
+    Result := StrToIntDef(Version, 0);
+    Version := '';
+  end
+  else
+  begin
+    Result := StrToIntDef(Copy(Version, 1, DotPos - 1), 0);
+    Delete(Version, 1, DotPos);
+  end;
+end;
+
+// Compares two MAJOR.MINOR.BUILDRUN versions; returns <0, 0 or >0.
+function CompareVersions(A, B: String): Integer;
+begin
+  Result := 0;
+
+  while (Result = 0) and ((A <> '') or (B <> '')) do
+  begin
+    Result := NextVersionPart(A) - NextVersionPart(B);
+  end;
+end;
+
+// Refuses to overwrite a newer installed Mund with this older installer,
+// unless the user explicitly confirms the downgrade.
+function InitializeSetup(): Boolean;
+var
+  Installed: String;
+begin
+  Result := True;
+
+  if not RegQueryStringValue(HKLM, UninstallKey, 'DisplayVersion', Installed) then
+  begin
+    Exit;
+  end;
+
+  if CompareVersions(Installed, '{#AppVersion}') > 0 then
+  begin
+    if WizardSilent() then
+    begin
+      Log('Newer version ' + Installed + ' is installed; downgrade refused.');
+      Result := False;
+    end
+    else
+    begin
+      Result := MessageBox(0, 'A newer version of {#AppName} (' + Installed +
+                           ') is already installed.' + #13#10#13#10 +
+                           'Do you really want to replace it with the older version {#AppVersion}?',
+                           '{#AppName} Setup',
+                           MB_YESNO or WIN_ICONWARNING or MB_DEFBUTTON2 or
+                           MB_SETFOREGROUND or WIN_TOPMOST) = IDYES;
+    end;
+  end;
+end;
+
+// Brings the wizard above all other windows when its first page appears
+// (after a UAC prompt it would otherwise often open behind other windows).
+procedure CurPageChanged(CurPageID: Integer);
+begin
+  if not WizardRaised then
+  begin
+    WizardRaised := True;
+    SetWindowPos(WizardForm.Handle, HWND_TOPMOST, 0, 0, 0, 0,
+                 SWP_NOMOVE or SWP_NOSIZE or SWP_SHOWWINDOW);
+    SetWindowPos(WizardForm.Handle, HWND_NOTOPMOST, 0, 0, 0, 0,
+                 SWP_NOMOVE or SWP_NOSIZE or SWP_SHOWWINDOW);
+    SetForegroundWindow(WizardForm.Handle);
+  end;
+end;
+
 // Runs schtasks.exe; returns True when it succeeded.
 function RunSchTasks(const Params: String): Boolean;
 var

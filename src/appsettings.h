@@ -12,8 +12,8 @@
 class QJSEngine;
 class QQmlEngine;
 
-// User settings: protection on/off, start hidden, and refresh time and
-// runtime priority of the background scanner.
+// User settings: protection on/off, auto-blocking on/off, start hidden, and
+// refresh time and runtime priority of the background scanner.
 // Every change is saved immediately and announced with settingsChanged(), so
 // the background functionality picks it up automatically.
 class AppSettings : public QObject
@@ -24,6 +24,8 @@ class AppSettings : public QObject
 
     Q_PROPERTY(bool protectionEnabled READ protectionEnabled WRITE setProtectionEnabled
                NOTIFY protectionEnabledChanged)
+    Q_PROPERTY(bool autoBlockEnabled READ autoBlockEnabled WRITE setAutoBlockEnabled
+               NOTIFY autoBlockEnabledChanged)
     Q_PROPERTY(bool startHidden READ startHidden WRITE setStartHidden NOTIFY startHiddenChanged)
     Q_PROPERTY(QStringList refreshTimeNames READ refreshTimeNames CONSTANT)
     Q_PROPERTY(QStringList runtimePriorityNames READ runtimePriorityNames CONSTANT)
@@ -38,6 +40,9 @@ public:
 
     bool protectionEnabled() const;
     void setProtectionEnabled(bool enabled);
+
+    bool autoBlockEnabled() const;
+    void setAutoBlockEnabled(bool enabled);
 
     bool startHidden() const;
     void setStartHidden(bool hidden);
@@ -57,6 +62,9 @@ public:
 signals:
     // Emitted when protection is switched on or off.
     void protectionEnabledChanged();
+
+    // Emitted when auto-blocking is switched on or off.
+    void autoBlockEnabledChanged();
 
     // Emitted when the start hidden setting changes.
     void startHiddenChanged();
@@ -78,6 +86,9 @@ private:
 
     // True when abuse detection runs; false puts it on hold
     bool m_protection_enabled;
+
+    // True when marked applications and services are blocked automatically
+    bool m_auto_block_enabled;
 
     // True when Mund starts hidden in the system tray (no main window)
     bool m_start_hidden;

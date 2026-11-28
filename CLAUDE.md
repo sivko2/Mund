@@ -23,6 +23,8 @@ It runs on Windows 11. It runs as a service inside the system tray. It is a back
 
 Pack it as a simple graphical Windows 11 installer that also install the application as a service (shown inside system tray, use administrator rights) or uninstall it from there.
 
+Install window should appear above all other windows.
+
 Implementation: Inno Setup script (installer/Mund.iss, built by the CMake target "installer"). Because a real Windows service runs in session 0 and cannot show a tray icon, Mund is installed into C:\Program Files\Mund and started elevated at every user logon by the Task Scheduler task \Mund (template installer/MundTask.xml). Uninstall and upgrade stop a running Mund.
 
 Don't show option to run Mund. Always run Mund after installation, before the installer closes.

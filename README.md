@@ -49,16 +49,18 @@ Tray icon:
 | Setting | Values | Default |
 |---|---|---|
 | Protection | On / Off - when off, abuse detection is on hold (no scans) | On |
-| Start hidden | On: only the tray icon after the intro / Off: the main window opens after the intro | On |
-| Refresh time | 1 second, 10 seconds, 1 minute, 5 minutes, 15 minutes, 30 minutes, 1 hour | 1 minute |
+| Auto-blocking | On / Off - when on (and Protection is on), apps and services marked with an exclamation mark icon are blocked in the Windows firewall unless already blocked | On |
+| Refresh time | 1 second, 5 seconds, 10 seconds, 30 seconds, 1 minute | 10 seconds |
 | Runtime priority | Lowest, Low, Medium, High, Highest | Lowest |
+| Start hidden | On: only the tray icon after the intro / Off: the main window opens after the intro | On |
 
 The settings are shown in this order. Changes take effect immediately (there is
 only a **Close** button) and are stored in
 `HKCU\Software\Mund\Mund` (`Background` and `Startup` keys), so they are restored at
 the next start-up. Switching Protection on starts a scan at once; while it is off
 the main window and tray tooltip show *Protection paused* and **Refresh now** is
-disabled. Start hidden takes effect at the next start-up.
+disabled. Switching Auto-blocking on also starts a scan at once. Start hidden
+takes effect at the next start-up.
 
 ### Background functionality
 
@@ -154,6 +156,17 @@ in the rule group **Mund** (see *Windows Defender Firewall with Advanced
 Security*). The firewall is changed through its local COM API only. Changing it
 needs administrator rights; Mund never blocks itself or critical Windows
 processes (lsass, csrss, smss, wininit, services, winlogon).
+
+#### Auto-blocking
+
+While *Protection* and *Auto-blocking* are both on, every scan blocks the
+traffic of each process marked with an exclamation mark icon (yellow, magenta,
+green or red) that the firewall does not block yet, the same way as **Block
+traffic**. Mund itself, critical Windows processes, `svchost.exe` without known
+services and processes whose executable Windows does not reveal are skipped. A
+block that fails is not retried until Mund restarts. Because a marked process is
+blocked again at the next scan, switch Auto-blocking off before unblocking one
+permanently.
 
 Mund's own row is shown as verified (OK): Mund recognizes its own running
 executable, even when the build is not code-signed.
@@ -334,8 +347,8 @@ Mund/
 │   ├── MainWindow.qml        Main window: live process table (hides instead of closing)
 │   ├── AboutDialog.qml       Modal about dialog ("Hunt v0.3-b<N>", Pronic logo)
 │   ├── ExitDialog.qml        Modal YES/NO exit confirmation
-│   ├── SettingsWindow.qml    Modal settings window (protection, start hidden,
-│   │                         refresh time, runtime priority)
+│   ├── SettingsWindow.qml    Modal settings window (protection, auto-blocking,
+│   │                         refresh time, runtime priority, start hidden)
 │   └── Theme.qml             Material-matching colours (light/dark) and icon URLs
 ├── resources/icons/
 │   ├── mund.svg              Logo source

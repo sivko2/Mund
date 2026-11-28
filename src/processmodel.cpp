@@ -25,12 +25,6 @@ constexpr const char *TRAFFIC_UNITS[] = {"B", "KiB", "MiB", "GiB", "TiB"};
 // Number of network traffic units
 constexpr int TRAFFIC_UNIT_COUNT = static_cast<int>(std::size(TRAFFIC_UNITS));
 
-// Windows processes whose traffic Mund never blocks: blocking them could
-// make Windows unusable (lower case executable names)
-constexpr const char *CRITICAL_EXECUTABLES[] = {
-    "lsass.exe", "lsaiso.exe", "csrss.exe", "smss.exe", "wininit.exe", "services.exe", "winlogon.exe",
-};
-
 // Number of threat levels (ThreatLevel::None up to ThreatLevel::Malicious)
 constexpr int THREAT_LEVEL_COUNT = static_cast<int>(ThreatLevel::Malicious) + 1;
 
@@ -955,14 +949,9 @@ QString ProcessModel::blockRestriction(quint32 pid) const
         return tr("Windows does not reveal the executable of this process");
     }
 
-    const QString exe_name = info.exeName.toLower();
-
-    for (const char *name_ptr : CRITICAL_EXECUTABLES)
+    if (Firewall::isCriticalExecutable(info.exeName))
     {
-        if (exe_name == QLatin1String(name_ptr))
-        {
-            return tr("Critical Windows process - blocking it could make Windows unusable");
-        }
+        return tr("Critical Windows process - blocking it could make Windows unusable");
     }
 
     if (!isCurrentProcessElevated())

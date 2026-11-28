@@ -6,12 +6,13 @@ import Mund
 // Modal settings window opened from the tray menu "Settings" item. Every
 // change is stored at once (AppSettings) and propagated to the background
 // scanner, so there is only a Close button. Items in the order required by
-// CLAUDE.md: Protection, Start hidden, Refresh time, Runtime priority.
+// CLAUDE.md: Protection, Auto-blocking, Refresh time, Runtime priority,
+// Start hidden.
 ApplicationWindow {
     id: window
 
-    width: 440
-    height: 330
+    width: 520
+    height: 380
     minimumWidth: width
     maximumWidth: width
     minimumHeight: height
@@ -45,16 +46,16 @@ ApplicationWindow {
             }
 
             Label {
-                text: qsTr("Start hidden:")
+                text: qsTr("Auto-blocking:")
                 color: Theme.text
             }
             CheckBox {
-                id: startHiddenBox
-                text: checked ? qsTr("Hide as the tray icon at start-up")
-                              : qsTr("Show the main window at start-up")
-                checked: AppSettings.startHidden
+                id: autoBlockBox
+                text: checked ? qsTr("Block apps and services marked with an exclamation mark")
+                              : qsTr("Off - marked apps and services are not blocked")
+                checked: AppSettings.autoBlockEnabled
                 Layout.fillWidth: true
-                onToggled: AppSettings.startHidden = checked
+                onToggled: AppSettings.autoBlockEnabled = checked
             }
 
             Label {
@@ -83,6 +84,19 @@ ApplicationWindow {
                 onActivated: function (index) {
                     AppSettings.runtimePriorityIndex = index;
                 }
+            }
+
+            Label {
+                text: qsTr("Start hidden:")
+                color: Theme.text
+            }
+            CheckBox {
+                id: startHiddenBox
+                text: checked ? qsTr("Hide as the tray icon at start-up")
+                              : qsTr("Show the main window at start-up")
+                checked: AppSettings.startHidden
+                Layout.fillWidth: true
+                onToggled: AppSettings.startHidden = checked
             }
         }
 

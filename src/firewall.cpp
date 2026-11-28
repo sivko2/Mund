@@ -827,6 +827,35 @@ bool Firewall::unblock(const QString &path, const QStringList &service_keys, QSt
 }
 
 /*
+ * Tells whether an executable is a critical Windows process whose traffic
+ * Mund never blocks, because blocking it could make Windows unusable.
+ *
+ * Parameters:
+ * - exe_name: Executable file name, e.g. "lsass.exe" (any case).
+ *
+ * Returns: True for a critical Windows process.
+ */
+bool Firewall::isCriticalExecutable(const QString &exe_name)
+{
+    // Windows processes whose traffic Mund never blocks (lower case names)
+    static const char *const critical_executables[] = {
+        "lsass.exe", "lsaiso.exe", "csrss.exe", "smss.exe", "wininit.exe", "services.exe", "winlogon.exe",
+    };
+
+    const QString lower_name = exe_name.toLower();
+
+    for (const char *name_ptr : critical_executables)
+    {
+        if (lower_name == QLatin1String(name_ptr))
+        {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/*
  * Notes that the firewall rules changed, so the scanner reads them again.
  */
 void Firewall::markChanged()
