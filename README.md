@@ -11,7 +11,7 @@ Made by **Pronic Apps, Roman Verhovšek s.p.**
 The user interface uses the Qt Quick Controls **Material** style and follows the
 Windows light/dark setting.
 
-Current version: **v0.2** (full version text: `v<MAJOR>.<MINOR>-b<BUILDRUN>`, e.g. `v0.2-b17`).
+Current version: **v0.3** (full version text: `v<MAJOR>.<MINOR>-b<BUILDRUN>`, e.g. `v0.3-b17`).
 
 ---
 
@@ -28,7 +28,7 @@ Tray icon:
 | Double-click / click the icon | Opens the main window |
 | Right-click → **Open Mund** | Opens the main window |
 | Right-click → **Settings...** | Modal settings window (see below) |
-| Right-click → **About...** | Modal about dialog, title `Hunt v0.2-b<BUILDRUN>`: Mund logo, version, Qt version, small Pronic Apps logo and copyright |
+| Right-click → **About...** | Modal about dialog, title `Hunt v0.3-b<BUILDRUN>`: Mund logo, version, Qt version, small Pronic Apps logo and copyright |
 | Right-click → **Exit** | Modal YES/NO confirmation, then Mund quits |
 
 - Settings, About and Exit are **application-modal**: while one is open, the main
@@ -86,6 +86,10 @@ Each scan checks all live processes; the table shows:
 |---|---|
 | Service or application | Display name(s) of the Windows services hosted by the process; otherwise the file description of the executable; otherwise the `.exe` name |
 | Author | *Company name* from the executable's version resource |
+| User | Account the process runs as (e.g. `NT AUTHORITY\SYSTEM`); hover for the SID. Only local accounts are resolved - Mund never asks a domain controller, so other accounts show their SID |
+| Integrity | Mandatory integrity level of the process token: Untrusted, Low, Medium, Medium Plus, High, System or Protected; *(AppContainer)* is added for sandboxed apps |
+| Elevated | *Yes* when the process token is elevated (administrator rights), otherwise *No* |
+| Verified | **OK** (green icon) when the executable has a valid code signature (checked offline against the local certificate store, catalog signatures included; Microsoft Store apps by their package), a program claiming to be from Microsoft is signed by Microsoft, and the token account matches the Windows session list; **NOT OK** (red icon, bold) when a check fails; — when Windows does not reveal enough. Hover for the signer or the reason |
 | CPU | CPU usage since the previous scan, in % of all logical processors (the first scan shows the average since the process started) |
 | Network traffic | Network data sent + received by the process (TCP and UDP, IPv4 and IPv6, including local loopback traffic) since Mund started watching it, in the shortest unit with one decimal (e.g. `512 B`, `12.1 KiB`, `3.4 GiB`; B, KiB, MiB, GiB, TiB); hover for the exact number of bytes |
 
@@ -94,7 +98,10 @@ Each scan checks all live processes; the table shows:
   reverse. ▼/▲ marks the sort column. Unknown values (—) are always last;
   equal values are ordered by name. The order is updated after every scan.
 - Rows are updated in place after a scan, so the scroll position is kept.
-- The search box filters by any column; hover a name to see the `.exe`, PID and path.
+- The search box filters by any column and by the threat findings; hover a name
+  to see the `.exe`, PID, path and findings.
+- Without administrator rights the header shows *Limited view - not running as
+  administrator*.
 - **Refresh now** starts a scan immediately instead of waiting for the refresh
   time (disabled while Protection is off).
 - Services are marked with a *service* tag next to their name.
@@ -117,10 +124,10 @@ searches the findings (e.g. "stalkerware", "impersonation").
 
 | Icon | Meaning | Detected by |
 |---|---|---|
-| RED | Stalkerware, criminal tooling or impersonation | Names of the stalkerware and criminal tooling lists in CLAUDE.md (Spyrix, Ardamax, Remcos, AsyncRAT, ...); NetSupport client outside Program Files or not signed by NetSupport (NetSupport RAT); remote access tools (AnyDesk, TeamViewer, ScreenConnect, ...) not signed by their vendor; Windows process names (svchost.exe, lsass.exe, ...) running outside System32/SysWOW64, not signed by Microsoft, under the wrong account, with the wrong parent or in too many instances; look-alike names (svch0st.exe, scvhost.exe); disguised files (invoice.pdf.exe, right-to-left override); tampered, revoked or distrusted signatures |
-| MAGENTA | Employee monitoring / insider threat | Teramind, ActivTrak, Veriato, InterGuard, StaffCop, Controlio, Kickidler, CurrentWare, Hubstaff, Time Doctor, DeskTime, Insightful, WorkTime, Work Examiner, Monitask, Mipko, Proofpoint ITM |
+| RED | Stalkerware, criminal tooling or impersonation | All names of the stalkerware list (Refog, Ardamax, Spyrix, Hoverwatch, mSpy, FlexiSPY, pcTattletale, KidLogger, ...) and the criminal tooling list (Remcos, AsyncRAT, njRAT, Agent Tesla, RedLine, Lumma, DarkGate, ...) in CLAUDE.md; NetSupport client outside Program Files or not signed by NetSupport (NetSupport RAT); remote access tools (AnyDesk, TeamViewer, UltraViewer, Ammyy Admin, ScreenConnect/ConnectWise Control, Splashtop, Supremo, RustDesk, LogMeIn, Atera, MeshAgent/MeshCentral, NetSupport Manager, Remote Utilities) not signed by their vendor; Windows process names (svchost.exe, lsass.exe, ...) running outside System32/SysWOW64, not signed by Microsoft, under the wrong account, with the wrong parent or in too many instances; look-alike names (svch0st.exe, scvhost.exe); disguised files (invoice.pdf.exe, right-to-left override); tampered, revoked or distrusted signatures |
+| MAGENTA | Employee monitoring / insider threat | All names of the employee monitoring list in CLAUDE.md: Teramind, ActivTrak, Veriato, InterGuard, StaffCop, Controlio, Kickidler, CurrentWare, Hubstaff, Time Doctor, DeskTime, Insightful, WorkTime, Work Examiner, Monitask, DTEX, Incydr/Code42, Purview Insider Risk Management, Syteca/Ekran, Cyberhaven, Forcepoint, Safetica, CleverControl, SentryPC, SoftActivity, OsMonitor, LanAgent/BrowseControl, BrowseReporter, Prodoscore, Sapience, Clockify, Toggl Track, Harvest, Traqq, KeepActive, Exabeam, Securonix, Splunk UBA, Varonis, SpyCloud, Mipko, Proofpoint ITM (ObserveIT) |
 | YELLOW | Author or user not legitimate | Claims a well-known brand (Microsoft, Google, Adobe, ...) without its signature; self-signed or untrusted certificate; unsigned without a company name, or unsigned with administrator/SYSTEM rights, outside the Windows and Program Files folders; unsigned program in a temporary, download, public or recycle bin folder; unverified service binary outside Windows/Program Files; SYSTEM process from a user profile; service under a personal account; account mismatch; executable deleted after start; genuine remote access tool run from a user-writable folder |
-| GREEN | School / parental control | GoGuardian, Securly, Lightspeed, NetSupport School, LanSchool, Impero, Qustodio, Net Nanny, Kaspersky Safe Kids, Norton Family |
+| GREEN | School / parental control | All names of the school and parental control list in CLAUDE.md: GoGuardian, Securly, Lightspeed, NetSupport School, LanSchool, Impero, Qustodio, Net Nanny, Senso.cloud, Dyknow, Hāpara, Blocksi, AristotleK12, Netop Vision, Gaggle, Bark, Linewize, Veyon, Apple Classroom/School Manager/Screen Time, Aura, Circle, Kidslox, OurPact, FamiSafe, Mobicip, Google Family Link, Kaspersky Safe Kids, Norton Family (mSpy and Eyezy also match the RED stalkerware list, which wins) |
 
 The findings are hints, not proof: a corporate agent pushed by your IT
 department and disclosed in an acceptable-use policy is legitimate even though
@@ -178,8 +185,10 @@ New features must keep this rule; do not add code that transmits data.
 | Inno Setup 6 | 6.x | only for the installer |
 
 Qt modules: Quick, QuickControls2, Widgets, Network (only to block network access, see Privacy), Svg (Svg is only used by the icon tool).
-Windows libraries (part of MinGW): `version` (executable version resources) and
-`advapi32` (service control manager).
+Windows libraries (part of MinGW): `version` (executable version resources),
+`advapi32` (service control manager, process tokens, ETW), `wintrust` and
+`crypt32` (signature verification), `wtsapi32` (session list of process
+accounts), `ole32`/`oleaut32` (Windows firewall COM API).
 
 Install Inno Setup (needed only for the `installer` target):
 
@@ -211,7 +220,7 @@ Output: `build\Release\Mund.exe`.
 | Target | What it does |
 |---|---|
 | `appMund` (default) | Builds `Mund.exe` |
-| `installer` | Builds the app, deploys the Qt runtime and creates `build\Release\installer\MundSetup-v0.2-b<N>.exe` |
+| `installer` | Builds the app, deploys the Qt runtime and creates `build\Release\installer\MundSetup-v0.3-b<N>.exe` |
 | `icons` | Regenerates the PNG icons and `mund.ico` from `resources/icons/mund.svg` |
 
 ```powershell
@@ -259,7 +268,7 @@ Start-Process .\build\Release\Mund.exe -RedirectStandardError mund.log
 
 ### Installed
 
-Run `MundSetup-v0.2-b<N>.exe` (administrator rights and Windows 11 required). The
+Run `MundSetup-v0.3-b<N>.exe` (administrator rights and Windows 11 required). The
 installer:
 
 - installs Mund into `C:\Program Files\Mund` with the Qt runtime,
@@ -305,7 +314,9 @@ Mund/
 │   ├── offlineguard.h/.cpp   Blocks all non-local network requests of the QML engine
 │   ├── scanner.h/.cpp        Background scanner thread (abuse scanning loop)
 │   ├── processinfo.h         ProcessInfo: one row of the process table
-│   ├── processmonitor.h/.cpp Enumerates processes: names, authors, CPU %, I/O
+│   ├── processmonitor.h/.cpp Enumerates processes: names, authors, services, CPU %
+│   ├── processsecurity.h/.cpp User, integrity, elevation and signature verification
+│   ├── networkmonitor.h/.cpp Per-process network traffic (local ETW session)
 │   ├── firewall.h/.cpp       Blocks/unblocks traffic with Windows firewall rules
 │   ├── threatdetector.h/.cpp Flags stalkerware, RATs, monitoring/parental apps,
 │   │                         impersonations and illegitimate authors/users
@@ -319,14 +330,16 @@ Mund/
 │   │                         openDialog() JavaScript that creates dialogs on demand
 │   ├── SplashWindow.qml      2-second start-up intro screen (Mund + small Pronic logo)
 │   ├── MainWindow.qml        Main window: live process table (hides instead of closing)
-│   ├── AboutDialog.qml       Modal about dialog ("Hunt v0.2-b<N>", Pronic logo)
+│   ├── AboutDialog.qml       Modal about dialog ("Hunt v0.3-b<N>", Pronic logo)
 │   ├── ExitDialog.qml        Modal YES/NO exit confirmation
 │   ├── SettingsWindow.qml    Modal settings window (protection, start hidden,
 │   │                         refresh time, runtime priority)
 │   └── Theme.qml             Material-matching colours (light/dark) and icon URLs
 ├── resources/icons/
 │   ├── mund.svg              Logo source
-│   └── mund.ico, mund_*.png  Generated icons (window, tray, .exe, installer)
+│   ├── mund.ico, mund_*.png  Generated icons (window, tray, .exe, installer)
+│   ├── threat_*.svg          RED/MAGENTA/YELLOW/GREEN exclamation mark icons
+│   └── status_*.svg          OK / NOT OK / unknown icons of the Verified column
 ├── resources/images/
 │   └── pronic_apps_logo.png  Pronic Apps logo from pronic.si (intro + About, embedded)
 ├── tools/icongen/            Tool that renders mund.svg into PNGs + .ico
@@ -343,8 +356,13 @@ Mund/
 - **Scanner** (`scanner.cpp`) is a `QThread` running the forever scan loop. Each
   scan calls **ProcessMonitor** (`processmonitor.cpp`), which uses the Win32 API:
   Toolhelp snapshot for the process list, `GetProcessTimes` for CPU usage,
-  **NetworkMonitor** (`networkmonitor.cpp`, ETW kernel network events) for network traffic, version resources for name and
-  author, and `EnumServicesStatusEx` for service names. The result is sent with a
+  **NetworkMonitor** (`networkmonitor.cpp`, ETW kernel network events) for
+  network traffic, version resources for name and author, and
+  `EnumServicesStatusEx` for service names. **ProcessSecurity**
+  (`processsecurity.cpp`) reads the token (user, integrity, elevation) and
+  verifies signatures with `WinVerifyTrust` (results cached per file), then
+  **ThreatDetector** (`threatdetector.cpp`) sets the exclamation marks and
+  **Firewall** (`firewall.cpp`) reports which processes are blocked. The result is sent with a
   queued signal to **ProcessModel** (`processmodel.cpp`) in the GUI thread, a
   `QSortFilterProxyModel` QML singleton that sorts the rows (default CPU usage) and
   filters them by the search text. **Refresh now** wakes the scanner at once.
