@@ -60,9 +60,11 @@ Source: "{#SourcePath}\MundTask.xml"; Flags: dontcopy
 Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"
 Name: "{autoprograms}\Uninstall {#AppName}"; Filename: "{uninstallexe}"
 
-; No [Run] section: the installer does not offer to start Mund after
-; installation. Mund starts at the next sign-in (logon task) or from the
-; Start menu.
+[Run]
+; Always start Mund when the installation finishes, before the wizard
+; closes (no checkbox). It inherits the installer's administrator rights,
+; so no extra UAC prompt is shown.
+Filename: "{app}\{#AppExe}"; WorkingDir: "{app}"; StatusMsg: "Starting {#AppName}..."; Flags: nowait
 
 [Code]
 const
