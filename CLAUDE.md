@@ -20,6 +20,8 @@ INSTALLER
 
 Pack it as a simple graphical Windows 11 installer that also install the application as a service (shown inside system tray, use administrator rights) or uninstall it from there.
 
+Implementation: Inno Setup script (installer/Mund.iss, built by the CMake target "installer"). Because a real Windows service runs in session 0 and cannot show a tray icon, Mund is installed into C:\Program Files\Mund and started elevated at every user logon by the Task Scheduler task \Mund (template installer/MundTask.xml). Uninstall and upgrade stop a running Mund.
+
 Don't show option to run Mund. Don't run after installation at all.
 
 MAIN APP
@@ -60,7 +62,7 @@ It also includes Mund icon and mentioning Qt.
 
 It also includes Pronic Apps logo icon. Make it small.
 
-MAJOR and MINOR are defined in makefile. MAJOR is 0. MINOR is 1. BUILDRUN start from 1 and each time build is done it increases by 1.
+MAJOR and MINOR are defined in makefile (CMakeLists.txt: MUND_VERSION_MAJOR, MUND_VERSION_MINOR). MAJOR is 0. MINOR is 3. BUILDRUN start from 1 and each time build is done it increases by 1 (stored in buildrun.txt, increased by cmake/BumpBuildRun.cmake).
 
 
 EXIT DIALOG
@@ -84,11 +86,7 @@ The window contains the following values in that order:
 - Refresh time as drop down with the following values: 1 second, 10 seconds, 1 minute (default), 5 minute, 15 minute, 30 minute, and 1 hour
 - Runtime priority as drop down with the following values: Lowest (default), Low, Medium, High, and Highest
 
-Default is ON.
-
-Abuse detection is on hold if OFF.
-
-Default is ON.
+Settings are stored in the registry under HKCU\Software\Mund\Mund.
 
 
 BACKGROUND FUNCTIONALITY
@@ -113,11 +111,14 @@ If the table is empty, don't show any text inside it.
 In the table show:
 - Service or application name
 - Author
-- User
-- Integrity
-
+- User (account the process runs as; SID when it cannot be resolved locally)
+- Integrity (Untrusted, Low, Medium, Medium Plus, High, System, Protected; AppContainer marked)
+- Elevated (Yes / No)
+- Verified (OK / NOT OK: valid code signature, Microsoft-claimed programs signed by Microsoft, account matches the session list)
 - Used CPU power in %
-- Real transferred data in (convert it properly to shortest print out using B, KiB, MiB, GiB, TiB)
+- Network traffic (shortest print out using B, KiB, MiB, GiB, TiB; measured locally with ETW, needs administrator rights)
+
+Show a dash (—) when Windows does not reveal a value.
 
 Order table by CPU power %.
 
