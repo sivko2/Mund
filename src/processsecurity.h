@@ -43,6 +43,12 @@ private:
 
         // True when the file has no signature at all (not even in a catalog)
         bool not_signed = false;
+
+        // Trust error (HRESULT) of a failed check, 0 otherwise
+        quint32 trust_error = 0;
+
+        // True when the executable file no longer exists
+        bool file_missing = false;
     };
 
     // Signature result cached for an executable path.

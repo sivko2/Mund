@@ -729,6 +729,8 @@ void ProcessSecurity::inspect(ProcessInfo &info, void *process_handle_ptr, bool 
     const SignatureResult signature = verifyFile(file_path);
     info.verifyStatus = signature.status;
     info.signer = signature.signer;
+    info.trustError = signature.trust_error;
+    info.fileMissing = signature.file_missing;
     info.verifyDetail = kernel_process
                         ? QStringLiteral("Windows kernel process - %1 (ntoskrnl.exe)")
                               .arg(signature.detail)
@@ -747,6 +749,7 @@ void ProcessSecurity::inspect(ProcessInfo &info, void *process_handle_ptr, bool 
         {
             info.verifyStatus = VerifyStatus::Ok;
             info.signer = package.publisher;
+            info.trustError = 0;
             info.verifyDetail = QStringLiteral("App package %1 by %2 (package signature verified "
                                                "by Windows at installation)")
                                     .arg(package.name, package.publisher);
@@ -959,6 +962,7 @@ ProcessSecurity::SignatureResult ProcessSecurity::verifyFile(const QString &path
         {
             missing.status = VerifyStatus::NotOk;
             missing.detail = QStringLiteral("Executable file no longer exists on disk");
+            missing.file_missing = true;
         }
         else
         {
@@ -1018,6 +1022,7 @@ ProcessSecurity::SignatureResult ProcessSecurity::verifyFile(const QString &path
         result.detail = trustFailureText(status);
         result.not_signed = status == TRUST_E_NOSIGNATURE || status == TRUST_E_SUBJECT_FORM_UNKNOWN
                             || status == TRUST_E_PROVIDER_UNKNOWN;
+        result.trust_error = static_cast<quint32>(status);
     }
 
     // A file that could not be read is checked again at the next scan.

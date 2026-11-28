@@ -6,8 +6,11 @@
 
 #include "networkmonitor.h"
 #include "processinfo.h"
+#include "firewall.h"
 #include "processsecurity.h"
+#include "threatdetector.h"
 
+#include <QElapsedTimer>
 #include <QHash>
 #include <QString>
 #include <QStringList>
@@ -53,7 +56,7 @@ private:
     };
 
     const VersionStrings &versionStrings(const QString &path);
-    static QHash<quint32, QStringList> serviceNamesByPid();
+    static QHash<quint32, QStringList> serviceNamesByPid(QHash<quint32, QStringList> &service_keys);
 
     // Number of logical processors in the system
     int m_processor_count;
@@ -81,4 +84,22 @@ private:
 
     // Reads accounts, integrity levels and elevation, verifies executables
     ProcessSecurity m_security;
+
+    // Flags fraudulent, covert and monitoring applications and services
+    ThreatDetector m_threat_detector;
+
+    // Block rules of the Windows firewall read by the last refresh
+    Firewall::BlockedKeys m_blocked_keys;
+
+    // True when the firewall rules could be read by the last refresh
+    bool m_firewall_readable;
+
+    // Time since the firewall rules were last read
+    QElapsedTimer m_firewall_timer;
+
+    // Process identifier of Mund itself
+    quint32 m_own_pid;
+
+    // Full path of the Mund executable
+    QString m_own_path;
 };

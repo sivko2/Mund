@@ -87,7 +87,7 @@ Each scan checks all live processes; the table shows:
 | Service or application | Display name(s) of the Windows services hosted by the process; otherwise the file description of the executable; otherwise the `.exe` name |
 | Author | *Company name* from the executable's version resource |
 | CPU | CPU usage since the previous scan, in % of all logical processors (the first scan shows the average since the process started) |
-| Network traffic | Network data sent + received by the process (TCP and UDP, IPv4 and IPv6, including local loopback traffic) since Mund started watching it, in KiB |
+| Network traffic | Network data sent + received by the process (TCP and UDP, IPv4 and IPv6, including local loopback traffic) since Mund started watching it, in the shortest unit with one decimal (e.g. `512 B`, `12.1 KiB`, `3.4 GiB`; B, KiB, MiB, GiB, TiB); hover for the exact number of bytes |
 
 - Rows are **ordered by CPU usage, highest first** by default. Click any column
   header to sort by it (text A→Z, numbers highest first); click it again to
@@ -105,6 +105,50 @@ Each scan checks all live processes; the table shows:
   the same source Resource Monitor uses. It needs administrator rights; without
   them the column shows a dash (—). Windows keeps no per-process network total,
   so traffic from before Mund started is not included.
+
+#### Threat detection - exclamation mark icons
+
+After every scan Mund checks each process offline (name, author, signer, path,
+account and parent process) and puts an exclamation mark in front of the name of
+a suspicious one. A process with several findings shows the most severe colour;
+hover the name to see all findings. The toolbar shows how many processes are
+flagged per colour, and **Flagged only** hides the rest. The search box also
+searches the findings (e.g. "stalkerware", "impersonation").
+
+| Icon | Meaning | Detected by |
+|---|---|---|
+| RED | Stalkerware, criminal tooling or impersonation | Names of the stalkerware and criminal tooling lists in CLAUDE.md (Spyrix, Ardamax, Remcos, AsyncRAT, ...); NetSupport client outside Program Files or not signed by NetSupport (NetSupport RAT); remote access tools (AnyDesk, TeamViewer, ScreenConnect, ...) not signed by their vendor; Windows process names (svchost.exe, lsass.exe, ...) running outside System32/SysWOW64, not signed by Microsoft, under the wrong account, with the wrong parent or in too many instances; look-alike names (svch0st.exe, scvhost.exe); disguised files (invoice.pdf.exe, right-to-left override); tampered, revoked or distrusted signatures |
+| MAGENTA | Employee monitoring / insider threat | Teramind, ActivTrak, Veriato, InterGuard, StaffCop, Controlio, Kickidler, CurrentWare, Hubstaff, Time Doctor, DeskTime, Insightful, WorkTime, Work Examiner, Monitask, Mipko, Proofpoint ITM |
+| YELLOW | Author or user not legitimate | Claims a well-known brand (Microsoft, Google, Adobe, ...) without its signature; self-signed or untrusted certificate; unsigned without a company name, or unsigned with administrator/SYSTEM rights, outside the Windows and Program Files folders; unsigned program in a temporary, download, public or recycle bin folder; unverified service binary outside Windows/Program Files; SYSTEM process from a user profile; service under a personal account; account mismatch; executable deleted after start; genuine remote access tool run from a user-writable folder |
+| GREEN | School / parental control | GoGuardian, Securly, Lightspeed, NetSupport School, LanSchool, Impero, Qustodio, Net Nanny, Kaspersky Safe Kids, Norton Family |
+
+The findings are hints, not proof: a corporate agent pushed by your IT
+department and disclosed in an acceptable-use policy is legitimate even though
+it is flagged. Persistence outside running processes (scheduled tasks, Run
+keys, WMI) is not checked yet.
+
+#### Protection actions - block / unblock traffic
+
+Right-click any row to open its protection menu:
+
+- **Block traffic** (shown when the process is not blocked) adds inbound and
+  outbound block rules for its executable to the Windows Defender Firewall.
+  For services hosted by a shared `svchost.exe`, the rules name the services,
+  so the other services in the same host keep working.
+- **Unblock traffic** (shown when a firewall rule already blocks it) deletes the
+  block rules Mund created and disables (does not delete) block rules created by
+  you or other programs, so they can be switched on again. Rules set by group
+  policy cannot be changed.
+
+Blocked processes show a red *blocked* tag next to their name; the result of an
+action appears in the footer. Mund's rules are named `Mund - Block <name> (in|out)`
+in the rule group **Mund** (see *Windows Defender Firewall with Advanced
+Security*). The firewall is changed through its local COM API only. Changing it
+needs administrator rights; Mund never blocks itself or critical Windows
+processes (lsass, csrss, smss, wininit, services, winlogon).
+
+Mund's own row is shown as verified (OK): Mund recognizes its own running
+executable, even when the build is not code-signed.
 
 ### Privacy - no data leaves the computer
 
@@ -262,6 +306,9 @@ Mund/
 │   ├── scanner.h/.cpp        Background scanner thread (abuse scanning loop)
 │   ├── processinfo.h         ProcessInfo: one row of the process table
 │   ├── processmonitor.h/.cpp Enumerates processes: names, authors, CPU %, I/O
+│   ├── firewall.h/.cpp       Blocks/unblocks traffic with Windows firewall rules
+│   ├── threatdetector.h/.cpp Flags stalkerware, RATs, monitoring/parental apps,
+│   │                         impersonations and illegitimate authors/users
 │   ├── processmodel.h/.cpp   ProcessModel QML singleton (sortable, filterable table)
 │   ├── singleinstance.h/.cpp Machine-wide named mutex + event (one instance only)
 │   ├── version.h.in          Template for generated/version.h (MAJOR, MINOR, icon path)

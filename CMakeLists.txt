@@ -73,6 +73,10 @@ qt_add_executable(appMund
     src/processmodel.cpp
     src/scanner.h
     src/scanner.cpp
+    src/threatdetector.h
+    src/threatdetector.cpp
+    src/firewall.h
+    src/firewall.cpp
     src/singleinstance.h
     src/singleinstance.cpp
     src/mund.rc
@@ -110,6 +114,10 @@ qt_add_qml_module(appMund
         resources/icons/status_ok.svg
         resources/icons/status_notok.svg
         resources/icons/status_unknown.svg
+        resources/icons/threat_red.svg
+        resources/icons/threat_magenta.svg
+        resources/icons/threat_yellow.svg
+        resources/icons/threat_green.svg
 )
 
 # Qt Quick Controls style configuration (Material), read from :/qtquickcontrols2.conf.
@@ -127,7 +135,7 @@ target_include_directories(appMund PRIVATE src "${MUND_GENERATED_DIR}")
 
 target_link_libraries(appMund
     PRIVATE Qt6::Quick Qt6::QuickControls2 Qt6::Widgets Qt6::Network
-            version advapi32 wintrust crypt32 wtsapi32
+            version advapi32 wintrust crypt32 wtsapi32 ole32 oleaut32
 )
 
 install(TARGETS appMund
