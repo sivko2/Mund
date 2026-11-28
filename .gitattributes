@@ -1,0 +1,18 @@
+# Mund - Git attributes
+
+# Normalize all text files to LF in the repository and working copy
+* text=auto eol=lf
+
+# Windows batch scripts need CRLF to run reliably
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary files - never touch line endings
+*.ico binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.bmp binary
+*.exe binary
+*.dll binary
