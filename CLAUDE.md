@@ -86,9 +86,10 @@ Any change automatically propagates to background functionality.
 
 The window contains the following values in that order:
 * Protection as checkbox (default: on) - abuse detection is on hold if off.
-* Start hidden as checkbox (default: on)
-* Refresh time as drop down with the following values: 1 second, 10 seconds, 1 minute (default), 5 minute, 15 minute, 30 minute, and 1 hour
-* Runtime priority as drop down with the following values: Lowest (default), Low, Medium, High, and Highest
+* Auto-blocking as checkbox (default: on) - if application or service is marked with exclamination icon, block it, unless it is already blocked.
+* Refresh time as drop down with the following values: 1 second, 5 seconds, 10 seconds (default), 30 seconds, and 1 minute.
+* Runtime priority as drop down with the following values: Lowest (default), Low, Medium, High, and Highest.
+* Start hidden as checkbox (default: on) - flag to show or not to showe main app window on start up.
 
 Settings are stored in the registry under HKCU\Software\Mund\Mund.
 
