@@ -4,8 +4,9 @@
 // the refresh time between scans. Protection on/off, refresh time and thread
 // priority come from AppSettings and are applied as soon as they change; while
 // protection is off, abuse detection is on hold (no scans). With auto-blocking
-// on, applications and services marked with an exclamation mark icon are
-// blocked in the Windows firewall unless already blocked. The loop stops when
+// on, applications and services marked with a RED exclamation mark icon (and
+// with a YELLOW one too when the auto-blocking level is High) are blocked in
+// the Windows firewall unless already blocked. The loop stops when
 // the application exits.
 
 #pragma once
@@ -43,10 +44,10 @@ protected:
 
 private:
     void scanForAbuses();
-    void autoBlock(ProcessInfoList &processes);
+    void autoBlock(ProcessInfoList &processes, bool block_suspicious);
 
     // Protects m_stop_requested, m_scan_requested, m_protection_enabled,
-    // m_auto_block_enabled and m_refresh_time_ms
+    // m_auto_block_enabled, m_auto_block_high and m_refresh_time_ms
     QMutex m_mutex;
 
     // Wakes the sleeping thread on a stop request or a settings change
@@ -63,6 +64,9 @@ private:
 
     // True when marked applications and services are blocked automatically
     bool m_auto_block_enabled;
+
+    // True when auto-blocking also blocks YELLOW marks (level High)
+    bool m_auto_block_high;
 
     // Sleep time between two scans in milliseconds
     int m_refresh_time_ms;

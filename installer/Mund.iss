@@ -61,10 +61,11 @@ Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"
 Name: "{autoprograms}\Uninstall {#AppName}"; Filename: "{uninstallexe}"
 
 [Run]
-; Always start Mund when the installation finishes, before the wizard
-; closes (no checkbox). It inherits the installer's administrator rights,
-; so no extra UAC prompt is shown.
-Filename: "{app}\{#AppExe}"; WorkingDir: "{app}"; StatusMsg: "Starting {#AppName}..."; Flags: nowait
+; Offer a "Run Mund" checkbox (checked by default) on the final wizard page.
+; runascurrentuser keeps the installer's administrator rights (postinstall
+; would otherwise run it as the original, non-elevated user), so no extra
+; UAC prompt is shown. Silent installs start Mund as well.
+Filename: "{app}\{#AppExe}"; WorkingDir: "{app}"; Description: "Run {#AppName}"; Flags: nowait postinstall runascurrentuser
 
 [Code]
 const

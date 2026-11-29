@@ -12,7 +12,9 @@
 class QJSEngine;
 class QQmlEngine;
 
-// User settings: protection on/off, auto-blocking on/off, start hidden, and
+// User settings: protection on/off, auto-blocking on/off, auto-blocking
+// level, start hidden, hiding the System Idle Process, hiding Windows
+// applications and services, hiding processes without network traffic, and
 // refresh time and runtime priority of the background scanner.
 // Every change is saved immediately and announced with settingsChanged(), so
 // the background functionality picks it up automatically.
@@ -26,7 +28,16 @@ class AppSettings : public QObject
                NOTIFY protectionEnabledChanged)
     Q_PROPERTY(bool autoBlockEnabled READ autoBlockEnabled WRITE setAutoBlockEnabled
                NOTIFY autoBlockEnabledChanged)
+    Q_PROPERTY(QStringList autoBlockLevelNames READ autoBlockLevelNames CONSTANT)
+    Q_PROPERTY(int autoBlockLevelIndex READ autoBlockLevelIndex WRITE setAutoBlockLevelIndex
+               NOTIFY autoBlockLevelIndexChanged)
     Q_PROPERTY(bool startHidden READ startHidden WRITE setStartHidden NOTIFY startHiddenChanged)
+    Q_PROPERTY(bool hideIdleProcess READ hideIdleProcess WRITE setHideIdleProcess
+               NOTIFY hideIdleProcessChanged)
+    Q_PROPERTY(bool hideWindowsProcesses READ hideWindowsProcesses WRITE setHideWindowsProcesses
+               NOTIFY hideWindowsProcessesChanged)
+    Q_PROPERTY(bool hideNoTraffic READ hideNoTraffic WRITE setHideNoTraffic
+               NOTIFY hideNoTrafficChanged)
     Q_PROPERTY(QStringList refreshTimeNames READ refreshTimeNames CONSTANT)
     Q_PROPERTY(QStringList runtimePriorityNames READ runtimePriorityNames CONSTANT)
     Q_PROPERTY(int refreshTimeIndex READ refreshTimeIndex WRITE setRefreshTimeIndex
@@ -44,8 +55,22 @@ public:
     bool autoBlockEnabled() const;
     void setAutoBlockEnabled(bool enabled);
 
+    QStringList autoBlockLevelNames() const;
+    int autoBlockLevelIndex() const;
+    void setAutoBlockLevelIndex(int index);
+    bool autoBlockLevelHigh() const;
+
     bool startHidden() const;
     void setStartHidden(bool hidden);
+
+    bool hideIdleProcess() const;
+    void setHideIdleProcess(bool hide);
+
+    bool hideWindowsProcesses() const;
+    void setHideWindowsProcesses(bool hide);
+
+    bool hideNoTraffic() const;
+    void setHideNoTraffic(bool hide);
 
     QStringList refreshTimeNames() const;
     QStringList runtimePriorityNames() const;
@@ -66,8 +91,22 @@ signals:
     // Emitted when auto-blocking is switched on or off.
     void autoBlockEnabledChanged();
 
+    // Emitted when the auto-blocking level changes.
+    void autoBlockLevelIndexChanged();
+
     // Emitted when the start hidden setting changes.
     void startHiddenChanged();
+
+    // Emitted when hiding the System Idle Process is switched on or off.
+    void hideIdleProcessChanged();
+
+    // Emitted when hiding Windows applications and services is switched on
+    // or off.
+    void hideWindowsProcessesChanged();
+
+    // Emitted when hiding processes without network traffic is switched on
+    // or off.
+    void hideNoTrafficChanged();
 
     // Emitted when the refresh time changes.
     void refreshTimeIndexChanged();
@@ -90,8 +129,23 @@ private:
     // True when marked applications and services are blocked automatically
     bool m_auto_block_enabled;
 
+    // Index into the auto-blocking level list (0 = Critical and suspicious,
+    // 1 = Critical only)
+    int m_auto_block_level_index;
+
     // True when Mund starts hidden in the system tray (no main window)
     bool m_start_hidden;
+
+    // True when the System Idle Process is not shown in the process table
+    bool m_hide_idle_process;
+
+    // True when Windows applications and services are not shown in the
+    // process table
+    bool m_hide_windows_processes;
+
+    // True when processes without any network traffic are not shown in the
+    // process table
+    bool m_hide_no_traffic;
 
     // Index into the refresh time list
     int m_refresh_time_index;

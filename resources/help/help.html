@@ -1,0 +1,168 @@
+<!--
+  Mund help text. Built into the executable (never loaded from the web) and
+  shown by qml/HelpWindow.qml.
+
+  Structure
+  - Every <h2> starts a section: an entry of the contents list and a card of
+    its own (the heading text is the card title). Text before the first <h2>
+    is ignored.
+  - Ordinary HTML (p, h3, ul, li, b, i, code, ...) is shown as Qt rich text.
+  - These top-level blocks are drawn by the help window itself:
+      <div class="callout tip|note|ok" title="...">text</div>
+          rounded box with a coloured bar and a bold title
+      <div class="cards"><div title="...">text</div>...</div>
+          two-column grid of tiles
+      <div class="defs"><div title="...">text</div>...</div>
+          striped list of name / description rows
+      <div class="trust" level="critical|suspicious|normal" title="...">text</div>
+          coloured trust badge followed by text
+  - {{name}} is replaced with a colour of the current theme (text, muted,
+    accent) or the version (version).
+-->
+
+<h2>Welcome</h2>
+
+<p style="font-size:16px;"><b>Mund</b> is a <b>system protector</b>. It runs
+quietly in the system tray and keeps checking every live process on your
+computer for abuse.</p>
+
+<div class="cards">
+<div title="Stalkerware &amp; keyloggers">Programs that secretly record what you type, see and do.</div>
+<div title="Criminal tooling">Remote access trojans, banking trojans and password stealers.</div>
+<div title="Impersonation">Fake remote support tools and fake Windows processes.</div>
+<div title="Monitoring &amp; control">Employee monitoring, insider threat, school and parental control apps.</div>
+</div>
+
+<p>It also warns about programs whose <b>author</b> or <b>user account</b> is
+not legitimate.</p>
+
+<div class="callout ok" title="Private by design">Everything is checked locally on
+your computer. Mund never contacts other servers.</div>
+
+<h2>Tray icon</h2>
+
+<p>Mund lives in the notification area of the taskbar. <b>Click</b> the icon to
+show the main window, or <b>right-click</b> it for the menu:</p>
+
+<div class="defs">
+<div title="Open Mund">Shows the main window</div>
+<div title="Settings...">Changes how Mund works</div>
+<div title="Help...">Opens this window</div>
+<div title="About...">Shows the version and copyright</div>
+<div title="Exit">Stops Mund after you confirm</div>
+</div>
+
+<div class="callout tip" title="Tip">Closing the main window only hides it;
+protection keeps running in the tray.</div>
+
+<h2>Main window</h2>
+
+<p>The table lists the live processes with these columns:</p>
+
+<div class="defs">
+<div title="Service or application">Name, with a <i>service</i> tag for Windows services and a <i>blocked</i> tag when the firewall blocks it</div>
+<div title="Trust">CRITICAL, SUSPICIOUS or NORMAL</div>
+<div title="Author">Company that made the program</div>
+<div title="User">Account the process runs as</div>
+<div title="Integrity">Windows integrity level (Low, Medium, High, System, ...)</div>
+<div title="Elevated">Whether it runs with administrator rights</div>
+<div title="Verified">OK when the code signature and account checks pass</div>
+<div title="CPU">Processor use since the previous scan</div>
+<div title="Network traffic">Data sent and received since Mund started</div>
+</div>
+
+<h3 style="color:{{accent}};">Tips</h3>
+<ul>
+<li><b>Click a column header</b> to sort by it; click again to reverse the order.</li>
+<li><b>Type in the search box</b> to filter by any column or finding.</li>
+<li>Tick <b>Important only</b> to see only CRITICAL and SUSPICIOUS processes.</li>
+<li><b>Hover a name</b> to see the file, PID, path and all findings.</li>
+<li>A dash (<b>—</b>) means Windows does not reveal the value.</li>
+</ul>
+
+<h2>Trust levels</h2>
+
+<p>Every process gets one of three trust levels:</p>
+
+<div class="trust" level="critical" title="CRITICAL"><b>Red exclamation mark.</b>
+Stalkerware, criminal tooling, impersonation, employee monitoring or parental
+control software.</div>
+
+<div class="trust" level="suspicious" title="SUSPICIOUS"><b>Yellow exclamation mark.</b>
+The author or user is not legitimate, e.g. an unsigned program with
+administrator rights, or one that claims to be from Microsoft without
+Microsoft's signature.</div>
+
+<div class="trust" level="normal" title="NORMAL"><b>No mark.</b> Nothing
+suspicious was found.</div>
+
+<div class="callout tip" title="Good to know">Findings are hints, not proof.
+Software installed by your IT department and disclosed in an acceptable-use
+policy can be legitimate.</div>
+
+<h2>Blocking traffic</h2>
+
+<p><b>Right-click a row</b> in the table:</p>
+
+<div class="defs">
+<div title="Block traffic">Adds the program to the blocked list of the Windows firewall</div>
+<div title="Unblock traffic">Removes it from the blocked list again</div>
+</div>
+
+<h3 style="color:{{accent}};">Auto-blocking</h3>
+
+<p>With <b>Auto-blocking</b> switched on, Mund blocks processes automatically
+after every scan, depending on the <b>Auto-blocking level</b>:</p>
+
+<div class="defs">
+<div title="Critical only">CRITICAL processes are blocked (default)</div>
+<div title="Critical and suspicious">CRITICAL and SUSPICIOUS processes are blocked</div>
+</div>
+
+<div class="callout note" title="Note">Mund itself and critical Windows processes
+are never blocked. Switch Auto-blocking off before you permanently unblock a
+marked process, otherwise it is blocked again at the next scan.</div>
+
+<h2>Settings</h2>
+
+<p>Open <b>Settings...</b> from the tray menu or the main window. Every change
+takes effect at once and is kept for the next start.</p>
+
+<div class="defs">
+<div title="Protection">When off, abuse detection is on hold</div>
+<div title="Auto-blocking">Blocks marked processes automatically</div>
+<div title="Auto-blocking level">Critical only, or Critical and suspicious</div>
+<div title="Refresh time">Pause between two scans (1 second to 1 minute)</div>
+<div title="Runtime priority">Priority of the background scanner</div>
+<div title="Start hidden">Start with only the tray icon</div>
+<div title="Don't show System Idle Process">Hides the idle time row</div>
+<div title="Don't show Windows processes">Hides Microsoft programs with trust NORMAL</div>
+<div title="Don't show processes without any traffic">Shows only processes that use the network</div>
+</div>
+
+<div class="callout tip" title="Always visible">CRITICAL and SUSPICIOUS processes
+are always shown, whatever the <i>Don't show</i> options say.</div>
+
+<h2>Administrator rights</h2>
+
+<p>Mund runs with administrator rights so it can:</p>
+<ul>
+<li>read the account, integrity level and file of every process,</li>
+<li>measure network traffic per process,</li>
+<li>add and remove Windows firewall rules.</li>
+</ul>
+
+<div class="callout note" title="Limited view">Without administrator rights some
+values show a dash and the main window shows <i>Limited view – not running as
+administrator</i>.</div>
+
+<h2>Privacy</h2>
+
+<ul>
+<li>Mund sends <b>nothing</b> anywhere and loads nothing from the internet.</li>
+<li>Signatures are checked against the certificates stored on your computer.</li>
+<li>Network traffic is measured with a private, local Windows trace session.</li>
+<li>Settings are stored only in your registry under <code>HKCU\Software\Mund\Mund</code>.</li>
+</ul>
+
+<p style="color:{{muted}};">Mund {{version}} · Pronic Apps, Roman Verhovšek s.p.</p>

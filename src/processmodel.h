@@ -26,6 +26,7 @@ public:
     enum Column
     {
         NameColumn = 0,
+        TrustColumn,
         AuthorColumn,
         UserColumn,
         IntegrityColumn,
@@ -60,7 +61,7 @@ public:
         // Verification result (-1 unknown, 0 NOT OK, 1 OK)
         VerifyStatusRole,
 
-        // Threat level (0 none, 1 green, 2 yellow, 3 magenta, 4 red)
+        // Threat level (0 none, 1 yellow, 2 red)
         ThreatLevelRole,
 
         // Findings of the threat detector, one per line
@@ -70,7 +71,10 @@ public:
         FirewallBlockedRole,
 
         // Service or application name (same in every column)
-        ProcessNameRole
+        ProcessNameRole,
+
+        // True for a Windows application or service
+        WindowsProcessRole
     };
 
     explicit ProcessListModel(QObject *parent_ptr = nullptr);

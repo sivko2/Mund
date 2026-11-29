@@ -25,6 +25,7 @@ Scanner::Scanner(QObject *parent_ptr)
       m_scan_requested(false),
       m_protection_enabled(AppSettings::instance()->protectionEnabled()),
       m_auto_block_enabled(AppSettings::instance()->autoBlockEnabled()),
+      m_auto_block_high(AppSettings::instance()->autoBlockLevelHigh()),
       m_refresh_time_ms(AppSettings::instance()->refreshTimeMs()),
       m_scan_count(0)
 {
@@ -55,6 +56,7 @@ void Scanner::startScanning()
         m_stop_requested = false;
         m_protection_enabled = AppSettings::instance()->protectionEnabled();
         m_auto_block_enabled = AppSettings::instance()->autoBlockEnabled();
+        m_auto_block_high = AppSettings::instance()->autoBlockLevelHigh();
         m_refresh_time_ms = AppSettings::instance()->refreshTimeMs();
     }
 
@@ -88,15 +90,18 @@ void Scanner::applySettings()
 
     {
         QMutexLocker locker(&m_mutex);
-        // Switching auto-blocking on starts a scan at once, so marked
-        // applications are blocked without waiting for the refresh time.
-        if (settings_ptr->autoBlockEnabled() && !m_auto_block_enabled)
+        // Switching auto-blocking on, or raising its level to High, starts a
+        // scan at once, so marked applications are blocked without waiting
+        // for the refresh time.
+        if (settings_ptr->autoBlockEnabled()
+            && (!m_auto_block_enabled || (settings_ptr->autoBlockLevelHigh() && !m_auto_block_high)))
         {
             m_scan_requested = true;
         }
 
         m_protection_enabled = settings_ptr->protectionEnabled();
         m_auto_block_enabled = settings_ptr->autoBlockEnabled();
+        m_auto_block_high = settings_ptr->autoBlockLevelHigh();
         m_refresh_time_ms = settings_ptr->refreshTimeMs();
     }
 
@@ -109,6 +114,7 @@ void Scanner::applySettings()
 
     qCInfo(lcScanner) << "Settings applied, protection" << settings_ptr->protectionEnabled()
                       << ", auto-blocking" << settings_ptr->autoBlockEnabled()
+                      << ", auto-blocking level high" << settings_ptr->autoBlockLevelHigh()
                       << ", refresh time" << settings_ptr->refreshTimeMs()
                       << "ms, priority" << settings_ptr->threadPriority();
 }
@@ -187,15 +193,17 @@ void Scanner::scanForAbuses()
     ProcessInfoList processes = m_process_monitor.collect();
     ++m_scan_count;
     bool auto_block_enabled = false;
+    bool auto_block_high = false;
 
     {
         QMutexLocker locker(&m_mutex);
         auto_block_enabled = m_protection_enabled && m_auto_block_enabled;
+        auto_block_high = m_auto_block_high;
     }
 
     if (auto_block_enabled)
     {
-        autoBlock(processes);
+        autoBlock(processes, auto_block_high);
     }
 
     emit processesScanned(processes);
@@ -205,16 +213,19 @@ void Scanner::scanForAbuses()
 }
 
 /*
- * Blocks the network traffic of all applications and services marked with an
- * exclamation mark icon that the Windows firewall does not block yet. Mund
+ * Blocks the network traffic of all applications and services marked with a
+ * RED exclamation mark icon (and with a YELLOW one when block_suspicious is
+ * true) that the Windows firewall does not block yet. Mund
  * itself, critical Windows processes, svchost.exe without known services and
  * processes without a known executable are skipped; a failed block is not retried at later scans.
  *
  * Parameters:
  * - processes: Processes of the current scan; the firewall state and the
  *   findings of blocked processes are updated.
+ * - block_suspicious: True to block YELLOW marks too (auto-blocking level
+ *   High), false to block RED marks only (Low).
  */
-void Scanner::autoBlock(ProcessInfoList &processes)
+void Scanner::autoBlock(ProcessInfoList &processes, bool block_suspicious)
 {
     // Changing the firewall requires administrator rights.
     static const bool is_elevated = isCurrentProcessElevated();
@@ -225,10 +236,11 @@ void Scanner::autoBlock(ProcessInfoList &processes)
     }
 
     const quint32 own_pid = static_cast<quint32>(QCoreApplication::applicationPid());
+    const ThreatLevel min_level = block_suspicious ? ThreatLevel::Suspicious : ThreatLevel::Malicious;
 
     for (ProcessInfo &info : processes)
     {
-        if (info.threatLevel == ThreatLevel::None || info.firewallBlocked != 0 || info.pid == own_pid
+        if (static_cast<int>(info.threatLevel) < static_cast<int>(min_level) || info.firewallBlocked != 0 || info.pid == own_pid
             || info.path.isEmpty() || Firewall::isCriticalExecutable(info.exeName))
         {
             continue;

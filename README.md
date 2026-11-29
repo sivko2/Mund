@@ -28,10 +28,11 @@ Tray icon:
 | Double-click / click the icon | Opens the main window |
 | Right-click → **Open Mund** | Opens the main window |
 | Right-click → **Settings...** | Modal settings window (see below) |
+| Right-click → **Help...** | Modal help window: header with logo and version, contents list on the left, help sections as cards on the right (welcome, tray icon, main window, trust levels, blocking, settings, administrator rights, privacy). The text is HTML built into the application (`resources/help/help.html`); callouts, feature tiles, striped name/description lists and trust badges are drawn as styled components and follow the light/dark theme |
 | Right-click → **About...** | Modal about dialog, title `Hunt v0.3-b<BUILDRUN>`: Mund logo, version, Qt version, small Pronic Apps logo and copyright |
 | Right-click → **Exit** | Modal YES/NO confirmation, then Mund quits |
 
-- Settings, About and Exit are **application-modal**: while one is open, the main
+- Settings, Help, About and Exit are **application-modal**: while one is open, the main
   window cannot be used until it is closed. They always stay above the main
   window - the main window becomes their owner, also when it is opened from the
   tray while a dialog is already open. The Exit dialog additionally stays on top
@@ -40,6 +41,9 @@ Tray icon:
   opening a second one.
 - The tray tooltip shows the version and whether protection is active or paused.
 - Closing the main window only hides it — Mund keeps running in the tray.
+- The main window takes 70 % of the screen width and height and is centered on
+  the screen. It can be resized and moved; its size and position are kept until
+  Mund exits. On small screens the minimum size (960 × 420) shrinks to fit.
 - Only one Mund runs on the computer (across all user sessions). Launching it
   again brings the running instance's main window to the front; if Mund already
   runs in another user's session, a message says so and the new launch exits.
@@ -49,18 +53,45 @@ Tray icon:
 | Setting | Values | Default |
 |---|---|---|
 | Protection | On / Off - when off, abuse detection is on hold (no scans) | On |
-| Auto-blocking | On / Off - when on (and Protection is on), apps and services marked with an exclamation mark icon are blocked in the Windows firewall unless already blocked | On |
+| Auto-blocking | On / Off - when on (and Protection is on), apps and services marked with an exclamation mark icon of the auto-blocking level are blocked in the Windows firewall unless already blocked | On |
+| Auto-blocking level | Critical and suspicious: processes with CRITICAL or SUSPICIOUS trust (RED or YELLOW exclamation mark) are blocked / Critical only: CRITICAL ones only. Enabled only while Auto-blocking is on | Critical only |
+| *separator* | | |
 | Refresh time | 1 second, 5 seconds, 10 seconds, 30 seconds, 1 minute | 10 seconds |
 | Runtime priority | Lowest, Low, Medium, High, Highest | Lowest |
+| *separator* | | |
 | Start hidden | On: only the tray icon after the intro / Off: the main window opens after the intro | On |
+| Don't show System Idle Process | On: the System Idle Process row is hidden in the process table / Off: it is shown. Takes effect at once | On |
+| Don't show Windows processes | On: Windows applications and services are hidden in the process table unless important (*Hidden (unless important)*) / Off: they are shown. Takes effect at once | On |
+| Don't show processes without any traffic | On: only processes with network traffic, and important ones, are shown in the process table (*With network traffic only (and important ones)*) / Off: all are shown. Takes effect at once | On |
 
-The settings are shown in this order. Changes take effect immediately (there is
+The settings are shown in this order inside a scroll pane whose vertical scroll
+bar is always shown and never covers the drop boxes; the **Close** button sits at
+the bottom of the window, outside the scroll pane, so it is always visible. The
+window is 680 px wide (fixed); its height (590 px) can be reduced down to 240 px
+and the settings then scroll. Changes take effect immediately (there is
 only a **Close** button) and are stored in
-`HKCU\Software\Mund\Mund` (`Background` and `Startup` keys), so they are restored at
+`HKCU\Software\Mund\Mund` (`Background`, `Startup` and `View` keys), so they are restored at
 the next start-up. Switching Protection on starts a scan at once; while it is off
 the main window and tray tooltip show *Protection paused* and **Refresh now** is
-disabled. Switching Auto-blocking on also starts a scan at once. Start hidden
-takes effect at the next start-up.
+disabled. Switching Auto-blocking on, or raising its level from Critical only to
+Critical and suspicious,
+also starts a scan at once. The level is stored as `Background/AutoBlockLevel`
+(`High` = Critical and suspicious, `Low` = Critical only; the texts are kept from
+earlier versions) and its drop down (with its label and hint) is enabled while the
+Auto-blocking checkbox is ticked and disabled as soon as it is cleared.
+Start hidden takes effect at the next start-up. Don't show System Idle Process
+is stored as `View/HideIdleProcess`, Don't show Windows processes as
+`View/HideWindowsProcesses` and Don't show processes without any
+traffic as `View/HideNoTraffic`.
+
+A **Windows process** (application or service) has trust NORMAL and the author
+*Microsoft* or *Microsoft Corporation* (kernel processes such as System,
+Registry and Memory Compression count too). A program that only claims Microsoft
+as its author without Microsoft's signature gets trust SUSPICIOUS, so it is never
+hidden as a Windows one. *Don't show processes without any traffic* hides
+processes whose measured traffic is zero; when traffic cannot be measured (no
+administrator rights) nothing is hidden. Processes with an exclamation mark are
+never hidden by either setting.
 
 ### Background functionality
 
@@ -76,10 +107,11 @@ The main window shows:
 
 - a header with the Mund logo, "System Protector", the version and the protection
   status (*Protection active* in green or *Protection paused* in orange),
-- a toolbar with the number of live processes, a search box and **Refresh now**,
+- a toolbar with the number of shown and live processes, the number of CRITICAL
+  and SUSPICIOUS processes, **Important only**, a search box and **Refresh now**,
 - the live process table (below),
 - a footer with the time of the last scan and the refresh time (or *Protection
-  off - abuse detection on hold*) and the **Settings**, **About** and
+  off - abuse detection on hold*) and the **Settings...**, **Help...**, **About...** and
   **Hide to tray** buttons.
 
 Each scan checks all live processes; the table shows:
@@ -87,6 +119,7 @@ Each scan checks all live processes; the table shows:
 | Column | Source |
 |---|---|
 | Service or application | Display name(s) of the Windows services hosted by the process; otherwise the file description of the executable; otherwise the `.exe` name |
+| Trust | **CRITICAL** (red, bold) with a RED exclamation mark, **SUSPICIOUS** (orange, bold) with a YELLOW one, NORMAL without one. Sorting by it starts with CRITICAL |
 | Author | *Company name* from the executable's version resource |
 | User | Account the process runs as (e.g. `NT AUTHORITY\SYSTEM`); hover for the SID. Only local accounts are resolved - Mund never asks a domain controller, so other accounts show their SID |
 | Integrity | Mandatory integrity level of the process token: Untrusted, Low, Medium, Medium Plus, High, System or Protected; *(AppContainer)* is added for sandboxed apps |
@@ -97,10 +130,13 @@ Each scan checks all live processes; the table shows:
 
 - Rows are **ordered by network traffic, highest first** by default (without
   administrator rights traffic is unknown, so rows then fall back to name order). Click any column
-  header to sort by it (text A→Z, numbers highest first); click it again to
+  header to sort by it (text A→Z, numbers and Trust highest first); click it again to
   reverse. ▼/▲ marks the sort column. Unknown values (—) are always last;
   equal values are ordered by name. The order is updated after every scan.
 - Rows are updated in place after a scan, so the scroll position is kept.
+- The System Idle Process, Windows processes and processes
+  without network traffic are hidden by default (see Settings); important
+  processes (trust CRITICAL or SUSPICIOUS) are always shown.
 - The search box filters by any column and by the threat findings; hover a name
   to see the `.exe`, PID, path and findings.
 - Without administrator rights the header shows *Limited view - not running as
@@ -120,17 +156,17 @@ Each scan checks all live processes; the table shows:
 
 After every scan Mund checks each process offline (name, author, signer, path,
 account and parent process) and puts an exclamation mark in front of the name of
-a suspicious one. A process with several findings shows the most severe colour;
+a suspicious one. The mark also sets the **trust level** shown in the Trust
+column: CRITICAL (RED), SUSPICIOUS (YELLOW) or NORMAL (no mark). A process with
+several findings shows the most severe colour;
 hover the name to see all findings. The toolbar shows how many processes are
-flagged per colour, and **Flagged only** hides the rest. The search box also
+flagged per colour, and **Important only** hides the rest. The search box also
 searches the findings (e.g. "stalkerware", "impersonation").
 
-| Icon | Meaning | Detected by |
+| Icon (trust) | Meaning | Detected by |
 |---|---|---|
-| RED | Stalkerware, criminal tooling or impersonation | All names of the stalkerware list (Refog, Ardamax, Spyrix, Hoverwatch, mSpy, FlexiSPY, pcTattletale, KidLogger, ...) and the criminal tooling list (Remcos, AsyncRAT, njRAT, Agent Tesla, RedLine, Lumma, DarkGate, ...) in CLAUDE.md; NetSupport client outside Program Files or not signed by NetSupport (NetSupport RAT); remote access tools (AnyDesk, TeamViewer, UltraViewer, Ammyy Admin, ScreenConnect/ConnectWise Control, Splashtop, Supremo, RustDesk, LogMeIn, Atera, MeshAgent/MeshCentral, NetSupport Manager, Remote Utilities) not signed by their vendor; Windows process names (svchost.exe, lsass.exe, ...) running outside System32/SysWOW64, not signed by Microsoft, under the wrong account, with the wrong parent or in too many instances; look-alike names (svch0st.exe, scvhost.exe); disguised files (invoice.pdf.exe, right-to-left override); tampered, revoked or distrusted signatures |
-| MAGENTA | Employee monitoring / insider threat | All names of the employee monitoring list in CLAUDE.md: Teramind, ActivTrak, Veriato, InterGuard, StaffCop, Controlio, Kickidler, CurrentWare, Hubstaff, Time Doctor, DeskTime, Insightful, WorkTime, Work Examiner, Monitask, DTEX, Incydr/Code42, Purview Insider Risk Management, Syteca/Ekran, Cyberhaven, Forcepoint, Safetica, CleverControl, SentryPC, SoftActivity, OsMonitor, LanAgent/BrowseControl, BrowseReporter, Prodoscore, Sapience, Clockify, Toggl Track, Harvest, Traqq, KeepActive, Exabeam, Securonix, Splunk UBA, Varonis, SpyCloud, Mipko, Proofpoint ITM (ObserveIT) |
-| YELLOW | Author or user not legitimate | Claims a well-known brand (Microsoft, Google, Adobe, ...) without its signature; self-signed or untrusted certificate; unsigned without a company name, or unsigned with administrator/SYSTEM rights, outside the Windows and Program Files folders; unsigned program in a temporary, download, public or recycle bin folder; unverified service binary outside Windows/Program Files; SYSTEM process from a user profile; service under a personal account; account mismatch; executable deleted after start; genuine remote access tool run from a user-writable folder |
-| GREEN | School / parental control | All names of the school and parental control list in CLAUDE.md: GoGuardian, Securly, Lightspeed, NetSupport School, LanSchool, Impero, Qustodio, Net Nanny, Senso.cloud, Dyknow, Hāpara, Blocksi, AristotleK12, Netop Vision, Gaggle, Bark, Linewize, Veyon, Apple Classroom/School Manager/Screen Time, Aura, Circle, Kidslox, OurPact, FamiSafe, Mobicip, Google Family Link, Kaspersky Safe Kids, Norton Family (mSpy and Eyezy also match the RED stalkerware list, which wins) |
+| RED (CRITICAL) | Stalkerware, criminal tooling, impersonation, employee monitoring / insider threat, school / parental control | All names of the stalkerware list (Refog, Ardamax, Spyrix, Hoverwatch, mSpy, FlexiSPY, pcTattletale, KidLogger, ...) and the criminal tooling list (Remcos, AsyncRAT, njRAT, Agent Tesla, RedLine, Lumma, DarkGate, ...) in CLAUDE.md; NetSupport client outside Program Files or not signed by NetSupport (NetSupport RAT); remote access tools (AnyDesk, TeamViewer, UltraViewer, Ammyy Admin, ScreenConnect/ConnectWise Control, Splashtop, Supremo, RustDesk, LogMeIn, Atera, MeshAgent/MeshCentral, NetSupport Manager, Remote Utilities) not signed by their vendor; Windows process names (svchost.exe, lsass.exe, ...) running outside System32/SysWOW64, not signed by Microsoft, under the wrong account, with the wrong parent or in too many instances; look-alike names (svch0st.exe, scvhost.exe); disguised files (invoice.pdf.exe, right-to-left override); tampered, revoked or distrusted signatures; all names of the employee monitoring list (Teramind, ActivTrak, Veriato, InterGuard, StaffCop, Controlio, Kickidler, CurrentWare, Hubstaff, Time Doctor, DeskTime, Insightful, WorkTime, Work Examiner, Monitask, DTEX, Incydr/Code42, Purview Insider Risk Management, Syteca/Ekran, Cyberhaven, Forcepoint, Safetica, CleverControl, SentryPC, SoftActivity, OsMonitor, LanAgent/BrowseControl, BrowseReporter, Prodoscore, Sapience, Clockify, Toggl Track, Harvest, Traqq, KeepActive, Exabeam, Securonix, Splunk UBA, Varonis, SpyCloud, Mipko, Proofpoint ITM (ObserveIT)) and the school and parental control list (GoGuardian, Securly, Lightspeed, NetSupport School, LanSchool, Impero, Qustodio, Net Nanny, Senso.cloud, Dyknow, Hāpara, Blocksi, AristotleK12, Netop Vision, Gaggle, Bark, Linewize, Veyon, Apple Classroom/School Manager/Screen Time, Aura, Circle, Kidslox, OurPact, FamiSafe, Mobicip, Google Family Link, Kaspersky Safe Kids, Norton Family) in CLAUDE.md |
+| YELLOW (SUSPICIOUS) | Author or user not legitimate | Claims a well-known brand (Microsoft, Google, Adobe, ...) without its signature; self-signed or untrusted certificate; unsigned without a company name, or unsigned with administrator/SYSTEM rights, outside the Windows and Program Files folders; unsigned program in a temporary, download, public or recycle bin folder; unverified service binary outside Windows/Program Files; SYSTEM process from a user profile; service under a personal account; account mismatch; executable deleted after start; genuine remote access tool run from a user-writable folder |
 
 The findings are hints, not proof: a corporate agent pushed by your IT
 department and disclosed in an acceptable-use policy is legitimate even though
@@ -160,9 +196,11 @@ processes (lsass, csrss, smss, wininit, services, winlogon).
 #### Auto-blocking
 
 While *Protection* and *Auto-blocking* are both on, every scan blocks the
-traffic of each process marked with an exclamation mark icon (yellow, magenta,
-green or red) that the firewall does not block yet, the same way as **Block
-traffic**. Mund itself, critical Windows processes, `svchost.exe` without known
+traffic of each process marked with a red exclamation mark icon that the
+firewall does not block yet, the same way as **Block traffic**. Processes
+marked with a yellow exclamation mark icon (SUSPICIOUS trust) are blocked too only
+when the *Auto-blocking level* is **Critical and suspicious** (the default
+**Critical only** blocks red ones only). Mund itself, critical Windows processes, `svchost.exe` without known
 services and processes whose executable Windows does not reveal are skipped. A
 block that fails is not retried until Mund restarts. Because a marked process is
 blocked again at the next scan, switch Auto-blocking off before unblocking one
@@ -293,8 +331,10 @@ installer:
   privileges", no time limit). Windows does not start elevated programs from the
   `Run` registry key; an older `Run` entry is removed on upgrade.
 
-The installer starts Mund (2-second intro, then the tray) when the installation
-finishes, before the wizard closes; there is no checkbox for this. Afterwards
+The last wizard page shows a **Run Mund** checkbox (checked by default); when it
+is left checked, Finish starts Mund (2-second intro, then the tray) with the
+installer's administrator rights, so no extra UAC prompt appears. A silent install
+(`/SILENT`, `/VERYSILENT`) always starts Mund. Afterwards
 Mund starts at each sign-in (if autostart was selected) or from the Start menu.
 
 Mund always runs with administrator rights (its manifest requests
@@ -329,12 +369,14 @@ Mund/
 │   ├── offlineguard.h/.cpp   Blocks all non-local network requests of the QML engine
 │   ├── scanner.h/.cpp        Background scanner thread (abuse scanning loop)
 │   ├── processinfo.h         ProcessInfo: one row of the process table
+│   │                         (threat/trust level, Windows process flag)
 │   ├── processmonitor.h/.cpp Enumerates processes: names, authors, services, CPU %
 │   ├── processsecurity.h/.cpp User, integrity, elevation and signature verification
 │   ├── networkmonitor.h/.cpp Per-process network traffic (local ETW session)
 │   ├── firewall.h/.cpp       Blocks/unblocks traffic with Windows firewall rules
 │   ├── threatdetector.h/.cpp Flags stalkerware, RATs, monitoring/parental apps,
-│   │                         impersonations and illegitimate authors/users
+│   │                         impersonations and illegitimate authors/users;
+│   │                         marks Windows applications and services
 │   ├── processmodel.h/.cpp   ProcessModel QML singleton (sortable, filterable table)
 │   ├── singleinstance.h/.cpp Machine-wide named mutex + event (one instance only)
 │   ├── version.h.in          Template for generated/version.h (MAJOR, MINOR, icon path)
@@ -344,19 +386,31 @@ Mund/
 │   ├── Main.qml              Root: tray icon + pop-up menu, intro, main window,
 │   │                         openDialog() JavaScript that creates dialogs on demand
 │   ├── SplashWindow.qml      2-second start-up intro screen (Mund + small Pronic logo)
-│   ├── MainWindow.qml        Main window: live process table (hides instead of closing)
+│   ├── MainWindow.qml        Main window: live process table with Trust column
+│   │                         (hides instead of closing)
 │   ├── AboutDialog.qml       Modal about dialog ("Hunt v0.3-b<N>", Pronic logo)
 │   ├── ExitDialog.qml        Modal YES/NO exit confirmation
+│   ├── HelpWindow.qml        Modal help window: splits help.html at <h2> headings
+│   │                         into contents list + section cards; draws the
+│   │                         callout/cards/defs/trust <div> blocks as components
 │   ├── SettingsWindow.qml    Modal settings window (protection, auto-blocking,
-│   │                         refresh time, runtime priority, start hidden)
+│   │                         auto-blocking level, refresh time, runtime
+│   │                         priority, start hidden, hide System Idle
+│   │                         Process, hide Windows processes, hide
+│   │                         processes without traffic)
+│   │                         in a scroll pane
 │   └── Theme.qml             Material-matching colours (light/dark) and icon URLs
 ├── resources/icons/
 │   ├── mund.svg              Logo source
 │   ├── mund.ico, mund_*.png  Generated icons (window, tray, .exe, installer)
-│   ├── threat_*.svg          RED/MAGENTA/YELLOW/GREEN exclamation mark icons
+│   ├── threat_*.svg          RED/YELLOW exclamation mark icons
 │   └── status_*.svg          OK / NOT OK / unknown icons of the Verified column
 ├── resources/images/
 │   └── pronic_apps_logo.png  Pronic Apps logo from pronic.si (intro + About, embedded)
+├── resources/help/
+│   └── help.html             Help text (HTML, built into the executable; edit it
+│                             and rebuild to change the Help window - the block
+│                             syntax is described in its header comment)
 ├── tools/icongen/            Tool that renders mund.svg into PNGs + .ico
 └── installer/
     ├── Mund.iss              Inno Setup installer script
@@ -376,22 +430,27 @@ Mund/
   `EnumServicesStatusEx` for service names. **ProcessSecurity**
   (`processsecurity.cpp`) reads the token (user, integrity, elevation) and
   verifies signatures with `WinVerifyTrust` (results cached per file), then
-  **ThreatDetector** (`threatdetector.cpp`) sets the exclamation marks and
+  **ThreatDetector** (`threatdetector.cpp`) sets the exclamation marks (trust
+  level) and the Windows process flag, and
   **Firewall** (`firewall.cpp`) reports which processes are blocked. The result is sent with a
   queued signal to **ProcessModel** (`processmodel.cpp`) in the GUI thread, a
   `QSortFilterProxyModel` QML singleton that sorts the rows (default network traffic) and
-  filters them by the search text. **Refresh now** wakes the scanner at once.
-- **AppSettings** is a C++ QML singleton holding the four settings (stored with
+  filters them by the search text, *Important only* and the three *Don't show*
+  settings. **Refresh now** wakes the scanner at once.
+- **AppSettings** is a C++ QML singleton holding the nine settings (stored with
   `QSettings` in the registry). Its `settingsChanged()` signal is connected to
   `Scanner::applySettings()`, which wakes the sleeping thread: protection off puts
   scanning on hold, protection on scans at once, a new refresh time takes effect
   immediately and a new priority is set on the thread. *Start hidden* is read by
-  `Main.qml` when the intro ends.
+  `Main.qml` when the intro ends. The three *Don't show* settings re-filter
+  **ProcessModel** at once.
 - **OfflineGuard** (`offlineguard.cpp`) gives the QML engine a network access
   manager that blocks all non-local requests (see Privacy).
 - **AppInfo** is a C++ singleton exposed to QML. It provides the name and version
-  values from `version.h` and `buildrun.h`, and emits `activationRequested()` when
-  a second launch asks the running instance to show itself.
+  values from `version.h` and `buildrun.h`, emits `activationRequested()` when
+  a second launch asks the running instance to show itself, and
+  `readTextResource()` reads built-in text files (only `qrc:` resources, e.g. the
+  help text) for QML.
 - **QML** (`qml/`) defines the whole user interface. `Main.qml` owns the
   `Qt.labs.platform` `SystemTrayIcon` and its menu. Menu items call the JavaScript
   function `openDialog("<File>.qml")`, which creates each dialog with

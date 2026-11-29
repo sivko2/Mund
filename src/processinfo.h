@@ -35,23 +35,20 @@ enum class VerifyStatus : int
 };
 
 // Threat category of a process found by the threat detector, ordered by
-// severity (the table shows the icon of the most severe finding).
+// severity (the table shows the icon of the most severe finding). It is also
+// the trust level of the process: NORMAL, SUSPICIOUS or CRITICAL.
 enum class ThreatLevel : int
 {
-    // Nothing suspicious found
+    // Nothing suspicious found (trust NORMAL, no exclamation mark)
     None = 0,
 
-    // School or parental control app (GREEN exclamation mark)
-    Parental = 1,
+    // Author or user is not legitimate (trust SUSPICIOUS, YELLOW exclamation mark)
+    Suspicious = 1,
 
-    // Author or user is not legitimate (YELLOW exclamation mark)
-    Suspicious = 2,
-
-    // Employee monitoring or insider threat app (MAGENTA exclamation mark)
-    Monitoring = 3,
-
-    // Stalkerware, criminal tooling or impersonation (RED exclamation mark)
-    Malicious = 4
+    // Stalkerware, criminal tooling, impersonation, employee monitoring,
+    // insider threat, school or parental control app (trust CRITICAL, RED
+    // exclamation mark)
+    Malicious = 2
 };
 
 // Snapshot of one live process at the time of a scan.
@@ -127,6 +124,11 @@ struct ProcessInfo
 
     // Findings of the threat detector, one line each
     QStringList threatFindings;
+
+    // True for a Windows application or service: trust NORMAL (no threat
+    // finding) and author "Microsoft" or "Microsoft Corporation"; kernel
+    // processes count too (their author is Microsoft Corporation)
+    bool windowsProcess = false;
 
     // Network data sent plus received (TCP and UDP, IPv4 and IPv6) since
     // Mund started watching the process, in KiB, or PROCESS_VALUE_UNKNOWN

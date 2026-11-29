@@ -27,7 +27,7 @@ Install window should appear above all other windows.
 
 Implementation: Inno Setup script (installer/Mund.iss, built by the CMake target "installer"). Because a real Windows service runs in session 0 and cannot show a tray icon, Mund is installed into C:\Program Files\Mund and started elevated at every user logon by the Task Scheduler task \Mund (template installer/MundTask.xml). Uninstall and upgrade stop a running Mund.
 
-Don't show option to run Mund. Always run Mund after installation, before the installer closes.
+Show option to run Mund: a "Run Mund" checkbox (checked by default) on the last wizard page starts Mund with the installer's administrator rights when Finish is pressed. Silent installs always start Mund.
 
 ------------------
 
@@ -39,18 +39,25 @@ Application MUST not communicate with other servers.
 
 Only one instance of Mund can run. It uses Material style.
 
+Width of the main app window is 70% of screen width. Height of the main app window is 70% of screen height. Thje window is centered.
+
 Create logo of this protection application and use it for window and system tray icon.
 
 Pop-up menu:
 * put menu item called Open Mund
 * put menu item called Settings...
+* put menu item called Help...
 * put menu item called About...
 * put menu delimiter here
 * put menu item called Exit
 
 Setting menu item opens settings window.
 
+Help menu item opens help window (see HELP DIALOG).
+
 About menu item opens about dialog.
+
+The main app window has Settings..., Help... and About... buttons (in that order) that do the same as the menu items.
 
 Exit menu item opens exit dialog.
 
@@ -72,6 +79,14 @@ MAJOR and MINOR are defined in makefile (CMakeLists.txt: MUND_VERSION_MAJOR, MUN
 
 ------------------
 
+## HELP DIALOG
+
+Help menu item shows modal window with a help text. Make a help text based on how to use this application.
+
+The help text is written in HTML and stored inside the application (resources/help/help.html, built into the executable, never loaded from the web). The window shows a header with the Mund logo, title and version, a contents list of the sections (one per <h2> heading) on the left, the sections as cards on the right, and a Close button at the bottom. Ordinary HTML is shown as rich text; the blocks <div class="callout tip|note|ok">, <div class="cards">, <div class="defs"> and <div class="trust" level="..."> are drawn as styled components (coloured boxes, tiles, striped rows, trust badges). Colours follow the light/dark theme through {{name}} placeholders.
+
+------------------
+
 ## EXIT DIALOG
 
 Exit menu item shows a modal YES/NO question dialog asking if you really want to exit.
@@ -86,12 +101,26 @@ Values inside settings are stored so at the next application start-up they are b
 
 Any change automatically propagates to background functionality.
 
-The window contains the following values in that order:
+The window contains the following values in that order inside scroll pane (vertical scrollers always on and not overlaping drop boxes):
 * Protection as checkbox (default: on) - abuse detection is on hold if off.
-* Auto-blocking as checkbox (default: on) - if application or service is marked with exclamination icon, block it, unless it is already blocked.
+* Auto-blocking as checkbox (default: on) - if application or service is marked with proper exclamination icon and auto-blocking level is set to proper level, block it, unless it is already blocked.
+* Auto-blocking level as drop box with values Critical and suspicious and Critical only (default: Critical only) - if Critical and suspicious, auto-blocking is done for all candidates detected with criticaL OR suspicious trust, if Critical only, it is done for ones with critical trust only. Enabled when Auto-blocking is on, disabled when Auto-blocking is off.
+* Put a separator here
 * Refresh time as drop down with the following values: 1 second, 5 seconds, 10 seconds (default), 30 seconds, and 1 minute.
 * Runtime priority as drop down with the following values: Lowest (default), Low, Medium, High, and Highest.
-* Start hidden as checkbox (default: on) - flag to show or not to showe main app window on start up.
+* Put a separator here
+* Start hidden as checkbox (default: on) - flag to show or not to show main app window on start up.
+* Don't show System Idle Process as checkbox (default: on) - flag to show (FALSE) or not to show (TRUE) an application called System Idle Process.
+* Don't show Windows processes as checkbox (default: on) - flag to show (FALSE) or not to show (TRUE) them.
+* Don't show processes without any traffic as checkbox (default: on) - flag to show (FALSE) or not to show (TRUE) them.
+
+Windows processes are applications and services that have trust NORMAL and where author is:
+- Microsoft, or
+- Microsoft Corporation.
+
+Processes with trust CRITICAL or SUSPICIOUS (important ones) are always shown, regardless of the Don't show options. Processes whose network traffic cannot be measured (no administrator rights) are not hidden by Don't show processes without any traffic.
+
+Close button is located in bottom part of the window outside scroller.
 
 Settings are stored in the registry under HKCU\Software\Mund\Mund.
 
@@ -111,12 +140,18 @@ At start up, the application starts scanning for abuses in a forever loop (stopp
 
 Check all live processes.
 
+Processes (applications and services) are divided into different trust levels:
+- CRITICAL when RED exclamination mark icon is attached,
+- SUSPICIOUS when YELLOW exclamination mark icon is attached, and
+- NORMAL when no exclamination mark icon is attached.
+
 List them on main app window inside a table.
 
 If the table is empty, don't show any text inside it.
 
 In the table show:
 * Service or application name
+* Trust (CRITICAL / SUSPICIOUS / NORMAL)
 * Author
 * User (account the process runs as; SID when it cannot be resolved locally)
 * Integrity (Untrusted, Low, Medium, Medium Plus, High, System, Protected; AppContainer marked)
@@ -126,6 +161,8 @@ In the table show:
 * Network traffic (shortest print out using B, KiB, MiB, GiB, TiB; measured locally with ETW, needs administrator rights)
 
 Show a dash (—) when Windows does not reveal a value.
+
+The toolbar above the table shows the number of CRITICAL and SUSPICIOUS processes and an Important only checkbox that shows only processes with trust CRITICAL or SUSPICIOUS.
 
 Order table by network traffic, descendent.
 
@@ -137,7 +174,7 @@ Check if author and users in the list are legit. Mark their service/application 
 
 ### EMPLOYEE MONITORING
 
-Check if application/service names and owners are the detected as employee monitoring/ insider threat apps. They need to be marked with MAGENTA exclamination mark icon. The following ones are candidates: 
+Check if application/service names and owners are the detected as employee monitoring/ insider threat apps. They need to be marked with RED exclamination mark icon. The following ones are candidates: 
 * Teramind, 
 * ActivTrak, 
 * Veriato (formerly Spector 360), 
@@ -188,7 +225,7 @@ Check if application/service names and owners are the detected as employee monit
 
 ### PARENTAL CONTROL
 
-Check if application/service names and owners are the detected as schools and parental control apps. They need to be marked with GREEN exclamination mark icon. The following ones are candidates: 
+Check if application/service names and owners are the detected as schools and parental control apps. They need to be marked with RED exclamination mark icon. The following ones are candidates: 
 * GoGuardian, 
 * Securly, 
 * Lightspeed, 
