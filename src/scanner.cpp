@@ -1,10 +1,13 @@
 #include "scanner.h"
 
 #include "appsettings.h"
+#include "firewall.h"
+#include "processsecurity.h"
 
 #include <QDeadlineTimer>
 #include <QElapsedTimer>
 #include <QLoggingCategory>
+#include <QCoreApplication>
 #include <QMutexLocker>
 
 // Logging category for the background scanner
@@ -21,6 +24,8 @@ Scanner::Scanner(QObject *parent_ptr)
       m_stop_requested(false),
       m_scan_requested(false),
       m_protection_enabled(AppSettings::instance()->protectionEnabled()),
+      m_auto_block_enabled(AppSettings::instance()->autoBlockEnabled()),
+      m_auto_block_high(AppSettings::instance()->autoBlockLevelHigh()),
       m_refresh_time_ms(AppSettings::instance()->refreshTimeMs()),
       m_scan_count(0)
 {
@@ -50,6 +55,8 @@ void Scanner::startScanning()
         QMutexLocker locker(&m_mutex);
         m_stop_requested = false;
         m_protection_enabled = AppSettings::instance()->protectionEnabled();
+        m_auto_block_enabled = AppSettings::instance()->autoBlockEnabled();
+        m_auto_block_high = AppSettings::instance()->autoBlockLevelHigh();
         m_refresh_time_ms = AppSettings::instance()->refreshTimeMs();
     }
 
@@ -83,7 +90,18 @@ void Scanner::applySettings()
 
     {
         QMutexLocker locker(&m_mutex);
+        // Switching auto-blocking on, or raising its level to High, starts a
+        // scan at once, so marked applications are blocked without waiting
+        // for the refresh time.
+        if (settings_ptr->autoBlockEnabled()
+            && (!m_auto_block_enabled || (settings_ptr->autoBlockLevelHigh() && !m_auto_block_high)))
+        {
+            m_scan_requested = true;
+        }
+
         m_protection_enabled = settings_ptr->protectionEnabled();
+        m_auto_block_enabled = settings_ptr->autoBlockEnabled();
+        m_auto_block_high = settings_ptr->autoBlockLevelHigh();
         m_refresh_time_ms = settings_ptr->refreshTimeMs();
     }
 
@@ -95,6 +113,8 @@ void Scanner::applySettings()
     }
 
     qCInfo(lcScanner) << "Settings applied, protection" << settings_ptr->protectionEnabled()
+                      << ", auto-blocking" << settings_ptr->autoBlockEnabled()
+                      << ", auto-blocking level high" << settings_ptr->autoBlockLevelHigh()
                       << ", refresh time" << settings_ptr->refreshTimeMs()
                       << "ms, priority" << settings_ptr->threadPriority();
 }
@@ -161,18 +181,109 @@ void Scanner::run()
 }
 
 /*
- * Performs one scan for abuses: checks all live processes and publishes them
- * (name, author, CPU usage, network traffic) for the main window table.
+ * Performs one scan for abuses: checks all live processes, blocks marked ones
+ * when auto-blocking is on, and publishes them (name, author, CPU usage,
+ * network traffic) for the main window table.
  */
 void Scanner::scanForAbuses()
 {
     QElapsedTimer duration;
     duration.start();
 
-    const ProcessInfoList processes = m_process_monitor.collect();
+    ProcessInfoList processes = m_process_monitor.collect();
     ++m_scan_count;
+    bool auto_block_enabled = false;
+    bool auto_block_high = false;
+
+    {
+        QMutexLocker locker(&m_mutex);
+        auto_block_enabled = m_protection_enabled && m_auto_block_enabled;
+        auto_block_high = m_auto_block_high;
+    }
+
+    if (auto_block_enabled)
+    {
+        autoBlock(processes, auto_block_high);
+    }
+
     emit processesScanned(processes);
 
     qCDebug(lcScanner) << "Scan" << m_scan_count << "found" << processes.size()
                        << "processes in" << duration.elapsed() << "ms";
+}
+
+/*
+ * Blocks the network traffic of all applications and services marked with a
+ * RED exclamation mark icon (and with a YELLOW one when block_suspicious is
+ * true) that the Windows firewall does not block yet. Mund
+ * itself, critical Windows processes, svchost.exe without known services and
+ * processes without a known executable are skipped; a failed block is not retried at later scans.
+ *
+ * Parameters:
+ * - processes: Processes of the current scan; the firewall state and the
+ *   findings of blocked processes are updated.
+ * - block_suspicious: True to block YELLOW marks too (auto-blocking level
+ *   High), false to block RED marks only (Low).
+ */
+void Scanner::autoBlock(ProcessInfoList &processes, bool block_suspicious)
+{
+    // Changing the firewall requires administrator rights.
+    static const bool is_elevated = isCurrentProcessElevated();
+
+    if (!is_elevated)
+    {
+        return;
+    }
+
+    const quint32 own_pid = static_cast<quint32>(QCoreApplication::applicationPid());
+    const ThreatLevel min_level = block_suspicious ? ThreatLevel::Suspicious : ThreatLevel::Malicious;
+
+    for (ProcessInfo &info : processes)
+    {
+        if (static_cast<int>(info.threatLevel) < static_cast<int>(min_level) || info.firewallBlocked != 0 || info.pid == own_pid
+            || info.path.isEmpty() || Firewall::isCriticalExecutable(info.exeName))
+        {
+            continue;
+        }
+
+        // A shared service host without known services would be blocked as
+        // a whole, cutting off all Windows services it may host.
+        if (info.serviceKeys.isEmpty()
+            && info.exeName.compare(QLatin1String("svchost.exe"), Qt::CaseInsensitive) == 0)
+        {
+            continue;
+        }
+
+        const QString key = info.path.toLower() + QLatin1Char('|') + info.serviceKeys.join(QLatin1Char(','));
+
+        if (m_auto_block_failed.contains(key))
+        {
+            continue;
+        }
+
+        const QString name = info.name.isEmpty() ? info.exeName : info.name;
+        QString message;
+
+        if (Firewall::block(info.path, info.serviceKeys, name, message))
+        {
+            info.firewallBlocked = 1;
+            qCInfo(lcScanner) << "Auto-blocked" << name << info.path;
+
+            // Other processes of the same executable are blocked by the
+            // same rules.
+            for (ProcessInfo &other : processes)
+            {
+                if (other.firewallBlocked == 0 && other.serviceKeys == info.serviceKeys
+                    && other.path.compare(info.path, Qt::CaseInsensitive) == 0)
+                {
+                    other.firewallBlocked = 1;
+                }
+            }
+        }
+        else
+        {
+            m_auto_block_failed.insert(key);
+            qCWarning(lcScanner) << "Auto-blocking" << name << "failed:" << message;
+        }
+    }
 }

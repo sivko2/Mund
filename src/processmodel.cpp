@@ -1,5 +1,6 @@
 #include "processmodel.h"
 
+#include "appsettings.h"
 #include "firewall.h"
 #include "processsecurity.h"
 
@@ -25,14 +26,11 @@ constexpr const char *TRAFFIC_UNITS[] = {"B", "KiB", "MiB", "GiB", "TiB"};
 // Number of network traffic units
 constexpr int TRAFFIC_UNIT_COUNT = static_cast<int>(std::size(TRAFFIC_UNITS));
 
-// Windows processes whose traffic Mund never blocks: blocking them could
-// make Windows unusable (lower case executable names)
-constexpr const char *CRITICAL_EXECUTABLES[] = {
-    "lsass.exe", "lsaiso.exe", "csrss.exe", "smss.exe", "wininit.exe", "services.exe", "winlogon.exe",
-};
-
 // Number of threat levels (ThreatLevel::None up to ThreatLevel::Malicious)
 constexpr int THREAT_LEVEL_COUNT = static_cast<int>(ThreatLevel::Malicious) + 1;
+
+// Process identifier of the System Idle Process
+constexpr quint32 IDLE_PROCESS_PID = 0;
 
 /*
  * Formats a CPU usage value for the table.
@@ -208,6 +206,31 @@ QString formatVerified(VerifyStatus status)
 }
 
 /*
+ * Formats the trust level of a process for the table.
+ *
+ * Parameters:
+ * - level: Most severe finding of the threat detector.
+ *
+ * Returns: "CRITICAL" (RED exclamation mark), "SUSPICIOUS" (YELLOW exclamation
+ * mark) or "NORMAL" (no exclamation mark).
+ */
+QString formatTrust(ThreatLevel level)
+{
+    switch (level)
+    {
+
+    case ThreatLevel::Malicious:
+        return QStringLiteral("CRITICAL");
+
+    case ThreatLevel::Suspicious:
+        return QStringLiteral("SUSPICIOUS");
+
+    default:
+        return QStringLiteral("NORMAL");
+    }
+}
+
+/*
  * Returns the account shown in the User column.
  *
  * Parameters:
@@ -238,7 +261,7 @@ QString displayUser(const ProcessInfo &info)
  */
 bool ProcessListModel::isNumericColumn(int column)
 {
-    return column == IntegrityColumn || column == ElevatedColumn || column == VerifiedColumn
+    return column == TrustColumn || column == IntegrityColumn || column == ElevatedColumn || column == VerifiedColumn
            || column == CpuColumn || column == NetworkColumn;
 }
 
@@ -317,6 +340,9 @@ QVariant ProcessListModel::data(const QModelIndex &index, int role) const
         case NameColumn:
             return info.name;
 
+        case TrustColumn:
+            return formatTrust(info.threatLevel);
+
         case AuthorColumn:
             return info.author.isEmpty() ? QString::fromUtf8(UNKNOWN_TEXT) : info.author;
 
@@ -374,6 +400,9 @@ QVariant ProcessListModel::data(const QModelIndex &index, int role) const
         case NameColumn:
             return info.name;
 
+        case TrustColumn:
+            return static_cast<double>(static_cast<int>(info.threatLevel));
+
         case AuthorColumn:
             return info.author;
 
@@ -429,6 +458,9 @@ QVariant ProcessListModel::data(const QModelIndex &index, int role) const
     case ProcessNameRole:
         return info.name;
 
+    case WindowsProcessRole:
+        return info.windowsProcess;
+
     default:
         return QVariant();
     }
@@ -456,6 +488,9 @@ QVariant ProcessListModel::headerData(int section, Qt::Orientation orientation, 
 
     case NameColumn:
         return tr("Service or application");
+
+    case TrustColumn:
+        return tr("Trust");
 
     case AuthorColumn:
         return tr("Author");
@@ -645,6 +680,18 @@ ProcessModel::ProcessModel(QObject *parent_ptr)
     // The direction is applied in lessThan(), so the proxy always sorts
     // "ascending" and unknown values stay last in both directions.
     sort(m_sort_column, Qt::AscendingOrder);
+
+    // Show or hide the System Idle Process, the Windows applications and
+    // services and the processes without traffic at once when the settings
+    // change
+    const auto refilter = [this]()
+    {
+        beginFilterChange();
+        endFilterChange(QSortFilterProxyModel::Direction::Rows);
+    };
+    connect(AppSettings::instance(), &AppSettings::hideIdleProcessChanged, this, refilter);
+    connect(AppSettings::instance(), &AppSettings::hideWindowsProcessesChanged, this, refilter);
+    connect(AppSettings::instance(), &AppSettings::hideNoTrafficChanged, this, refilter);
 }
 
 /*
@@ -750,8 +797,7 @@ bool ProcessModel::sortDescending() const
 /*
  * Returns how many processes the last scan flagged per threat level.
  *
- * Returns: Counts indexed by threat level (0 none, 1 green, 2 yellow,
- * 3 magenta, 4 red).
+ * Returns: Counts indexed by threat level (0 none, 1 yellow, 2 red).
  */
 QVariantList ProcessModel::threatCounts() const
 {
@@ -798,8 +844,14 @@ void ProcessModel::setFlaggedOnly(bool flagged_only)
 }
 
 /*
- * Decides whether a row is shown: with "flagged only" it must have a threat
- * finding, and its cells or threat findings must contain the filter text.
+ * Decides whether a row is shown: the System Idle Process is hidden when the
+ * Don't show System Idle Process setting is on, Windows applications and
+ * services are hidden when the Don't show Windows applications and services
+ * setting is on, processes whose network traffic is known to be zero are
+ * hidden when the Don't show processes without any traffic setting is on
+ * (flagged processes and unknown traffic are always shown), with "flagged only" a row must
+ * have a threat finding, and its cells or threat findings must contain the
+ * filter text.
  *
  * Parameters:
  * - source_row: Row in the source model.
@@ -810,6 +862,30 @@ void ProcessModel::setFlaggedOnly(bool flagged_only)
 bool ProcessModel::filterAcceptsRow(int source_row, const QModelIndex &source_parent) const
 {
     const QModelIndex name_index = m_source.index(source_row, ProcessListModel::NameColumn);
+
+    if (AppSettings::instance()->hideIdleProcess()
+        && m_source.data(name_index, ProcessListModel::PidRole).toUInt() == IDLE_PROCESS_PID)
+    {
+        return false;
+    }
+
+    if (AppSettings::instance()->hideWindowsProcesses()
+        && m_source.data(name_index, ProcessListModel::WindowsProcessRole).toBool())
+    {
+        return false;
+    }
+
+    if (AppSettings::instance()->hideNoTraffic()
+        && m_source.data(name_index, ProcessListModel::ThreatLevelRole).toInt() == 0)
+    {
+        const double traffic_kib = m_source.data(m_source.index(source_row, ProcessListModel::NetworkColumn),
+                                                 ProcessListModel::SortRole).toDouble();
+
+        if (traffic_kib == 0.0)
+        {
+            return false;
+        }
+    }
 
     if (m_flagged_only && m_source.data(name_index, ProcessListModel::ThreatLevelRole).toInt() == 0)
     {
@@ -849,7 +925,8 @@ void ProcessModel::sortByColumn(int column)
     else
     {
         m_sort_column = column;
-        m_sort_descending = column == ProcessListModel::CpuColumn
+        m_sort_descending = column == ProcessListModel::TrustColumn
+                            || column == ProcessListModel::CpuColumn
                             || column == ProcessListModel::NetworkColumn;
         sort(m_sort_column, Qt::AscendingOrder);
     }
@@ -955,14 +1032,9 @@ QString ProcessModel::blockRestriction(quint32 pid) const
         return tr("Windows does not reveal the executable of this process");
     }
 
-    const QString exe_name = info.exeName.toLower();
-
-    for (const char *name_ptr : CRITICAL_EXECUTABLES)
+    if (Firewall::isCriticalExecutable(info.exeName))
     {
-        if (exe_name == QLatin1String(name_ptr))
-        {
-            return tr("Critical Windows process - blocking it could make Windows unusable");
-        }
+        return tr("Critical Windows process - blocking it could make Windows unusable");
     }
 
     if (!isCurrentProcessElevated())

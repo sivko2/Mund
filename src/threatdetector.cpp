@@ -19,6 +19,9 @@ constexpr char PERSONAL_SID_PREFIX[] = "S-1-5-21-";
 // Text that marks a Microsoft company name or signer
 constexpr char MICROSOFT_MARK[] = "Microsoft";
 
+// Authors of Windows applications and services
+constexpr const char *WINDOWS_AUTHORS[] = {"Microsoft", "Microsoft Corporation"};
+
 // Start of the explanation ProcessSecurity gives for an account mismatch
 constexpr char ACCOUNT_MISMATCH_MARK[] = "Account mismatch";
 
@@ -520,109 +523,109 @@ ThreatDetector::ThreatDetector()
     addSignature(ThreatLevel::Malicious, criminal, {QStringLiteral("Lumma"), QStringLiteral("LummaC2")});
     addSignature(ThreatLevel::Malicious, criminal, {QStringLiteral("RedLine Stealer")});
 
-    // Employee monitoring and insider threat (MAGENTA)
-    addSignature(ThreatLevel::Monitoring, monitoring, {QStringLiteral("Teramind")});
-    addSignature(ThreatLevel::Monitoring, monitoring, {QStringLiteral("ActivTrak")});
-    addSignature(ThreatLevel::Monitoring, monitoring, {QStringLiteral("Veriato"),
+    // Employee monitoring and insider threat (RED)
+    addSignature(ThreatLevel::Malicious, monitoring, {QStringLiteral("Teramind")});
+    addSignature(ThreatLevel::Malicious, monitoring, {QStringLiteral("ActivTrak")});
+    addSignature(ThreatLevel::Malicious, monitoring, {QStringLiteral("Veriato"),
                                                        QStringLiteral("Spector 360")});
-    addSignature(ThreatLevel::Monitoring, monitoring, {QStringLiteral("InterGuard")});
-    addSignature(ThreatLevel::Monitoring, monitoring, {QStringLiteral("StaffCop")});
-    addSignature(ThreatLevel::Monitoring, monitoring, {QStringLiteral("Controlio")});
-    addSignature(ThreatLevel::Monitoring, monitoring, {QStringLiteral("Kickidler")});
-    addSignature(ThreatLevel::Monitoring, monitoring, {QStringLiteral("CurrentWare")});
-    addSignature(ThreatLevel::Monitoring, monitoring, {QStringLiteral("Hubstaff")});
-    addSignature(ThreatLevel::Monitoring, monitoring, {QStringLiteral("Time Doctor")});
-    addSignature(ThreatLevel::Monitoring, monitoring, {QStringLiteral("DeskTime")});
-    addSignature(ThreatLevel::Monitoring, monitoring, {QStringLiteral("Insightful"),
+    addSignature(ThreatLevel::Malicious, monitoring, {QStringLiteral("InterGuard")});
+    addSignature(ThreatLevel::Malicious, monitoring, {QStringLiteral("StaffCop")});
+    addSignature(ThreatLevel::Malicious, monitoring, {QStringLiteral("Controlio")});
+    addSignature(ThreatLevel::Malicious, monitoring, {QStringLiteral("Kickidler")});
+    addSignature(ThreatLevel::Malicious, monitoring, {QStringLiteral("CurrentWare")});
+    addSignature(ThreatLevel::Malicious, monitoring, {QStringLiteral("Hubstaff")});
+    addSignature(ThreatLevel::Malicious, monitoring, {QStringLiteral("Time Doctor")});
+    addSignature(ThreatLevel::Malicious, monitoring, {QStringLiteral("DeskTime")});
+    addSignature(ThreatLevel::Malicious, monitoring, {QStringLiteral("Insightful"),
                                                        QStringLiteral("Workpuls")});
-    addSignature(ThreatLevel::Monitoring, monitoring, {QStringLiteral("WorkTime")});
-    addSignature(ThreatLevel::Monitoring, monitoring, {QStringLiteral("Work Examiner")});
-    addSignature(ThreatLevel::Monitoring, monitoring, {QStringLiteral("Monitask")});
-    addSignature(ThreatLevel::Monitoring, monitoring, {QStringLiteral("Mipko")});
-    addSignature(ThreatLevel::Monitoring, monitoring, {QStringLiteral("Proofpoint ITM"),
+    addSignature(ThreatLevel::Malicious, monitoring, {QStringLiteral("WorkTime")});
+    addSignature(ThreatLevel::Malicious, monitoring, {QStringLiteral("Work Examiner")});
+    addSignature(ThreatLevel::Malicious, monitoring, {QStringLiteral("Monitask")});
+    addSignature(ThreatLevel::Malicious, monitoring, {QStringLiteral("Mipko")});
+    addSignature(ThreatLevel::Malicious, monitoring, {QStringLiteral("Proofpoint ITM"),
                                                        QStringLiteral("ObserveIT")});
-    addSignature(ThreatLevel::Monitoring, monitoring, {QStringLiteral("DTEX Systems"),
+    addSignature(ThreatLevel::Malicious, monitoring, {QStringLiteral("DTEX Systems"),
                                                        QStringLiteral("DTEX InTERCEPT"),
                                                        QStringLiteral("DTEX")});
-    addSignature(ThreatLevel::Monitoring, monitoring, {QStringLiteral("Mimecast Incydr"),
+    addSignature(ThreatLevel::Malicious, monitoring, {QStringLiteral("Mimecast Incydr"),
                                                        QStringLiteral("Incydr")});
-    addSignature(ThreatLevel::Monitoring, monitoring, {QStringLiteral("Code42")});
-    addSignature(ThreatLevel::Monitoring, monitoring, {QStringLiteral("Insider Risk Management"),
+    addSignature(ThreatLevel::Malicious, monitoring, {QStringLiteral("Code42")});
+    addSignature(ThreatLevel::Malicious, monitoring, {QStringLiteral("Insider Risk Management"),
                                                        QStringLiteral("Purview Insider Risk")});
-    addSignature(ThreatLevel::Monitoring, monitoring, {QStringLiteral("Syteca")});
-    addSignature(ThreatLevel::Monitoring, monitoring, {QStringLiteral("Ekran System"),
+    addSignature(ThreatLevel::Malicious, monitoring, {QStringLiteral("Syteca")});
+    addSignature(ThreatLevel::Malicious, monitoring, {QStringLiteral("Ekran System"),
                                                        QStringLiteral("Ekran")});
-    addSignature(ThreatLevel::Monitoring, monitoring, {QStringLiteral("Cyberhaven")});
-    addSignature(ThreatLevel::Monitoring, monitoring, {QStringLiteral("Forcepoint")});
-    addSignature(ThreatLevel::Monitoring, monitoring, {QStringLiteral("Safetica")});
-    addSignature(ThreatLevel::Monitoring, monitoring, {QStringLiteral("CleverControl")});
-    addSignature(ThreatLevel::Monitoring, monitoring, {QStringLiteral("SentryPC")});
-    addSignature(ThreatLevel::Monitoring, monitoring, {QStringLiteral("SoftActivity")});
-    addSignature(ThreatLevel::Monitoring, monitoring, {QStringLiteral("Spyrix Employee Monitoring")});
-    addSignature(ThreatLevel::Monitoring, monitoring, {QStringLiteral("OsMonitor")});
-    addSignature(ThreatLevel::Monitoring, monitoring, {QStringLiteral("LanAgent"),
+    addSignature(ThreatLevel::Malicious, monitoring, {QStringLiteral("Cyberhaven")});
+    addSignature(ThreatLevel::Malicious, monitoring, {QStringLiteral("Forcepoint")});
+    addSignature(ThreatLevel::Malicious, monitoring, {QStringLiteral("Safetica")});
+    addSignature(ThreatLevel::Malicious, monitoring, {QStringLiteral("CleverControl")});
+    addSignature(ThreatLevel::Malicious, monitoring, {QStringLiteral("SentryPC")});
+    addSignature(ThreatLevel::Malicious, monitoring, {QStringLiteral("SoftActivity")});
+    addSignature(ThreatLevel::Malicious, monitoring, {QStringLiteral("Spyrix Employee Monitoring")});
+    addSignature(ThreatLevel::Malicious, monitoring, {QStringLiteral("OsMonitor")});
+    addSignature(ThreatLevel::Malicious, monitoring, {QStringLiteral("LanAgent"),
                                                        QStringLiteral("BrowseControl")});
-    addSignature(ThreatLevel::Monitoring, monitoring, {QStringLiteral("BrowseReporter")});
-    addSignature(ThreatLevel::Monitoring, monitoring, {QStringLiteral("Prodoscore")});
-    addSignature(ThreatLevel::Monitoring, monitoring, {QStringLiteral("Sapience Analytics"),
+    addSignature(ThreatLevel::Malicious, monitoring, {QStringLiteral("BrowseReporter")});
+    addSignature(ThreatLevel::Malicious, monitoring, {QStringLiteral("Prodoscore")});
+    addSignature(ThreatLevel::Malicious, monitoring, {QStringLiteral("Sapience Analytics"),
                                                        QStringLiteral("Sapience")});
-    addSignature(ThreatLevel::Monitoring, monitoring, {QStringLiteral("Clockify")});
-    addSignature(ThreatLevel::Monitoring, monitoring, {QStringLiteral("Toggl Track"),
+    addSignature(ThreatLevel::Malicious, monitoring, {QStringLiteral("Clockify")});
+    addSignature(ThreatLevel::Malicious, monitoring, {QStringLiteral("Toggl Track"),
                                                        QStringLiteral("Toggl")});
-    addSignature(ThreatLevel::Monitoring, monitoring, {QStringLiteral("Harvest Time Tracker"),
+    addSignature(ThreatLevel::Malicious, monitoring, {QStringLiteral("Harvest Time Tracker"),
                                                        QStringLiteral("Harvest for Windows"),
                                                        QStringLiteral("Iridesco")});
-    addSignature(ThreatLevel::Monitoring, monitoring, {QStringLiteral("Traqq")});
-    addSignature(ThreatLevel::Monitoring, monitoring, {QStringLiteral("KeepActive")});
-    addSignature(ThreatLevel::Monitoring, monitoring, {QStringLiteral("Exabeam")});
-    addSignature(ThreatLevel::Monitoring, monitoring, {QStringLiteral("Securonix")});
-    addSignature(ThreatLevel::Monitoring, monitoring, {QStringLiteral("Splunk UBA"),
+    addSignature(ThreatLevel::Malicious, monitoring, {QStringLiteral("Traqq")});
+    addSignature(ThreatLevel::Malicious, monitoring, {QStringLiteral("KeepActive")});
+    addSignature(ThreatLevel::Malicious, monitoring, {QStringLiteral("Exabeam")});
+    addSignature(ThreatLevel::Malicious, monitoring, {QStringLiteral("Securonix")});
+    addSignature(ThreatLevel::Malicious, monitoring, {QStringLiteral("Splunk UBA"),
                                                        QStringLiteral("Splunk User Behavior Analytics")});
-    addSignature(ThreatLevel::Monitoring, monitoring, {QStringLiteral("Varonis")});
-    addSignature(ThreatLevel::Monitoring, monitoring, {QStringLiteral("SpyCloud")});
+    addSignature(ThreatLevel::Malicious, monitoring, {QStringLiteral("Varonis")});
+    addSignature(ThreatLevel::Malicious, monitoring, {QStringLiteral("SpyCloud")});
 
-    // School and parental control (GREEN)
-    addSignature(ThreatLevel::Parental, parental, {QStringLiteral("GoGuardian")});
-    addSignature(ThreatLevel::Parental, parental, {QStringLiteral("Securly")});
-    addSignature(ThreatLevel::Parental, parental, {QStringLiteral("Lightspeed Systems"),
+    // School and parental control (RED)
+    addSignature(ThreatLevel::Malicious, parental, {QStringLiteral("GoGuardian")});
+    addSignature(ThreatLevel::Malicious, parental, {QStringLiteral("Securly")});
+    addSignature(ThreatLevel::Malicious, parental, {QStringLiteral("Lightspeed Systems"),
                                                    QStringLiteral("Lightspeed Filter"),
                                                    QStringLiteral("Lightspeed Classroom"),
                                                    QStringLiteral("Lightspeed Alert")});
-    addSignature(ThreatLevel::Parental, parental, {QStringLiteral("NetSupport School")});
-    addSignature(ThreatLevel::Parental, parental, {QStringLiteral("LanSchool")});
-    addSignature(ThreatLevel::Parental, parental, {QStringLiteral("Impero")});
-    addSignature(ThreatLevel::Parental, parental, {QStringLiteral("Qustodio")});
-    addSignature(ThreatLevel::Parental, parental, {QStringLiteral("Net Nanny")});
-    addSignature(ThreatLevel::Parental, parental, {QStringLiteral("Kaspersky Safe Kids")});
-    addSignature(ThreatLevel::Parental, parental, {QStringLiteral("Norton Family")});
-    addSignature(ThreatLevel::Parental, parental, {QStringLiteral("Senso.cloud"),
+    addSignature(ThreatLevel::Malicious, parental, {QStringLiteral("NetSupport School")});
+    addSignature(ThreatLevel::Malicious, parental, {QStringLiteral("LanSchool")});
+    addSignature(ThreatLevel::Malicious, parental, {QStringLiteral("Impero")});
+    addSignature(ThreatLevel::Malicious, parental, {QStringLiteral("Qustodio")});
+    addSignature(ThreatLevel::Malicious, parental, {QStringLiteral("Net Nanny")});
+    addSignature(ThreatLevel::Malicious, parental, {QStringLiteral("Kaspersky Safe Kids")});
+    addSignature(ThreatLevel::Malicious, parental, {QStringLiteral("Norton Family")});
+    addSignature(ThreatLevel::Malicious, parental, {QStringLiteral("Senso.cloud"),
                                                    QStringLiteral("Senso Cloud")});
-    addSignature(ThreatLevel::Parental, parental, {QStringLiteral("Dyknow")});
-    addSignature(ThreatLevel::Parental, parental, {QStringLiteral("Hapara"), QStringLiteral("Hāpara")});
-    addSignature(ThreatLevel::Parental, parental, {QStringLiteral("Blocksi")});
-    addSignature(ThreatLevel::Parental, parental, {QStringLiteral("AristotleK12"),
+    addSignature(ThreatLevel::Malicious, parental, {QStringLiteral("Dyknow")});
+    addSignature(ThreatLevel::Malicious, parental, {QStringLiteral("Hapara"), QStringLiteral("Hāpara")});
+    addSignature(ThreatLevel::Malicious, parental, {QStringLiteral("Blocksi")});
+    addSignature(ThreatLevel::Malicious, parental, {QStringLiteral("AristotleK12"),
                                                    QStringLiteral("Aristotle K12")});
-    addSignature(ThreatLevel::Parental, parental, {QStringLiteral("Netop Vision")});
-    addSignature(ThreatLevel::Parental, parental, {QStringLiteral("Gaggle")});
-    addSignature(ThreatLevel::Parental, parental, {QStringLiteral("Bark for Schools"),
+    addSignature(ThreatLevel::Malicious, parental, {QStringLiteral("Netop Vision")});
+    addSignature(ThreatLevel::Malicious, parental, {QStringLiteral("Gaggle")});
+    addSignature(ThreatLevel::Malicious, parental, {QStringLiteral("Bark for Schools"),
                                                    QStringLiteral("Bark Technologies"),
                                                    QStringLiteral("Bark Parental")});
-    addSignature(ThreatLevel::Parental, parental, {QStringLiteral("Linewize")});
-    addSignature(ThreatLevel::Parental, parental, {QStringLiteral("Veyon")});
-    addSignature(ThreatLevel::Parental, parental, {QStringLiteral("Apple Classroom")});
-    addSignature(ThreatLevel::Parental, parental, {QStringLiteral("Apple School Manager")});
-    addSignature(ThreatLevel::Parental, parental, {QStringLiteral("Aura Parental")});
-    addSignature(ThreatLevel::Parental, parental, {QStringLiteral("Circle Parental"),
+    addSignature(ThreatLevel::Malicious, parental, {QStringLiteral("Linewize")});
+    addSignature(ThreatLevel::Malicious, parental, {QStringLiteral("Veyon")});
+    addSignature(ThreatLevel::Malicious, parental, {QStringLiteral("Apple Classroom")});
+    addSignature(ThreatLevel::Malicious, parental, {QStringLiteral("Apple School Manager")});
+    addSignature(ThreatLevel::Malicious, parental, {QStringLiteral("Aura Parental")});
+    addSignature(ThreatLevel::Malicious, parental, {QStringLiteral("Circle Parental"),
                                                    QStringLiteral("Circle Home Plus"),
                                                    QStringLiteral("Circle Media Labs")});
-    addSignature(ThreatLevel::Parental, parental, {QStringLiteral("mSpy")});
-    addSignature(ThreatLevel::Parental, parental, {QStringLiteral("Eyezy")});
-    addSignature(ThreatLevel::Parental, parental, {QStringLiteral("Kidslox")});
-    addSignature(ThreatLevel::Parental, parental, {QStringLiteral("OurPact")});
-    addSignature(ThreatLevel::Parental, parental, {QStringLiteral("FamiSafe")});
-    addSignature(ThreatLevel::Parental, parental, {QStringLiteral("Apple Screen Time")});
-    addSignature(ThreatLevel::Parental, parental, {QStringLiteral("Mobicip")});
-    addSignature(ThreatLevel::Parental, parental, {QStringLiteral("Google Family Link"),
+    addSignature(ThreatLevel::Malicious, parental, {QStringLiteral("mSpy")});
+    addSignature(ThreatLevel::Malicious, parental, {QStringLiteral("Eyezy")});
+    addSignature(ThreatLevel::Malicious, parental, {QStringLiteral("Kidslox")});
+    addSignature(ThreatLevel::Malicious, parental, {QStringLiteral("OurPact")});
+    addSignature(ThreatLevel::Malicious, parental, {QStringLiteral("FamiSafe")});
+    addSignature(ThreatLevel::Malicious, parental, {QStringLiteral("Apple Screen Time")});
+    addSignature(ThreatLevel::Malicious, parental, {QStringLiteral("Mobicip")});
+    addSignature(ThreatLevel::Malicious, parental, {QStringLiteral("Google Family Link"),
                                                    QStringLiteral("Family Link")});
 
     // Remote access tools that fraudsters impersonate
@@ -754,6 +757,10 @@ void ThreatDetector::analyze(ProcessInfoList &processes)
                 info.threatFindings.append(finding.text);
             }
         }
+
+        // A flagged process (trust SUSPICIOUS or CRITICAL) is never a Windows
+        // application or service.
+        info.windowsProcess = info.threatLevel == ThreatLevel::None && isWindowsProcess(info);
     }
 }
 
@@ -1304,6 +1311,32 @@ bool ThreatDetector::isTrustedLocation(const QString &lower_path) const
 
     return !m_program_data_dir.isEmpty()
            && lower_path.startsWith(m_program_data_dir + QStringLiteral("microsoft\\"));
+}
+
+/*
+ * Tells whether a process is a Windows application or service: its author
+ * is "Microsoft" or "Microsoft Corporation" (kernel processes get Microsoft
+ * Corporation as author). The caller also requires trust NORMAL, so a
+ * program that only claims Microsoft as author without Microsoft's signature
+ * (a SUSPICIOUS finding) is never treated as one. The System Idle Process has
+ * its own setting and is not counted.
+ *
+ * Parameters:
+ * - info: Process to check.
+ *
+ * Returns: True for a Windows application or service.
+ */
+bool ThreatDetector::isWindowsProcess(const ProcessInfo &info) const
+{
+    if (info.pid == 0)
+    {
+        return false;
+    }
+
+    const QString author = info.author.trimmed();
+
+    return author.compare(QLatin1String(WINDOWS_AUTHORS[0]), Qt::CaseInsensitive) == 0
+           || author.compare(QLatin1String(WINDOWS_AUTHORS[1]), Qt::CaseInsensitive) == 0;
 }
 
 /*

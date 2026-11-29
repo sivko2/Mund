@@ -4,10 +4,9 @@
 // Everything is decided offline from what the scan already collected (names,
 // author, signer, path, account, parent process):
 // - RED: stalkerware, criminal tooling (RATs, banking trojans, stealers),
-//   impersonated remote access tools and impersonated Windows processes
-// - MAGENTA: employee monitoring and insider threat apps
+//   impersonated remote access tools, impersonated Windows processes,
+//   employee monitoring, insider threat, school and parental control apps
 // - YELLOW: author or user that is not legitimate
-// - GREEN: school and parental control apps
 
 #pragma once
 
@@ -90,6 +89,7 @@ private:
     bool isUserWritable(const QString &lower_path) const;
     bool isTrustedLocation(const QString &lower_path) const;
     bool isSystemLocation(const QString &lower_path) const;
+    bool isWindowsProcess(const ProcessInfo &info) const;
 
     // Products of the stalkerware, criminal, monitoring and parental lists
     QList<Signature> m_signatures;

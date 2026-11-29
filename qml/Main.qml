@@ -52,6 +52,10 @@ QtObject {
         openDialog("SettingsWindow.qml");
     }
 
+    function openHelp() {
+        openDialog("HelpWindow.qml");
+    }
+
     function openAbout() {
         openDialog("AboutDialog.qml");
     }
@@ -95,6 +99,10 @@ QtObject {
                 onTriggered: root.openSettings()
             }
             Platform.MenuItem {
+                text: qsTr("Help...")
+                onTriggered: root.openHelp()
+            }
+            Platform.MenuItem {
                 text: qsTr("About...")
                 onTriggered: root.openAbout()
             }
@@ -130,6 +138,7 @@ QtObject {
         id: mainWindow
         visible: false
         onSettingsRequested: root.openSettings()
+        onHelpRequested: root.openHelp()
         onAboutRequested: root.openAbout()
     }
 

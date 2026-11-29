@@ -4,6 +4,7 @@
 
 #include <QObject>
 #include <QString>
+#include <QUrl>
 #include <QtQml/qqmlregistration.h>
 
 class QJSEngine;
@@ -38,6 +39,8 @@ public:
     QString versionText() const;
     QString qtVersion() const;
     bool elevated() const;
+
+    Q_INVOKABLE QString readTextResource(const QUrl &url) const;
 
 signals:
     // Emitted when another launch of Mund asks this instance to show itself.

@@ -57,7 +57,8 @@ Window {
                 Label {
                     text: qsTr("System Protector")
                     color: "#A9D4FF"
-                    font.pixelSize: 14
+                    font.pixelSize: 16
+                    font.bold: true
                 }
                 Label {
                     text: qsTr("Starting protection...")

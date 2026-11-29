@@ -4,7 +4,9 @@
 #include "processsecurity.h"
 #include "version.h"
 
+#include <QFile>
 #include <QQmlEngine>
+#include <QQmlFile>
 
 /*
  * Creates the application information object.
@@ -130,4 +132,32 @@ bool AppInfo::elevated() const
     static const bool is_elevated = isCurrentProcessElevated();
 
     return is_elevated;
+}
+
+/*
+ * Reads a UTF-8 text file built into the application (e.g. the help text),
+ * so QML never has to load files itself.
+ *
+ * Parameters:
+ * - url: qrc: URL of the built-in file, as given by Qt.resolvedUrl() in QML.
+ *
+ * Returns: Contents of the file, or an empty string when it cannot be read.
+ */
+QString AppInfo::readTextResource(const QUrl &url) const
+{
+    const QString path = QQmlFile::urlToLocalFileOrQrc(url);
+
+    if (!path.startsWith(QLatin1Char(':')))
+    {
+        return QString();
+    }
+
+    QFile file(path);
+
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
+    {
+        return QString();
+    }
+
+    return QString::fromUtf8(file.readAll());
 }

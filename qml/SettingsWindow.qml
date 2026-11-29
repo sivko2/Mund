@@ -6,16 +6,20 @@ import Mund
 // Modal settings window opened from the tray menu "Settings" item. Every
 // change is stored at once (AppSettings) and propagated to the background
 // scanner, so there is only a Close button. Items in the order required by
-// CLAUDE.md: Protection, Start hidden, Refresh time, Runtime priority.
+// CLAUDE.md: Protection, Auto-blocking, Auto-blocking level, separator,
+// Refresh time, Runtime priority, separator, Start hidden, Don't show System
+// Idle Process, Don't show Windows applications and services, Don't show
+// processes without any traffic. The items sit in a
+// scroll pane whose vertical scroll bar is always on and never covers the
+// drop boxes; the Close button stays at the bottom, outside the scroller.
 ApplicationWindow {
     id: window
 
-    width: 440
-    height: 330
+    width: 680
+    height: 590
     minimumWidth: width
     maximumWidth: width
-    minimumHeight: height
-    maximumHeight: height
+    minimumHeight: 240
     modality: Qt.ApplicationModal
     flags: Qt.Dialog | Qt.WindowTitleHint | Qt.WindowCloseButtonHint
     title: qsTr("%1 Settings").arg(AppInfo.name)
@@ -26,67 +30,170 @@ ApplicationWindow {
         anchors.margins: 20
         spacing: 16
 
-        GridLayout {
-            columns: 2
-            columnSpacing: 16
-            rowSpacing: 8
+        ScrollView {
+            id: scroller
+
             Layout.fillWidth: true
+            Layout.fillHeight: true
+            contentWidth: availableWidth
+            clip: true
+            // Keep the always-on scroll bar from covering the settings
+            rightPadding: ScrollBar.vertical.width + 8
+            ScrollBar.vertical.policy: ScrollBar.AlwaysOn
 
-            Label {
-                text: qsTr("Protection:")
-                color: Theme.text
-            }
-            CheckBox {
-                id: protectionBox
-                text: checked ? qsTr("On") : qsTr("Off - abuse detection is on hold")
-                checked: AppSettings.protectionEnabled
-                Layout.fillWidth: true
-                onToggled: AppSettings.protectionEnabled = checked
-            }
+            GridLayout {
+                width: scroller.availableWidth
+                columns: 2
+                columnSpacing: 16
+                rowSpacing: 8
 
-            Label {
-                text: qsTr("Start hidden:")
-                color: Theme.text
-            }
-            CheckBox {
-                id: startHiddenBox
-                text: checked ? qsTr("Hide as the tray icon at start-up")
-                              : qsTr("Show the main window at start-up")
-                checked: AppSettings.startHidden
-                Layout.fillWidth: true
-                onToggled: AppSettings.startHidden = checked
-            }
-
-            Label {
-                text: qsTr("Refresh time:")
-                color: Theme.text
-            }
-            ComboBox {
-                id: refreshTimeBox
-                model: AppSettings.refreshTimeNames
-                currentIndex: AppSettings.refreshTimeIndex
-                Layout.fillWidth: true
-                onActivated: function (index) {
-                    AppSettings.refreshTimeIndex = index;
+                Label {
+                    text: qsTr("Protection:")
+                    color: Theme.text
                 }
-            }
+                CheckBox {
+                    id: protectionBox
+                    text: checked ? qsTr("On") : qsTr("Off - abuse detection is on hold")
+                    checked: AppSettings.protectionEnabled
+                    Layout.fillWidth: true
+                    onToggled: AppSettings.protectionEnabled = checked
+                }
 
-            Label {
-                text: qsTr("Runtime priority:")
-                color: Theme.text
-            }
-            ComboBox {
-                id: runtimePriorityBox
-                model: AppSettings.runtimePriorityNames
-                currentIndex: AppSettings.runtimePriorityIndex
-                Layout.fillWidth: true
-                onActivated: function (index) {
-                    AppSettings.runtimePriorityIndex = index;
+                Label {
+                    text: qsTr("Auto-blocking:")
+                    color: Theme.text
+                }
+                CheckBox {
+                    id: autoBlockBox
+                    text: checked ? qsTr("Block fraudulent processes")
+                                  : qsTr("Doesn't block fraudulent processes")
+                    checked: AppSettings.autoBlockEnabled
+                    Layout.fillWidth: true
+                    onToggled: AppSettings.autoBlockEnabled = checked
+                }
+
+                Label {
+                    text: qsTr("Auto-blocking level:")
+                    color: Theme.text
+                    enabled: autoBlockBox.checked
+                }
+                ComboBox {
+                    id: autoBlockLevelBox
+                    model: AppSettings.autoBlockLevelNames
+                    currentIndex: AppSettings.autoBlockLevelIndex
+                    enabled: autoBlockBox.checked
+                    Layout.fillWidth: true
+                    onActivated: function (index) {
+                        AppSettings.autoBlockLevelIndex = index;
+                    }
+                }
+
+                Item {
+                    implicitWidth: 1
+                    implicitHeight: 1
+                }
+                Label {
+                    text: AppSettings.autoBlockLevelIndex === 0
+                          ? qsTr("Blocks processes with CRITICAL or SUSPICIOUS trust")
+                          : qsTr("Blocks processes with CRITICAL trust only")
+                    color: Theme.text
+                    opacity: autoBlockBox.checked ? 0.7 : 0.4
+                    font.pixelSize: 12
+                    wrapMode: Text.WordWrap
+                    Layout.fillWidth: true
+                }
+
+                MenuSeparator {
+                    Layout.columnSpan: 2
+                    Layout.fillWidth: true
+                }
+
+                Label {
+                    text: qsTr("Refresh time:")
+                    color: Theme.text
+                }
+                ComboBox {
+                    id: refreshTimeBox
+                    model: AppSettings.refreshTimeNames
+                    currentIndex: AppSettings.refreshTimeIndex
+                    Layout.fillWidth: true
+                    onActivated: function (index) {
+                        AppSettings.refreshTimeIndex = index;
+                    }
+                }
+
+                Label {
+                    text: qsTr("Runtime priority:")
+                    color: Theme.text
+                }
+                ComboBox {
+                    id: runtimePriorityBox
+                    model: AppSettings.runtimePriorityNames
+                    currentIndex: AppSettings.runtimePriorityIndex
+                    Layout.fillWidth: true
+                    onActivated: function (index) {
+                        AppSettings.runtimePriorityIndex = index;
+                    }
+                }
+
+                MenuSeparator {
+                    Layout.columnSpan: 2
+                    Layout.fillWidth: true
+                }
+
+                Label {
+                    text: qsTr("Start hidden:")
+                    color: Theme.text
+                }
+                CheckBox {
+                    id: startHiddenBox
+                    text: checked ? qsTr("Start as the tray icon")
+                                  : qsTr("Start as the main window")
+                    checked: AppSettings.startHidden
+                    Layout.fillWidth: true
+                    onToggled: AppSettings.startHidden = checked
+                }
+
+                Label {
+                    text: qsTr("Don't show System Idle Process:")
+                    color: Theme.text
+                }
+                CheckBox {
+                    id: hideIdleProcessBox
+                    text: checked ? qsTr("Hidden")
+                                  : qsTr("Shown")
+                    checked: AppSettings.hideIdleProcess
+                    Layout.fillWidth: true
+                    onToggled: AppSettings.hideIdleProcess = checked
+                }
+
+                Label {
+                    text: qsTr("Don't show Windows processes:")
+                    color: Theme.text
+                }
+                CheckBox {
+                    id: hideWindowsProcessesBox
+                    text: checked ? qsTr("Hidden (unless important)")
+                                  : qsTr("Shown")
+                    checked: AppSettings.hideWindowsProcesses
+                    Layout.fillWidth: true
+                    onToggled: AppSettings.hideWindowsProcesses = checked
+                }
+
+                Label {
+                    text: qsTr("Don't show processes without any traffic:")
+                    color: Theme.text
+                }
+                CheckBox {
+                    id: hideNoTrafficBox
+                    text: checked ? qsTr("With network traffic only (and important ones)")
+                                  : qsTr("All")
+                    checked: AppSettings.hideNoTraffic
+                    Layout.fillWidth: true
+                    onToggled: AppSettings.hideNoTraffic = checked
                 }
             }
         }
-
-        Item { Layout.fillHeight: true }
 
         Button {
             text: qsTr("Close")

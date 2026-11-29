@@ -11,16 +11,43 @@ namespace
 // Default of the Protection setting (on)
 constexpr bool DEFAULT_PROTECTION_ENABLED = true;
 
+// Default of the Auto-blocking setting (on)
+constexpr bool DEFAULT_AUTO_BLOCK_ENABLED = true;
+
+// Auto-blocking level texts stored in the registry, in the order shown in the
+// Settings window ("High" = Critical and suspicious: blocks SUSPICIOUS and CRITICAL
+// trust, "Low" = Critical only: blocks CRITICAL trust only). The stored texts
+// are kept from earlier versions.
+constexpr const char *AUTO_BLOCK_LEVEL_KEYS[] = {"High", "Low"};
+
+// Number of selectable auto-blocking levels
+constexpr int AUTO_BLOCK_LEVEL_COUNT = static_cast<int>(std::size(AUTO_BLOCK_LEVEL_KEYS));
+
+// Index of the Critical and suspicious auto-blocking level
+constexpr int AUTO_BLOCK_LEVEL_HIGH_INDEX = 0;
+
+// Index of the default auto-blocking level (Critical only)
+constexpr int DEFAULT_AUTO_BLOCK_LEVEL_INDEX = 1;
+
 // Default of the Start hidden setting (on)
 constexpr bool DEFAULT_START_HIDDEN = true;
 
+// Default of the Don't show System Idle Process setting (on)
+constexpr bool DEFAULT_HIDE_IDLE_PROCESS = true;
+
+// Default of the Don't show Windows applications and services setting (on)
+constexpr bool DEFAULT_HIDE_WINDOWS_PROCESSES = true;
+
+// Default of the Don't show processes without any traffic setting (on)
+constexpr bool DEFAULT_HIDE_NO_TRAFFIC = true;
+
 // Refresh times in seconds, in the order shown in the Settings window
-constexpr int REFRESH_TIME_SECONDS[] = {1, 10, 60, 300, 900, 1800, 3600};
+constexpr int REFRESH_TIME_SECONDS[] = {1, 5, 10, 30, 60};
 
 // Number of selectable refresh times
 constexpr int REFRESH_TIME_COUNT = static_cast<int>(std::size(REFRESH_TIME_SECONDS));
 
-// Index of the default refresh time (1 minute)
+// Index of the default refresh time (10 seconds)
 constexpr int DEFAULT_REFRESH_TIME_INDEX = 2;
 
 // Thread priorities, in the order shown in the Settings window
@@ -40,8 +67,23 @@ constexpr int DEFAULT_RUNTIME_PRIORITY_INDEX = 0;
 // Registry value holding the Protection setting (true = abuse detection runs)
 constexpr char KEY_PROTECTION_ENABLED[] = "Background/ProtectionEnabled";
 
+// Registry value holding the Auto-blocking setting (true = block marked apps)
+constexpr char KEY_AUTO_BLOCK_ENABLED[] = "Background/AutoBlockEnabled";
+
+// Registry value holding the auto-blocking level ("High" or "Low")
+constexpr char KEY_AUTO_BLOCK_LEVEL[] = "Background/AutoBlockLevel";
+
 // Registry value holding the Start hidden setting
 constexpr char KEY_START_HIDDEN[] = "Startup/StartHidden";
+
+// Registry value holding the Don't show System Idle Process setting
+constexpr char KEY_HIDE_IDLE_PROCESS[] = "View/HideIdleProcess";
+
+// Registry value holding the Don't show Windows applications and services setting
+constexpr char KEY_HIDE_WINDOWS_PROCESSES[] = "View/HideWindowsProcesses";
+
+// Registry value holding the Don't show processes without any traffic setting
+constexpr char KEY_HIDE_NO_TRAFFIC[] = "View/HideNoTraffic";
 
 // Registry value holding the refresh time in seconds
 constexpr char KEY_REFRESH_TIME_SECONDS[] = "Background/RefreshTimeSeconds";
@@ -60,7 +102,12 @@ constexpr char KEY_RUNTIME_PRIORITY[] = "Background/RuntimePriority";
 AppSettings::AppSettings(QObject *parent_ptr)
     : QObject(parent_ptr),
       m_protection_enabled(DEFAULT_PROTECTION_ENABLED),
+      m_auto_block_enabled(DEFAULT_AUTO_BLOCK_ENABLED),
+      m_auto_block_level_index(DEFAULT_AUTO_BLOCK_LEVEL_INDEX),
       m_start_hidden(DEFAULT_START_HIDDEN),
+      m_hide_idle_process(DEFAULT_HIDE_IDLE_PROCESS),
+      m_hide_windows_processes(DEFAULT_HIDE_WINDOWS_PROCESSES),
+      m_hide_no_traffic(DEFAULT_HIDE_NO_TRAFFIC),
       m_refresh_time_index(DEFAULT_REFRESH_TIME_INDEX),
       m_runtime_priority_index(DEFAULT_RUNTIME_PRIORITY_INDEX)
 {
@@ -131,6 +178,86 @@ void AppSettings::setProtectionEnabled(bool enabled)
 }
 
 /*
+ * Returns whether applications and services marked with an exclamation mark
+ * icon are blocked automatically (only while protection is on).
+ *
+ * Returns: True when auto-blocking is on.
+ */
+bool AppSettings::autoBlockEnabled() const
+{
+    return m_auto_block_enabled;
+}
+
+/*
+ * Switches auto-blocking on or off, stores it and announces the change.
+ *
+ * Parameters:
+ * - enabled: True to block marked applications and services automatically.
+ */
+void AppSettings::setAutoBlockEnabled(bool enabled)
+{
+    if (enabled == m_auto_block_enabled)
+    {
+        return;
+    }
+
+    m_auto_block_enabled = enabled;
+    save();
+    emit autoBlockEnabledChanged();
+    emit settingsChanged();
+}
+
+/*
+ * Returns the auto-blocking level texts shown in the Settings window.
+ *
+ * Returns: List of auto-blocking level names, matching the level indexes.
+ */
+QStringList AppSettings::autoBlockLevelNames() const
+{
+    return {tr("Critical and suspicious"), tr("Critical only")};
+}
+
+/*
+ * Returns the selected auto-blocking level.
+ *
+ * Returns: Index into autoBlockLevelNames().
+ */
+int AppSettings::autoBlockLevelIndex() const
+{
+    return m_auto_block_level_index;
+}
+
+/*
+ * Selects a new auto-blocking level, stores it and announces the change.
+ *
+ * Parameters:
+ * - index: Index into autoBlockLevelNames(); invalid values are ignored.
+ */
+void AppSettings::setAutoBlockLevelIndex(int index)
+{
+    if (index < 0 || index >= AUTO_BLOCK_LEVEL_COUNT || index == m_auto_block_level_index)
+    {
+        return;
+    }
+
+    m_auto_block_level_index = index;
+    save();
+    emit autoBlockLevelIndexChanged();
+    emit settingsChanged();
+}
+
+/*
+ * Returns whether auto-blocking also blocks applications and services with
+ * SUSPICIOUS trust (YELLOW exclamation mark); CRITICAL ones are always blocked.
+ *
+ * Returns: True for Critical and suspicious, false for Critical only.
+ */
+bool AppSettings::autoBlockLevelHigh() const
+{
+    return m_auto_block_level_index == AUTO_BLOCK_LEVEL_HIGH_INDEX;
+}
+
+/*
  * Returns whether Mund starts hidden in the system tray.
  *
  * Returns: True when the main window is not shown at start-up.
@@ -161,19 +288,106 @@ void AppSettings::setStartHidden(bool hidden)
 }
 
 /*
+ * Returns whether the System Idle Process is hidden in the process table.
+ *
+ * Returns: True when the System Idle Process is not shown.
+ */
+bool AppSettings::hideIdleProcess() const
+{
+    return m_hide_idle_process;
+}
+
+/*
+ * Selects whether the System Idle Process is shown in the process table,
+ * stores it and announces the change (takes effect at once).
+ *
+ * Parameters:
+ * - hide: True to hide the System Idle Process, false to show it.
+ */
+void AppSettings::setHideIdleProcess(bool hide)
+{
+    if (hide == m_hide_idle_process)
+    {
+        return;
+    }
+
+    m_hide_idle_process = hide;
+    save();
+    emit hideIdleProcessChanged();
+    emit settingsChanged();
+}
+
+/*
+ * Returns whether Windows applications and services are hidden in the
+ * process table.
+ *
+ * Returns: True when they are not shown.
+ */
+bool AppSettings::hideWindowsProcesses() const
+{
+    return m_hide_windows_processes;
+}
+
+/*
+ * Selects whether Windows applications and services are shown in the
+ * process table, stores it and announces the change (takes effect at
+ * once).
+ *
+ * Parameters:
+ * - hide: True to hide them, false to show them.
+ */
+void AppSettings::setHideWindowsProcesses(bool hide)
+{
+    if (hide == m_hide_windows_processes)
+    {
+        return;
+    }
+
+    m_hide_windows_processes = hide;
+    save();
+    emit hideWindowsProcessesChanged();
+    emit settingsChanged();
+}
+
+/*
+ * Returns whether processes without any network traffic are hidden in the
+ * process table.
+ *
+ * Returns: True when they are not shown.
+ */
+bool AppSettings::hideNoTraffic() const
+{
+    return m_hide_no_traffic;
+}
+
+/*
+ * Selects whether processes without any network traffic are shown in the
+ * process table, stores it and announces the change (takes effect at once).
+ *
+ * Parameters:
+ * - hide: True to hide them, false to show them.
+ */
+void AppSettings::setHideNoTraffic(bool hide)
+{
+    if (hide == m_hide_no_traffic)
+    {
+        return;
+    }
+
+    m_hide_no_traffic = hide;
+    save();
+    emit hideNoTrafficChanged();
+    emit settingsChanged();
+}
+
+/*
  * Returns the refresh time texts shown in the Settings window.
  *
  * Returns: List of refresh time names, matching the refresh time indexes.
  */
 QStringList AppSettings::refreshTimeNames() const
 {
-    return {tr("1 second"),
-            tr("10 seconds"),
-            tr("1 minute"),
-            tr("5 minutes"),
-            tr("15 minutes"),
-            tr("30 minutes"),
-            tr("1 hour")};
+    return {tr("1 second"), tr("5 seconds"), tr("10 seconds"), tr("30 seconds"), tr("1 minute")};
 }
 
 /*
@@ -266,13 +480,32 @@ QThread::Priority AppSettings::threadPriority() const
 
 /*
  * Loads the stored values. Missing or invalid values fall back to the
- * defaults (protection on, start hidden, 1 minute, Lowest).
+ * defaults (protection on, auto-blocking on, auto-blocking level Critical
+ * only, start hidden, System Idle Process, Windows applications and services and
+ * processes without traffic hidden, 10 seconds, Lowest).
  */
 void AppSettings::load()
 {
     QSettings settings;
     m_protection_enabled = settings.value(KEY_PROTECTION_ENABLED, DEFAULT_PROTECTION_ENABLED).toBool();
+    m_auto_block_enabled = settings.value(KEY_AUTO_BLOCK_ENABLED, DEFAULT_AUTO_BLOCK_ENABLED).toBool();
     m_start_hidden = settings.value(KEY_START_HIDDEN, DEFAULT_START_HIDDEN).toBool();
+    m_hide_idle_process = settings.value(KEY_HIDE_IDLE_PROCESS, DEFAULT_HIDE_IDLE_PROCESS).toBool();
+    m_hide_windows_processes = settings.value(KEY_HIDE_WINDOWS_PROCESSES, DEFAULT_HIDE_WINDOWS_PROCESSES).toBool();
+    m_hide_no_traffic = settings.value(KEY_HIDE_NO_TRAFFIC, DEFAULT_HIDE_NO_TRAFFIC).toBool();
+
+    const QString level = settings.value(KEY_AUTO_BLOCK_LEVEL,
+                                         AUTO_BLOCK_LEVEL_KEYS[DEFAULT_AUTO_BLOCK_LEVEL_INDEX]).toString();
+
+    m_auto_block_level_index = DEFAULT_AUTO_BLOCK_LEVEL_INDEX;
+
+    for (int index = 0; index < AUTO_BLOCK_LEVEL_COUNT; ++index)
+    {
+        if (level.compare(QLatin1String(AUTO_BLOCK_LEVEL_KEYS[index]), Qt::CaseInsensitive) == 0)
+        {
+            m_auto_block_level_index = index;
+        }
+    }
 
     const int seconds = settings.value(KEY_REFRESH_TIME_SECONDS,
                                        REFRESH_TIME_SECONDS[DEFAULT_REFRESH_TIME_INDEX]).toInt();
@@ -306,7 +539,12 @@ void AppSettings::save() const
 {
     QSettings settings;
     settings.setValue(KEY_PROTECTION_ENABLED, m_protection_enabled);
+    settings.setValue(KEY_AUTO_BLOCK_ENABLED, m_auto_block_enabled);
+    settings.setValue(KEY_AUTO_BLOCK_LEVEL, QString::fromLatin1(AUTO_BLOCK_LEVEL_KEYS[m_auto_block_level_index]));
     settings.setValue(KEY_START_HIDDEN, m_start_hidden);
+    settings.setValue(KEY_HIDE_IDLE_PROCESS, m_hide_idle_process);
+    settings.setValue(KEY_HIDE_WINDOWS_PROCESSES, m_hide_windows_processes);
+    settings.setValue(KEY_HIDE_NO_TRAFFIC, m_hide_no_traffic);
     settings.setValue(KEY_REFRESH_TIME_SECONDS, REFRESH_TIME_SECONDS[m_refresh_time_index]);
     settings.setValue(KEY_RUNTIME_PRIORITY, m_runtime_priority_index);
 }

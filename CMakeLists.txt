@@ -99,6 +99,7 @@ qt_add_qml_module(appMund
         qml/AboutDialog.qml
         qml/ExitDialog.qml
         qml/SettingsWindow.qml
+        qml/HelpWindow.qml
         qml/Theme.qml
     RESOURCES
         resources/icons/mund.svg
@@ -115,9 +116,8 @@ qt_add_qml_module(appMund
         resources/icons/status_notok.svg
         resources/icons/status_unknown.svg
         resources/icons/threat_red.svg
-        resources/icons/threat_magenta.svg
         resources/icons/threat_yellow.svg
-        resources/icons/threat_green.svg
+        resources/help/help.html
 )
 
 # Qt Quick Controls style configuration (Material), read from :/qtquickcontrols2.conf.

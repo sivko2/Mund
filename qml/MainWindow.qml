@@ -4,31 +4,45 @@ import QtQuick.Layouts
 import Mund
 
 // Main window: lists all live processes found by the background scanner
-// (service or application name, author, user, integrity level, elevation,
-// verification, CPU usage, network traffic).
+// (service or application name, trust, author, user, integrity level,
+// elevation, verification, CPU usage, network traffic).
 // Closing it only hides it - Mund keeps running in the tray.
 ApplicationWindow {
     id: window
 
     signal settingsRequested()
+    signal helpRequested()
     signal aboutRequested()
 
-    // Relative column widths: name, author, user, integrity, elevated,
+    // Relative column widths: name, trust, author, user, integrity, elevated,
     // verified, CPU, network traffic
-    readonly property var columnShares: [0.22, 0.15, 0.17, 0.09, 0.07, 0.09, 0.08, 0.13]
+    readonly property var columnShares: [0.19, 0.10, 0.14, 0.14, 0.09, 0.07, 0.08, 0.07, 0.12]
+
+    // Column with the CRITICAL / SUSPICIOUS / NORMAL trust level
+    readonly property int trustColumn: 1
 
     // Columns shown right-aligned (CPU and network traffic)
-    readonly property int firstRightAlignedColumn: 6
+    readonly property int firstRightAlignedColumn: 7
 
     // Column with the OK / NOT OK verification icon
-    readonly property int verifiedColumn: 5
+    readonly property int verifiedColumn: 6
 
-    width: 1200
-    height: 640
-    minimumWidth: 960
-    minimumHeight: 420
+    // Share of the screen width and height the window takes when created
+    readonly property real screenShare: 0.7
+
+    minimumWidth: Math.min(960, Math.round(Screen.width * screenShare))
+    minimumHeight: Math.min(420, Math.round(Screen.height * screenShare))
     title: AppInfo.name
     color: Theme.background
+
+    // 70 % of the screen width and height, centered on the screen. Set once,
+    // so a size or position chosen by the user is kept while Mund runs.
+    Component.onCompleted: {
+        width = Math.round(Screen.width * screenShare);
+        height = Math.round(Screen.height * screenShare);
+        x = Screen.virtualX + Math.round((Screen.width - width) / 2);
+        y = Screen.virtualY + Math.round((Screen.height - height) / 2);
+    }
 
     // Result of the last block / unblock action shown in the footer
     property string actionMessage: ""
@@ -185,7 +199,7 @@ ApplicationWindow {
 
             // Number of flagged processes per threat colour (red first)
             Repeater {
-                model: [4, 3, 2, 1]
+                model: [2, 1]
 
                 delegate: RowLayout {
                     id: legendItem
@@ -221,7 +235,7 @@ ApplicationWindow {
             }
             Item { Layout.fillWidth: true }
             CheckBox {
-                text: qsTr("Flagged only")
+                text: qsTr("Important only")
                 checked: ProcessModel.flaggedOnly
                 onToggled: ProcessModel.flaggedOnly = checked
             }
@@ -389,10 +403,14 @@ ApplicationWindow {
                             Label {
                                 id: cellText
                                 text: cell.display
-                                color: cell.column === window.verifiedColumn && cell.verifyStatus === 0
+                                color: (cell.column === window.verifiedColumn && cell.verifyStatus === 0)
+                                       || (cell.column === window.trustColumn && cell.threatLevel === 2)
                                        ? Theme.danger
-                                       : cell.display === "—" ? Theme.textMuted : Theme.text
-                                font.bold: cell.column === window.verifiedColumn && cell.verifyStatus === 0
+                                       : cell.column === window.trustColumn && cell.threatLevel === 1
+                                         ? Theme.paused
+                                         : cell.display === "—" ? Theme.textMuted : Theme.text
+                                font.bold: (cell.column === window.verifiedColumn && cell.verifyStatus === 0)
+                                           || (cell.column === window.trustColumn && cell.threatLevel > 0)
                                 elide: Text.ElideRight
                                 horizontalAlignment: cell.numeric ? Text.AlignRight : Text.AlignLeft
                                 Layout.fillWidth: true
@@ -503,11 +521,15 @@ ApplicationWindow {
                 Layout.fillWidth: true
             }
             Button {
-                text: qsTr("Settings")
+                text: qsTr("Setting...")
                 onClicked: window.settingsRequested()
             }
             Button {
-                text: qsTr("About")
+                text: qsTr("Help...")
+                onClicked: window.helpRequested()
+            }
+            Button {
+                text: qsTr("About...")
                 onClicked: window.aboutRequested()
             }
             Button {

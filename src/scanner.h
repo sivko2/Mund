@@ -3,7 +3,10 @@
 // Runs in its own thread and scans for abuses in a forever loop, sleeping for
 // the refresh time between scans. Protection on/off, refresh time and thread
 // priority come from AppSettings and are applied as soon as they change; while
-// protection is off, abuse detection is on hold (no scans). The loop stops when
+// protection is off, abuse detection is on hold (no scans). With auto-blocking
+// on, applications and services marked with a RED exclamation mark icon (and
+// with a YELLOW one too when the auto-blocking level is High) are blocked in
+// the Windows firewall unless already blocked. The loop stops when
 // the application exits.
 
 #pragma once
@@ -12,6 +15,7 @@
 #include "processmonitor.h"
 
 #include <QMutex>
+#include <QSet>
 #include <QThread>
 #include <QWaitCondition>
 
@@ -40,9 +44,10 @@ protected:
 
 private:
     void scanForAbuses();
+    void autoBlock(ProcessInfoList &processes, bool block_suspicious);
 
-    // Protects m_stop_requested, m_scan_requested, m_protection_enabled and
-    // m_refresh_time_ms
+    // Protects m_stop_requested, m_scan_requested, m_protection_enabled,
+    // m_auto_block_enabled, m_auto_block_high and m_refresh_time_ms
     QMutex m_mutex;
 
     // Wakes the sleeping thread on a stop request or a settings change
@@ -57,11 +62,21 @@ private:
     // True when abuse detection runs; false puts it on hold
     bool m_protection_enabled;
 
+    // True when marked applications and services are blocked automatically
+    bool m_auto_block_enabled;
+
+    // True when auto-blocking also blocks YELLOW marks (level High)
+    bool m_auto_block_high;
+
     // Sleep time between two scans in milliseconds
     int m_refresh_time_ms;
 
     // Number of scans done since start-up (used by the scanner thread only)
     quint64 m_scan_count;
+
+    // Executables (and services) auto-blocking failed for, so it is not
+    // retried at every scan (used by the scanner thread only)
+    QSet<QString> m_auto_block_failed;
 
     // Collects live processes (used by the scanner thread only)
     ProcessMonitor m_process_monitor;

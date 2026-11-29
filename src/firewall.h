@@ -23,6 +23,7 @@ public:
     static bool isBlocked(const BlockedKeys &blocked_keys, const QString &path,
                           const QStringList &service_keys);
     static bool usesServiceRules(const QString &path, const QStringList &service_keys);
+    static bool isCriticalExecutable(const QString &exe_name);
 
     static bool block(const QString &path, const QStringList &service_keys,
                       const QString &display_name, QString &message);
