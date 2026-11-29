@@ -182,9 +182,10 @@ void Scanner::run()
 }
 
 /*
- * Performs one scan for abuses: checks all live processes, marks the ones on
- * the trust list as trusted, blocks marked ones when auto-blocking is on, and publishes them (name, author, CPU usage,
- * network traffic) for the main window table.
+ * Performs one scan for abuses: checks all live processes, finds their youth
+ * level, marks the ones on the trust list as trusted, blocks marked ones when
+ * auto-blocking is on, and publishes them (name, author, CPU usage, network
+ * traffic) for the main window table.
  */
 void Scanner::scanForAbuses()
 {
@@ -193,6 +194,10 @@ void Scanner::scanForAbuses()
 
     ProcessInfoList processes = m_process_monitor.collect();
     ++m_scan_count;
+
+    // Youth level: when each application and service was run for the first
+    // time.
+    m_youth_tracker.update(processes);
 
     // Trust TRUSTED (trust list) overrides the trust found by the threat
     // detector.

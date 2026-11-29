@@ -146,6 +146,12 @@ Processes (applications and services) are divided into different trust levels:
 - NORMAL when no exclamination mark icon is attached, and
 - TRUSTED when inside the trust list (highest priority, overrides others).
 
+Processes (applications and services) also contains different youth levels:
+- BABY when it was run for the first time within 24 hours,
+- KID when it was run for the forst time within 72 hours,
+- TEEN when it was run for the forst time within 168 hours, and
+- ADULT otherwise.
+
 List them on main app window inside a table.
 
 If the table is empty, don't show any text inside it.
@@ -163,13 +169,20 @@ In the table show:
 
 Show a dash (—) when Windows does not reveal a value.
 
-The toolbar above the table shows the number of CRITICAL and SUSPICIOUS processes and an Important only checkbox that shows only processes with trust CRITICAL or SUSPICIOUS.
+The toolbar above the table shows the number of CRITICAL and SUSPICIOUS processes and an Important only checkbox that shows only processes with exclamination or clock icon.
 
 Order table by network traffic, descendent.
 
 Table can be sorted by all headers.
 
-Check if author and users in the list are legit. Mark their service/application names YELLOW exclamination mark icon.
+Check if author and users in the list are legit. Mark their service/application names YELLOW exclamination mark icon. Their trust is SUSPICIOUS.
+
+Also check for each process when it was first time run.
+
+If the process is service and BABY youth level, add RED clock icon next to the place where exclamination icon usually appears.
+If the process is service and KID youth level, add YELLOW clock icon next to the place where exclamination icon usually appears.
+If the process is service and TEEN youth level, add GREEN clock icon next to the place where exclamination icon usually appears.
+If the process is service and ADULT youth level, add no icon.
 
 ------------------
 

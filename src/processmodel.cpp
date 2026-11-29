@@ -472,6 +472,12 @@ QVariant ProcessListModel::data(const QModelIndex &index, int role) const
     case TrustedRole:
         return info.trusted;
 
+    case YouthLevelRole:
+        return static_cast<int>(info.youthLevel);
+
+    case FirstRunRole:
+        return info.firstRunTime > 0 ? QDateTime::fromSecsSinceEpoch(info.firstRunTime) : QDateTime();
+
     default:
         return QVariant();
     }
@@ -549,6 +555,8 @@ QHash<int, QByteArray> ProcessListModel::roleNames() const
     names.insert(FirewallBlockedRole, "firewallBlocked");
     names.insert(ProcessNameRole, "processName");
     names.insert(TrustedRole, "trusted");
+    names.insert(YouthLevelRole, "youthLevel");
+    names.insert(FirstRunRole, "firstRun");
 
     return names;
 }
@@ -896,9 +904,10 @@ void ProcessModel::setFlaggedOnly(bool flagged_only)
  * services are hidden when the Don't show Windows applications and services
  * setting is on, processes whose network traffic is known to be zero are
  * hidden when the Don't show processes without any traffic setting is on
- * (flagged processes and unknown traffic are always shown), with "flagged only" a row must
- * have a threat finding, and its cells or threat findings must contain the
- * filter text.
+ * (flagged processes and unknown traffic are always shown), with "flagged
+ * only" (Important only) a row must show an exclamation mark (trust CRITICAL
+ * or SUSPICIOUS) or a clock (service with youth BABY, KID or TEEN), and its
+ * cells or threat findings must contain the filter text.
  *
  * Parameters:
  * - source_row: Row in the source model.
@@ -936,7 +945,15 @@ bool ProcessModel::filterAcceptsRow(int source_row, const QModelIndex &source_pa
 
     if (m_flagged_only && m_source.data(name_index, ProcessListModel::ThreatLevelRole).toInt() == 0)
     {
-        return false;
+        // Only services get a clock icon.
+        const bool has_clock = m_source.data(name_index, ProcessListModel::ServiceRole).toBool()
+                               && m_source.data(name_index, ProcessListModel::YouthLevelRole).toInt()
+                                      != static_cast<int>(YouthLevel::Adult);
+
+        if (!has_clock)
+        {
+            return false;
+        }
     }
 
     if (QSortFilterProxyModel::filterAcceptsRow(source_row, source_parent))

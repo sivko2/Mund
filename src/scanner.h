@@ -13,6 +13,7 @@
 
 #include "processinfo.h"
 #include "processmonitor.h"
+#include "youthtracker.h"
 
 #include <QMutex>
 #include <QSet>
@@ -80,4 +81,8 @@ private:
 
     // Collects live processes (used by the scanner thread only)
     ProcessMonitor m_process_monitor;
+
+    // Finds the first run time and youth level of processes (used by the
+    // scanner thread only)
+    YouthTracker m_youth_tracker;
 };

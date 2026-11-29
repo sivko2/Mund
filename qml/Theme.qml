@@ -50,6 +50,24 @@ QtObject {
         qsTr("CRITICAL - stalkerware, criminal tooling, impersonation, monitoring or parental control")
     ]
 
+    // Clock icons of young services indexed by youth level: BABY (red, first
+    // run within 24 hours), KID (yellow, 72 hours), TEEN (green, 168 hours),
+    // ADULT (no icon)
+    readonly property var clockIcons: [
+        Qt.resolvedUrl("../resources/icons/clock_red.svg"),
+        Qt.resolvedUrl("../resources/icons/clock_yellow.svg"),
+        Qt.resolvedUrl("../resources/icons/clock_green.svg"),
+        ""
+    ]
+
+    // Youth level names indexed by youth level
+    readonly property var youthNames: [
+        qsTr("BABY - first run within 24 hours"),
+        qsTr("KID - first run within 72 hours"),
+        qsTr("TEEN - first run within 168 hours"),
+        qsTr("ADULT - first run more than 168 hours ago")
+    ]
+
     // Trust level name of processes on the trust list (trust TRUSTED)
     readonly property string trustedName: qsTr("TRUSTED - on the trust list, overrides the findings")
 
