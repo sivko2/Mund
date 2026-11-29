@@ -36,7 +36,8 @@ enum class VerifyStatus : int
 
 // Threat category of a process found by the threat detector, ordered by
 // severity (the table shows the icon of the most severe finding). It is also
-// the trust level of the process: NORMAL, SUSPICIOUS or CRITICAL.
+// the trust level of the process: NORMAL, SUSPICIOUS or CRITICAL (TRUSTED,
+// for processes on the trust list, is kept in ProcessInfo::trusted).
 enum class ThreatLevel : int
 {
     // Nothing suspicious found (trust NORMAL, no exclamation mark)
@@ -119,20 +120,49 @@ struct ProcessInfo
     // True when the executable was deleted after the process started
     bool fileMissing = false;
 
-    // Most severe finding of the threat detector
+    // Most severe finding of the threat detector (kept when the process is
+    // trusted - see effectiveThreatLevel())
     ThreatLevel threatLevel = ThreatLevel::None;
 
     // Findings of the threat detector, one line each
     QStringList threatFindings;
 
-    // True for a Windows application or service: trust NORMAL (no threat
-    // finding) and author "Microsoft" or "Microsoft Corporation"; kernel
-    // processes count too (their author is Microsoft Corporation)
+    // True when the application or service is on the trust list (trust
+    // TRUSTED, which overrides the threat level)
+    bool trusted = false;
+
+    // True for a Windows application or service found by the threat
+    // detector: no threat finding and author "Microsoft" or "Microsoft
+    // Corporation"; kernel processes count too (their author is Microsoft
+    // Corporation). See isWindowsProcess() for the trust NORMAL check.
     bool windowsProcess = false;
 
     // Network data sent plus received (TCP and UDP, IPv4 and IPv6) since
     // Mund started watching the process, in KiB, or PROCESS_VALUE_UNKNOWN
     double networkKiB = PROCESS_VALUE_UNKNOWN;
+
+    /*
+     * Returns the threat level that decides the exclamation mark, the
+     * important count and auto-blocking: none for a trusted process,
+     * otherwise the most severe finding.
+     *
+     * Returns: Effective threat level.
+     */
+    ThreatLevel effectiveThreatLevel() const
+    {
+        return trusted ? ThreatLevel::None : threatLevel;
+    }
+
+    /*
+     * Tells whether the process is a Windows application or service: trust
+     * NORMAL (not trusted, no threat finding) and author Microsoft.
+     *
+     * Returns: True for a Windows process.
+     */
+    bool isWindowsProcess() const
+    {
+        return windowsProcess && !trusted;
+    }
 };
 
 // List of processes found by one scan

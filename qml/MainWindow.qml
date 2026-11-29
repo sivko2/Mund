@@ -18,7 +18,7 @@ ApplicationWindow {
     // verified, CPU, network traffic
     readonly property var columnShares: [0.19, 0.10, 0.14, 0.14, 0.09, 0.07, 0.08, 0.07, 0.12]
 
-    // Column with the CRITICAL / SUSPICIOUS / NORMAL trust level
+    // Column with the CRITICAL / SUSPICIOUS / NORMAL / TRUSTED trust level
     readonly property int trustColumn: 1
 
     // Columns shown right-aligned (CPU and network traffic)
@@ -74,15 +74,21 @@ ApplicationWindow {
         property int pid: 0
         property string processName: ""
         property int blocked: -1
+        property bool trusted: false
 
-        // Why the action is not allowed (empty when allowed)
+        // Why blocking / unblocking is not allowed (empty when allowed)
         property string restriction: ""
 
-        function openFor(pid, name, blocked, x, y) {
+        // Why changing the trust list is not allowed (empty when allowed)
+        property string trustRestriction: ""
+
+        function openFor(pid, name, blocked, trusted, x, y) {
             rowMenu.pid = pid;
             rowMenu.processName = name;
             rowMenu.blocked = blocked;
+            rowMenu.trusted = trusted;
             rowMenu.restriction = ProcessModel.blockRestriction(pid);
+            rowMenu.trustRestriction = ProcessModel.trustRestriction(pid);
             rowMenu.popup(window.contentItem, x, y);
         }
 
@@ -96,7 +102,8 @@ ApplicationWindow {
             text: qsTr("Block traffic")
             visible: rowMenu.blocked !== 1
             height: visible ? implicitHeight : 0
-            enabled: rowMenu.restriction.length === 0
+            // A process on the trust list is never blocked
+            enabled: rowMenu.restriction.length === 0 && !rowMenu.trusted
             onTriggered: window.showActionResult(ProcessModel.setTrafficBlocked(rowMenu.pid, true))
         }
         MenuItem {
@@ -109,6 +116,36 @@ ApplicationWindow {
         MenuItem {
             text: rowMenu.restriction
             visible: rowMenu.restriction.length > 0
+            height: visible ? implicitHeight : 0
+            enabled: false
+            font.pixelSize: 11
+        }
+        MenuItem {
+            text: qsTr("On the trust list - not blocked")
+            visible: rowMenu.trusted && rowMenu.blocked !== 1 && rowMenu.restriction.length === 0
+            height: visible ? implicitHeight : 0
+            enabled: false
+            font.pixelSize: 11
+        }
+        MenuSeparator {}
+        MenuItem {
+            text: qsTr("Add to trust list")
+            visible: !rowMenu.trusted
+            height: visible ? implicitHeight : 0
+            enabled: rowMenu.trustRestriction.length === 0
+            onTriggered: window.showActionResult(ProcessModel.setTrusted(rowMenu.pid, true))
+        }
+        MenuItem {
+            text: qsTr("Remove from trust list")
+            visible: rowMenu.trusted
+            height: visible ? implicitHeight : 0
+            enabled: rowMenu.trustRestriction.length === 0
+            onTriggered: window.showActionResult(ProcessModel.setTrusted(rowMenu.pid, false))
+        }
+        MenuItem {
+            text: rowMenu.trustRestriction
+            visible: rowMenu.trustRestriction.length > 0
+                     && rowMenu.trustRestriction !== rowMenu.restriction
             height: visible ? implicitHeight : 0
             enabled: false
             font.pixelSize: 11
@@ -369,6 +406,7 @@ ApplicationWindow {
                         required property string threatDetail
                         required property int firewallBlocked
                         required property string processName
+                        required property bool trusted
 
                         implicitHeight: 30
                         color: processTable.hoveredRow === row
@@ -408,9 +446,12 @@ ApplicationWindow {
                                        ? Theme.danger
                                        : cell.column === window.trustColumn && cell.threatLevel === 1
                                          ? Theme.paused
-                                         : cell.display === "—" ? Theme.textMuted : Theme.text
+                                         : cell.column === window.trustColumn && cell.trusted
+                                           ? Theme.ok
+                                           : cell.display === "—" ? Theme.textMuted : Theme.text
                                 font.bold: (cell.column === window.verifiedColumn && cell.verifyStatus === 0)
-                                           || (cell.column === window.trustColumn && cell.threatLevel > 0)
+                                           || (cell.column === window.trustColumn
+                                               && (cell.threatLevel > 0 || cell.trusted))
                                 elide: Text.ElideRight
                                 horizontalAlignment: cell.numeric ? Text.AlignRight : Text.AlignLeft
                                 Layout.fillWidth: true
@@ -457,7 +498,7 @@ ApplicationWindow {
                             onTapped: function (eventPoint) {
                                 const position = cell.mapToItem(window.contentItem, eventPoint.position);
                                 rowMenu.openFor(Number(cell.pid), cell.processName, cell.firewallBlocked,
-                                                position.x, position.y);
+                                                cell.trusted, position.x, position.y);
                             }
                         }
 
@@ -482,6 +523,13 @@ ApplicationWindow {
                                         + (cell.threatLevel > 0
                                            ? "\n\n" + Theme.threatNames[cell.threatLevel] + ":\n• "
                                              + cell.threatDetail.split("\n").join("\n• ")
+                                           : "")
+                                        + (cell.trusted
+                                           ? "\n\n" + Theme.trustedName
+                                             + (cell.threatDetail.length > 0
+                                                ? "\n" + qsTr("Overridden findings:") + "\n• "
+                                                  + cell.threatDetail.split("\n").join("\n• ")
+                                                : "")
                                            : "")
                                       : cell.toolTip
                     }

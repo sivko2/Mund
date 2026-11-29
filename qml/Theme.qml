@@ -50,6 +50,9 @@ QtObject {
         qsTr("CRITICAL - stalkerware, criminal tooling, impersonation, monitoring or parental control")
     ]
 
+    // Trust level name of processes on the trust list (trust TRUSTED)
+    readonly property string trustedName: qsTr("TRUSTED - on the trust list, overrides the findings")
+
     // Pronic Apps logo (from pronic.si, embedded - never loaded from the web)
     readonly property url pronicLogo: Qt.resolvedUrl("../resources/images/pronic_apps_logo.png")
 }

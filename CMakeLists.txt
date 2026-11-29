@@ -7,7 +7,7 @@ cmake_minimum_required(VERSION 3.25)
 #   (stored in buildrun.txt next to this file, see cmake/BumpBuildRun.cmake).
 # ---------------------------------------------------------------------------
 set(MUND_VERSION_MAJOR 0)
-set(MUND_VERSION_MINOR 3)
+set(MUND_VERSION_MINOR 4)
 
 project(Mund
     VERSION ${MUND_VERSION_MAJOR}.${MUND_VERSION_MINOR}
@@ -77,6 +77,8 @@ qt_add_executable(appMund
     src/threatdetector.cpp
     src/firewall.h
     src/firewall.cpp
+    src/trustlist.h
+    src/trustlist.cpp
     src/singleinstance.h
     src/singleinstance.cpp
     src/mund.rc

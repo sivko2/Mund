@@ -38,15 +38,17 @@ ApplicationWindow {
             Layout.alignment: Qt.AlignHCenter
         }
         Label {
-            text: qsTr("Version %1.%2, build %3")
+            text: qsTr("Version %1.%2, build %3\nBuilt with Qt %4")
                     .arg(AppInfo.versionMajor).arg(AppInfo.versionMinor).arg(AppInfo.buildRun)
+                    .arg(AppInfo.qtVersion)
             color: Theme.textMuted
+            horizontalAlignment: Text.AlignHCenter
             Layout.alignment: Qt.AlignHCenter
         }
         Label {
-            text: qsTr("Protects operating system against cyber-attacks\nBuilt with Qt %1")
-                    .arg(AppInfo.qtVersion)
+            text: qsTr("Protects Windows 11 against cyber-attacks")
             color: Theme.textMuted
+            font.bold: true
             horizontalAlignment: Text.AlignHCenter
             Layout.alignment: Qt.AlignHCenter
         }
@@ -65,6 +67,7 @@ ApplicationWindow {
             text: qsTr("Copyright © 2026 Pronic Apps, Roman Verhovšek s.p.")
             color: Theme.textMuted
             font.pixelSize: 12
+            font.italic: true
             Layout.alignment: Qt.AlignHCenter
             Layout.topMargin: 6
         }

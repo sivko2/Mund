@@ -163,7 +163,7 @@ ApplicationWindow {
         if (variant === "suspicious" || variant === "note") {
             return Theme.paused;
         }
-        if (variant === "ok" || variant === "normal") {
+        if (variant === "ok" || variant === "normal" || variant === "trusted") {
             return Theme.ok;
         }
         return Theme.accent;

@@ -11,7 +11,7 @@ Made by **Pronic Apps, Roman Verhovšek s.p.**
 The user interface uses the Qt Quick Controls **Material** style and follows the
 Windows light/dark setting.
 
-Current version: **v0.3** (full version text: `v<MAJOR>.<MINOR>-b<BUILDRUN>`, e.g. `v0.3-b17`).
+Current version: **v0.4** (full version text: `v<MAJOR>.<MINOR>-b<BUILDRUN>`, e.g. `v0.4-b17`).
 
 ---
 
@@ -28,8 +28,8 @@ Tray icon:
 | Double-click / click the icon | Opens the main window |
 | Right-click → **Open Mund** | Opens the main window |
 | Right-click → **Settings...** | Modal settings window (see below) |
-| Right-click → **Help...** | Modal help window: header with logo and version, contents list on the left, help sections as cards on the right (welcome, tray icon, main window, trust levels, blocking, settings, administrator rights, privacy). The text is HTML built into the application (`resources/help/help.html`); callouts, feature tiles, striped name/description lists and trust badges are drawn as styled components and follow the light/dark theme |
-| Right-click → **About...** | Modal about dialog, title `Hunt v0.3-b<BUILDRUN>`: Mund logo, version, Qt version, small Pronic Apps logo and copyright |
+| Right-click → **Help...** | Modal help window: header with logo and version, contents list on the left, help sections as cards on the right (welcome, tray icon, main window, trust levels, blocking and trust list, settings, administrator rights, privacy). The text is HTML built into the application (`resources/help/help.html`); callouts, feature tiles, striped name/description lists and trust badges are drawn as styled components and follow the light/dark theme |
+| Right-click → **About...** | Modal about dialog, title `Hunt v0.4-b<BUILDRUN>`: Mund logo, version, Qt version, small Pronic Apps logo and copyright |
 | Right-click → **Exit** | Modal YES/NO confirmation, then Mund quits |
 
 - Settings, Help, About and Exit are **application-modal**: while one is open, the main
@@ -53,7 +53,7 @@ Tray icon:
 | Setting | Values | Default |
 |---|---|---|
 | Protection | On / Off - when off, abuse detection is on hold (no scans) | On |
-| Auto-blocking | On / Off - when on (and Protection is on), apps and services marked with an exclamation mark icon of the auto-blocking level are blocked in the Windows firewall unless already blocked | On |
+| Auto-blocking | On / Off - when on (and Protection is on), apps and services marked with an exclamation mark icon of the auto-blocking level are blocked in the Windows firewall unless already blocked or on the trust list | On |
 | Auto-blocking level | Critical and suspicious: processes with CRITICAL or SUSPICIOUS trust (RED or YELLOW exclamation mark) are blocked / Critical only: CRITICAL ones only. Enabled only while Auto-blocking is on | Critical only |
 | *separator* | | |
 | Refresh time | 1 second, 5 seconds, 10 seconds, 30 seconds, 1 minute | 10 seconds |
@@ -119,7 +119,7 @@ Each scan checks all live processes; the table shows:
 | Column | Source |
 |---|---|
 | Service or application | Display name(s) of the Windows services hosted by the process; otherwise the file description of the executable; otherwise the `.exe` name |
-| Trust | **CRITICAL** (red, bold) with a RED exclamation mark, **SUSPICIOUS** (orange, bold) with a YELLOW one, NORMAL without one. Sorting by it starts with CRITICAL |
+| Trust | **CRITICAL** (red, bold) with a RED exclamation mark, **SUSPICIOUS** (orange, bold) with a YELLOW one, NORMAL without one, **TRUSTED** (green, bold) for processes on the trust list - it overrides the others (hover the name for the overridden findings). Sorting by it starts with CRITICAL |
 | Author | *Company name* from the executable's version resource |
 | User | Account the process runs as (e.g. `NT AUTHORITY\SYSTEM`); hover for the SID. Only local accounts are resolved - Mund never asks a domain controller, so other accounts show their SID |
 | Integrity | Mandatory integrity level of the process token: Untrusted, Low, Medium, Medium Plus, High, System or Protected; *(AppContainer)* is added for sandboxed apps |
@@ -157,7 +157,9 @@ Each scan checks all live processes; the table shows:
 After every scan Mund checks each process offline (name, author, signer, path,
 account and parent process) and puts an exclamation mark in front of the name of
 a suspicious one. The mark also sets the **trust level** shown in the Trust
-column: CRITICAL (RED), SUSPICIOUS (YELLOW) or NORMAL (no mark). A process with
+column: CRITICAL (RED), SUSPICIOUS (YELLOW) or NORMAL (no mark). A process on
+the **trust list** gets trust TRUSTED instead, which overrides the mark (see
+*Protection actions*). A process with
 several findings shows the most severe colour;
 hover the name to see all findings. The toolbar shows how many processes are
 flagged per colour, and **Important only** hides the rest. The search box also
@@ -173,7 +175,7 @@ department and disclosed in an acceptable-use policy is legitimate even though
 it is flagged. Persistence outside running processes (scheduled tasks, Run
 keys, WMI) is not checked yet.
 
-#### Protection actions - block / unblock traffic
+#### Protection actions - block / unblock traffic, trust list
 
 Right-click any row to open its protection menu:
 
@@ -185,6 +187,21 @@ Right-click any row to open its protection menu:
   block rules Mund created and disables (does not delete) block rules created by
   you or other programs, so they can be switched on again. Rules set by group
   policy cannot be changed.
+
+- **Add to trust list** (shown when the process is not on it) puts its
+  application or service onto the trust list: it gets trust **TRUSTED**, loses
+  its exclamation mark, is no longer counted as important and is never blocked
+  by **Block traffic** or auto-blocking. A program that is already blocked is
+  unblocked at the same time, the same way as **Unblock traffic** (needs
+  administrator rights; without them it is trusted but stays blocked).
+- **Remove from trust list** (shown when it is on it) gives it back the trust
+  the threat detector found.
+
+The trust list identifies an entry by the executable path and, for service
+hosts, the names of the hosted services (trusting one service of a shared
+`svchost.exe` does not trust the others). It is stored in the registry as
+`TrustList/Entries` under `HKCU\Software\Mund\Mund` and restored at the next
+start-up. Changing it needs no administrator rights.
 
 Blocked processes show a red *blocked* tag next to their name; the result of an
 action appears in the footer. Mund's rules are named `Mund - Block <name> (in|out)`
@@ -200,11 +217,12 @@ traffic of each process marked with a red exclamation mark icon that the
 firewall does not block yet, the same way as **Block traffic**. Processes
 marked with a yellow exclamation mark icon (SUSPICIOUS trust) are blocked too only
 when the *Auto-blocking level* is **Critical and suspicious** (the default
-**Critical only** blocks red ones only). Mund itself, critical Windows processes, `svchost.exe` without known
-services and processes whose executable Windows does not reveal are skipped. A
-block that fails is not retried until Mund restarts. Because a marked process is
-blocked again at the next scan, switch Auto-blocking off before unblocking one
-permanently.
+**Critical only** blocks red ones only). Processes on the trust list, Mund
+itself, critical Windows processes, `svchost.exe` without known services and
+processes whose executable Windows does not reveal are skipped. A block that
+fails is not retried until Mund restarts. Because a marked process is blocked
+again at the next scan, put it onto the trust list to unblock it permanently
+(adding it unblocks it).
 
 Mund's own row is shown as verified (OK): Mund recognizes its own running
 executable, even when the build is not code-signed.
@@ -272,7 +290,7 @@ Output: `build\Release\Mund.exe`.
 | Target | What it does |
 |---|---|
 | `appMund` (default) | Builds `Mund.exe` |
-| `installer` | Builds the app, deploys the Qt runtime and creates `build\Release\installer\MundSetup-v0.3-b<N>.exe` |
+| `installer` | Builds the app, deploys the Qt runtime and creates `build\Release\installer\MundSetup-v0.4-b<N>.exe` |
 | `icons` | Regenerates the PNG icons and `mund.ico` from `resources/icons/mund.svg` |
 
 ```powershell
@@ -320,7 +338,7 @@ Start-Process .\build\Release\Mund.exe -RedirectStandardError mund.log
 
 ### Installed
 
-Run `MundSetup-v0.3-b<N>.exe` (administrator rights and Windows 11 required). The
+Run `MundSetup-v0.4-b<N>.exe` (administrator rights and Windows 11 required). The
 installer:
 
 - installs Mund into `C:\Program Files\Mund` with the Qt runtime,
@@ -374,6 +392,8 @@ Mund/
 │   ├── processsecurity.h/.cpp User, integrity, elevation and signature verification
 │   ├── networkmonitor.h/.cpp Per-process network traffic (local ETW session)
 │   ├── firewall.h/.cpp       Blocks/unblocks traffic with Windows firewall rules
+│   ├── trustlist.h/.cpp      Trust list of trusted applications and services
+│   │                         (stored in the registry, thread-safe)
 │   ├── threatdetector.h/.cpp Flags stalkerware, RATs, monitoring/parental apps,
 │   │                         impersonations and illegitimate authors/users;
 │   │                         marks Windows applications and services
@@ -388,7 +408,7 @@ Mund/
 │   ├── SplashWindow.qml      2-second start-up intro screen (Mund + small Pronic logo)
 │   ├── MainWindow.qml        Main window: live process table with Trust column
 │   │                         (hides instead of closing)
-│   ├── AboutDialog.qml       Modal about dialog ("Hunt v0.3-b<N>", Pronic logo)
+│   ├── AboutDialog.qml       Modal about dialog ("Hunt v0.4-b<N>", Pronic logo)
 │   ├── ExitDialog.qml        Modal YES/NO exit confirmation
 │   ├── HelpWindow.qml        Modal help window: splits help.html at <h2> headings
 │   │                         into contents list + section cards; draws the
@@ -432,7 +452,9 @@ Mund/
   verifies signatures with `WinVerifyTrust` (results cached per file), then
   **ThreatDetector** (`threatdetector.cpp`) sets the exclamation marks (trust
   level) and the Windows process flag, and
-  **Firewall** (`firewall.cpp`) reports which processes are blocked. The result is sent with a
+  **Firewall** (`firewall.cpp`) reports which processes are blocked.
+  **TrustList** (`trustlist.cpp`) marks the processes on the trust list as
+  TRUSTED before auto-blocking, so they are skipped. The result is sent with a
   queued signal to **ProcessModel** (`processmodel.cpp`) in the GUI thread, a
   `QSortFilterProxyModel` QML singleton that sorts the rows (default network traffic) and
   filters them by the search text, *Important only* and the three *Don't show*
