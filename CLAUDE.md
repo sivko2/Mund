@@ -75,7 +75,7 @@ It also includes Mund icon and mentioning Qt.
 
 It also includes Pronic Apps logo icon. Make it small.
 
-MAJOR and MINOR are defined in makefile (CMakeLists.txt: MUND_VERSION_MAJOR, MUND_VERSION_MINOR). MAJOR is 0. MINOR is 3. BUILDRUN start from 1 and each time build is done it increases by 1 (stored in buildrun.txt, increased by cmake/BumpBuildRun.cmake).
+MAJOR and MINOR are defined in makefile (CMakeLists.txt: MUND_VERSION_MAJOR, MUND_VERSION_MINOR). MAJOR is 0. MINOR is 4. BUILDRUN start from 1 and each time build is done it increases by 1 (stored in buildrun.txt, increased by cmake/BumpBuildRun.cmake).
 
 ------------------
 
@@ -103,7 +103,7 @@ Any change automatically propagates to background functionality.
 
 The window contains the following values in that order inside scroll pane (vertical scrollers always on and not overlaping drop boxes):
 * Protection as checkbox (default: on) - abuse detection is on hold if off.
-* Auto-blocking as checkbox (default: on) - if application or service is marked with proper exclamination icon and auto-blocking level is set to proper level, block it, unless it is already blocked.
+* Auto-blocking as checkbox (default: on) - if application or service is marked with proper exclamination icon and auto-blocking level is set to proper level, block it, unless it is already blocked ot is in the trust list.
 * Auto-blocking level as drop box with values Critical and suspicious and Critical only (default: Critical only) - if Critical and suspicious, auto-blocking is done for all candidates detected with criticaL OR suspicious trust, if Critical only, it is done for ones with critical trust only. Enabled when Auto-blocking is on, disabled when Auto-blocking is off.
 * Put a separator here
 * Refresh time as drop down with the following values: 1 second, 5 seconds, 10 seconds (default), 30 seconds, and 1 minute.
@@ -142,8 +142,9 @@ Check all live processes.
 
 Processes (applications and services) are divided into different trust levels:
 - CRITICAL when RED exclamination mark icon is attached,
-- SUSPICIOUS when YELLOW exclamination mark icon is attached, and
-- NORMAL when no exclamination mark icon is attached.
+- SUSPICIOUS when YELLOW exclamination mark icon is attached,
+- NORMAL when no exclamination mark icon is attached, and
+- TRUSTED when inside the trust list (highest priority, overrides others).
 
 List them on main app window inside a table.
 
@@ -151,7 +152,7 @@ If the table is empty, don't show any text inside it.
 
 In the table show:
 * Service or application name
-* Trust (CRITICAL / SUSPICIOUS / NORMAL)
+* Trust (CRITICAL / SUSPICIOUS / NORMAL / TRUSTED)
 * Author
 * User (account the process runs as; SID when it cannot be resolved locally)
 * Integrity (Untrusted, Low, Medium, Medium Plus, High, System, Protected; AppContainer marked)
@@ -393,8 +394,16 @@ To tell them apart on a machine:
 On each row inside the main app table, add pop-up menu to:
 * Block traffic if application or service is not blocked by Windows firewall
 * Unblock traffic if application or service is already blocked by Windows firewall
+* Add to trust list to put application or service onto the trust list if not there yet.
+* Remove from trust list to remove application or service from the trust list if already there yet.
 
-Block traffic action adds the selected application to the blocked list in Windows firewall. Unblock traffic action removes the selected application from the blocked list in Windows firewall.
+Block traffic action adds the selected application to the blocked list in Windows firewall. It doesn't block if the application or service is in the trust list.
+
+Unblock traffic action removes the selected application from the blocked list in Windows firewall.
+
+Add to trust list action also unblocks the application or service if it is blocked by Windows firewall (needs administrator rights). Remove from trust list action gives it back the trust found by abuse detection.
+
+The trust list identifies an application by its executable path and, for service hosts, the names of the hosted services. It is stored in the registry under HKCU\Software\Mund\Mund (TrustList/Entries) so it is back at the next application start-up.
 
 ------------------
 

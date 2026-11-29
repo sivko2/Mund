@@ -3,6 +3,7 @@
 #include "appsettings.h"
 #include "firewall.h"
 #include "processsecurity.h"
+#include "trustlist.h"
 
 #include <QDeadlineTimer>
 #include <QElapsedTimer>
@@ -181,8 +182,8 @@ void Scanner::run()
 }
 
 /*
- * Performs one scan for abuses: checks all live processes, blocks marked ones
- * when auto-blocking is on, and publishes them (name, author, CPU usage,
+ * Performs one scan for abuses: checks all live processes, marks the ones on
+ * the trust list as trusted, blocks marked ones when auto-blocking is on, and publishes them (name, author, CPU usage,
  * network traffic) for the main window table.
  */
 void Scanner::scanForAbuses()
@@ -192,6 +193,14 @@ void Scanner::scanForAbuses()
 
     ProcessInfoList processes = m_process_monitor.collect();
     ++m_scan_count;
+
+    // Trust TRUSTED (trust list) overrides the trust found by the threat
+    // detector.
+    for (ProcessInfo &info : processes)
+    {
+        info.trusted = TrustList::instance()->contains(info.path, info.serviceKeys);
+    }
+
     bool auto_block_enabled = false;
     bool auto_block_high = false;
 
@@ -215,9 +224,10 @@ void Scanner::scanForAbuses()
 /*
  * Blocks the network traffic of all applications and services marked with a
  * RED exclamation mark icon (and with a YELLOW one when block_suspicious is
- * true) that the Windows firewall does not block yet. Mund
- * itself, critical Windows processes, svchost.exe without known services and
- * processes without a known executable are skipped; a failed block is not retried at later scans.
+ * true) that the Windows firewall does not block yet. Processes on the trust
+ * list, Mund itself, critical Windows processes, svchost.exe without known
+ * services and processes without a known executable are skipped; a failed
+ * block is not retried at later scans.
  *
  * Parameters:
  * - processes: Processes of the current scan; the firewall state and the
@@ -240,7 +250,8 @@ void Scanner::autoBlock(ProcessInfoList &processes, bool block_suspicious)
 
     for (ProcessInfo &info : processes)
     {
-        if (static_cast<int>(info.threatLevel) < static_cast<int>(min_level) || info.firewallBlocked != 0 || info.pid == own_pid
+        if (static_cast<int>(info.effectiveThreatLevel()) < static_cast<int>(min_level) || info.firewallBlocked != 0
+            || info.pid == own_pid
             || info.path.isEmpty() || Firewall::isCriticalExecutable(info.exeName))
         {
             continue;

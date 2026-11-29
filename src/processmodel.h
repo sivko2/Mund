@@ -74,7 +74,10 @@ public:
         ProcessNameRole,
 
         // True for a Windows application or service
-        WindowsProcessRole
+        WindowsProcessRole,
+
+        // True when the application or service is on the trust list
+        TrustedRole
     };
 
     explicit ProcessListModel(QObject *parent_ptr = nullptr);
@@ -91,6 +94,8 @@ public:
     void setProcesses(const ProcessInfoList &processes);
     bool processByPid(quint32 pid, ProcessInfo &info) const;
     void setFirewallBlocked(quint32 pid, int blocked);
+    void setTrusted(const QString &path, const QStringList &service_keys, bool trusted);
+    const ProcessInfoList &processes() const;
 
 private:
     // Current rows
@@ -137,6 +142,8 @@ public:
     Q_INVOKABLE void sortByColumn(int column);
     Q_INVOKABLE QString blockRestriction(quint32 pid) const;
     Q_INVOKABLE QVariantMap setTrafficBlocked(quint32 pid, bool blocked);
+    Q_INVOKABLE QString trustRestriction(quint32 pid) const;
+    Q_INVOKABLE QVariantMap setTrusted(quint32 pid, bool trusted);
     Q_INVOKABLE void refresh();
 
 public slots:
@@ -164,6 +171,8 @@ protected:
 
 private:
     explicit ProcessModel(QObject *parent_ptr = nullptr);
+
+    void countThreats();
 
     // Source rows
     ProcessListModel m_source;

@@ -6,8 +6,8 @@
 // protection is off, abuse detection is on hold (no scans). With auto-blocking
 // on, applications and services marked with a RED exclamation mark icon (and
 // with a YELLOW one too when the auto-blocking level is High) are blocked in
-// the Windows firewall unless already blocked. The loop stops when
-// the application exits.
+// the Windows firewall unless already blocked or on the trust list. The loop
+// stops when the application exits.
 
 #pragma once
 

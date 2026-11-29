@@ -14,7 +14,7 @@
           two-column grid of tiles
       <div class="defs"><div title="...">text</div>...</div>
           striped list of name / description rows
-      <div class="trust" level="critical|suspicious|normal" title="...">text</div>
+      <div class="trust" level="critical|suspicious|normal|trusted" title="...">text</div>
           coloured trust badge followed by text
   - {{name}} is replaced with a colour of the current theme (text, muted,
     accent) or the version (version).
@@ -61,7 +61,7 @@ protection keeps running in the tray.</div>
 
 <div class="defs">
 <div title="Service or application">Name, with a <i>service</i> tag for Windows services and a <i>blocked</i> tag when the firewall blocks it</div>
-<div title="Trust">CRITICAL, SUSPICIOUS or NORMAL</div>
+<div title="Trust">CRITICAL, SUSPICIOUS, NORMAL or TRUSTED</div>
 <div title="Author">Company that made the program</div>
 <div title="User">Account the process runs as</div>
 <div title="Integrity">Windows integrity level (Low, Medium, High, System, ...)</div>
@@ -77,12 +77,13 @@ protection keeps running in the tray.</div>
 <li><b>Type in the search box</b> to filter by any column or finding.</li>
 <li>Tick <b>Important only</b> to see only CRITICAL and SUSPICIOUS processes.</li>
 <li><b>Hover a name</b> to see the file, PID, path and all findings.</li>
+<li><b>Right-click a row</b> to block or unblock it, or to put it onto the trust list.</li>
 <li>A dash (<b>—</b>) means Windows does not reveal the value.</li>
 </ul>
 
 <h2>Trust levels</h2>
 
-<p>Every process gets one of three trust levels:</p>
+<p>Every process gets one of four trust levels:</p>
 
 <div class="trust" level="critical" title="CRITICAL"><b>Red exclamation mark.</b>
 Stalkerware, criminal tooling, impersonation, employee monitoring or parental
@@ -96,18 +97,29 @@ Microsoft's signature.</div>
 <div class="trust" level="normal" title="NORMAL"><b>No mark.</b> Nothing
 suspicious was found.</div>
 
+<div class="trust" level="trusted" title="TRUSTED"><b>On your trust list.</b>
+Overrides all other levels: no mark, not counted as important and never
+blocked.</div>
+
 <div class="callout tip" title="Good to know">Findings are hints, not proof.
 Software installed by your IT department and disclosed in an acceptable-use
-policy can be legitimate.</div>
+policy can be legitimate - put it onto the trust list.</div>
 
-<h2>Blocking traffic</h2>
+<h2>Blocking &amp; trust list</h2>
 
 <p><b>Right-click a row</b> in the table:</p>
 
 <div class="defs">
 <div title="Block traffic">Adds the program to the blocked list of the Windows firewall</div>
 <div title="Unblock traffic">Removes it from the blocked list again</div>
+<div title="Add to trust list">Gives the program trust TRUSTED, so it is never blocked, and unblocks it if it is blocked</div>
+<div title="Remove from trust list">Gives it back the trust Mund detected</div>
 </div>
+
+<p>Programs on the trust list are not blocked by <b>Block traffic</b> or by
+auto-blocking. Adding a program that is already blocked also unblocks it
+(this needs administrator rights). The trust list is stored and restored at
+the next start-up.</p>
 
 <h3 style="color:{{accent}};">Auto-blocking</h3>
 
@@ -119,9 +131,10 @@ after every scan, depending on the <b>Auto-blocking level</b>:</p>
 <div title="Critical and suspicious">CRITICAL and SUSPICIOUS processes are blocked</div>
 </div>
 
-<div class="callout note" title="Note">Mund itself and critical Windows processes
-are never blocked. Switch Auto-blocking off before you permanently unblock a
-marked process, otherwise it is blocked again at the next scan.</div>
+<div class="callout note" title="Note">Mund itself, critical Windows processes
+and programs on the trust list are never blocked automatically. To unblock a
+marked process permanently, put it onto the trust list (this unblocks it),
+otherwise it is blocked again at the next scan.</div>
 
 <h2>Settings</h2>
 

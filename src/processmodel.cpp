@@ -3,6 +3,7 @@
 #include "appsettings.h"
 #include "firewall.h"
 #include "processsecurity.h"
+#include "trustlist.h"
 
 #include <iterator>
 
@@ -209,14 +210,20 @@ QString formatVerified(VerifyStatus status)
  * Formats the trust level of a process for the table.
  *
  * Parameters:
- * - level: Most severe finding of the threat detector.
+ * - info: Process.
  *
- * Returns: "CRITICAL" (RED exclamation mark), "SUSPICIOUS" (YELLOW exclamation
- * mark) or "NORMAL" (no exclamation mark).
+ * Returns: "TRUSTED" (on the trust list, overrides the others), "CRITICAL"
+ * (RED exclamation mark), "SUSPICIOUS" (YELLOW exclamation mark) or "NORMAL"
+ * (no exclamation mark).
  */
-QString formatTrust(ThreatLevel level)
+QString formatTrust(const ProcessInfo &info)
 {
-    switch (level)
+    if (info.trusted)
+    {
+        return QStringLiteral("TRUSTED");
+    }
+
+    switch (info.threatLevel)
     {
 
     case ThreatLevel::Malicious:
@@ -341,7 +348,7 @@ QVariant ProcessListModel::data(const QModelIndex &index, int role) const
             return info.name;
 
         case TrustColumn:
-            return formatTrust(info.threatLevel);
+            return formatTrust(info);
 
         case AuthorColumn:
             return info.author.isEmpty() ? QString::fromUtf8(UNKNOWN_TEXT) : info.author;
@@ -401,7 +408,8 @@ QVariant ProcessListModel::data(const QModelIndex &index, int role) const
             return info.name;
 
         case TrustColumn:
-            return static_cast<double>(static_cast<int>(info.threatLevel));
+            // TRUSTED (0) < NORMAL (1) < SUSPICIOUS (2) < CRITICAL (3)
+            return info.trusted ? 0.0 : static_cast<double>(static_cast<int>(info.threatLevel) + 1);
 
         case AuthorColumn:
             return info.author;
@@ -447,7 +455,7 @@ QVariant ProcessListModel::data(const QModelIndex &index, int role) const
         return static_cast<int>(info.verifyStatus);
 
     case ThreatLevelRole:
-        return static_cast<int>(info.threatLevel);
+        return static_cast<int>(info.effectiveThreatLevel());
 
     case ThreatDetailRole:
         return info.threatFindings.join(QLatin1Char('\n'));
@@ -459,7 +467,10 @@ QVariant ProcessListModel::data(const QModelIndex &index, int role) const
         return info.name;
 
     case WindowsProcessRole:
-        return info.windowsProcess;
+        return info.isWindowsProcess();
+
+    case TrustedRole:
+        return info.trusted;
 
     default:
         return QVariant();
@@ -537,6 +548,7 @@ QHash<int, QByteArray> ProcessListModel::roleNames() const
     names.insert(ThreatDetailRole, "threatDetail");
     names.insert(FirewallBlockedRole, "firewallBlocked");
     names.insert(ProcessNameRole, "processName");
+    names.insert(TrustedRole, "trusted");
 
     return names;
 }
@@ -648,6 +660,41 @@ void ProcessListModel::setFirewallBlocked(quint32 pid, int blocked)
             return;
         }
     }
+}
+
+/*
+ * Updates the trust list state of all processes of an application or service
+ * right after it was put onto or removed from the trust list.
+ *
+ * Parameters:
+ * - path: Full path of the executable.
+ * - service_keys: Names (keys) of the hosted Windows services.
+ * - trusted: True when it is on the trust list now.
+ */
+void ProcessListModel::setTrusted(const QString &path, const QStringList &service_keys, bool trusted)
+{
+    const QString key = TrustList::keyFor(path, service_keys);
+
+    for (int row = 0; row < m_processes.size(); ++row)
+    {
+        const ProcessInfo &info = m_processes.at(row);
+
+        if (info.trusted != trusted && TrustList::keyFor(info.path, info.serviceKeys) == key)
+        {
+            m_processes[row].trusted = trusted;
+            emit dataChanged(index(row, 0), index(row, ColumnCount - 1));
+        }
+    }
+}
+
+/*
+ * Returns all current rows.
+ *
+ * Returns: Processes of the table.
+ */
+const ProcessInfoList &ProcessListModel::processes() const
+{
+    return m_processes;
 }
 
 /*
@@ -1048,7 +1095,7 @@ QString ProcessModel::blockRestriction(quint32 pid) const
 /*
  * Blocks or unblocks all network traffic of a process with the Windows
  * firewall. Services of a shared service host (svchost.exe) are blocked one
- * by one, never the whole host.
+ * by one, never the whole host. A process on the trust list is not blocked.
  *
  * Parameters:
  * - pid: Process identifier.
@@ -1072,6 +1119,16 @@ QVariantMap ProcessModel::setTrafficBlocked(quint32 pid, bool blocked)
     ProcessInfo info;
     m_source.processByPid(pid, info);
     const QString name = info.name.isEmpty() ? info.exeName : info.name;
+
+    if (blocked && TrustList::instance()->contains(info.path, info.serviceKeys))
+    {
+        result.insert(QStringLiteral("ok"), false);
+        result.insert(QStringLiteral("message"),
+                      tr("%1: on the trust list - remove it from the trust list to block it").arg(name));
+
+        return result;
+    }
+
     QString message;
     const bool ok = blocked ? Firewall::block(info.path, info.serviceKeys, name, message)
                             : Firewall::unblock(info.path, info.serviceKeys, message);
@@ -1085,6 +1142,118 @@ QVariantMap ProcessModel::setTrafficBlocked(quint32 pid, bool blocked)
     emit refreshRequested();
     result.insert(QStringLiteral("ok"), ok);
     result.insert(QStringLiteral("message"), QStringLiteral("%1: %2").arg(name, message));
+
+    return result;
+}
+
+/*
+ * Tells why a process cannot be put onto or removed from the trust list.
+ *
+ * Parameters:
+ * - pid: Process identifier.
+ *
+ * Returns: Reason for the user, or an empty string when it is allowed.
+ */
+QString ProcessModel::trustRestriction(quint32 pid) const
+{
+    ProcessInfo info;
+
+    if (!m_source.processByPid(pid, info))
+    {
+        return tr("The process has ended");
+    }
+
+    if (info.path.isEmpty())
+    {
+        return tr("Windows does not reveal the executable of this process");
+    }
+
+    return QString();
+}
+
+/*
+ * Puts the application or service of a process onto the trust list, or
+ * removes it from there. The change is stored at once and all its processes
+ * get trust TRUSTED (or their detected trust back). A blocked program that is
+ * added is unblocked in the Windows firewall too (needs administrator rights).
+ *
+ * Parameters:
+ * - pid: Process identifier.
+ * - trusted: True to add it to the trust list, false to remove it.
+ *
+ * Returns: Map with "ok" (bool) and "message" (text for the user).
+ */
+QVariantMap ProcessModel::setTrusted(quint32 pid, bool trusted)
+{
+    QVariantMap result;
+    const QString restriction = trustRestriction(pid);
+
+    if (!restriction.isEmpty())
+    {
+        result.insert(QStringLiteral("ok"), false);
+        result.insert(QStringLiteral("message"), restriction);
+
+        return result;
+    }
+
+    ProcessInfo info;
+    m_source.processByPid(pid, info);
+    const QString name = info.name.isEmpty() ? info.exeName : info.name;
+
+    if (trusted)
+    {
+        TrustList::instance()->add(info.path, info.serviceKeys);
+    }
+    else
+    {
+        TrustList::instance()->remove(info.path, info.serviceKeys);
+    }
+
+    m_source.setTrusted(info.path, info.serviceKeys, trusted);
+
+    // A trusted program is never blocked, so a block is lifted at once.
+    QString unblock_message;
+    bool unblock_failed = false;
+
+    if (trusted && info.firewallBlocked == 1)
+    {
+        const QString block_restriction = blockRestriction(pid);
+
+        if (!block_restriction.isEmpty())
+        {
+            unblock_failed = true;
+            unblock_message = tr("not unblocked: %1").arg(block_restriction);
+        }
+        else if (Firewall::unblock(info.path, info.serviceKeys, unblock_message))
+        {
+            m_source.setFirewallBlocked(pid, 0);
+        }
+        else
+        {
+            unblock_failed = true;
+            unblock_message = tr("not unblocked: %1").arg(unblock_message);
+        }
+    }
+
+    countThreats();
+
+    // Rows whose trust changed may have to be shown or hidden now.
+    beginFilterChange();
+    endFilterChange(QSortFilterProxyModel::Direction::Rows);
+    emit processesUpdated();
+
+    // The next scan applies the trust list to auto-blocking at once.
+    emit refreshRequested();
+    QString message = trusted ? tr("%1: added to the trust list").arg(name)
+                              : tr("%1: removed from the trust list").arg(name);
+
+    if (!unblock_message.isEmpty())
+    {
+        message += QStringLiteral(" - ") + unblock_message;
+    }
+
+    result.insert(QStringLiteral("ok"), !unblock_failed);
+    result.insert(QStringLiteral("message"), message);
 
     return result;
 }
@@ -1105,14 +1274,31 @@ void ProcessModel::refresh()
  */
 void ProcessModel::updateProcesses(const ProcessInfoList &processes)
 {
-    m_source.setProcesses(processes);
-    m_last_scan_time = QDateTime::currentDateTime();
+    // The trust list may have changed while the scan was running.
+    ProcessInfoList current = processes;
 
+    for (ProcessInfo &info : current)
+    {
+        info.trusted = TrustList::instance()->contains(info.path, info.serviceKeys);
+    }
+
+    m_source.setProcesses(current);
+    m_last_scan_time = QDateTime::currentDateTime();
+    countThreats();
+    emit processesUpdated();
+}
+
+/*
+ * Counts the processes per effective threat level (trusted processes count
+ * as NORMAL) for the toolbar.
+ */
+void ProcessModel::countThreats()
+{
     QList<int> counts(THREAT_LEVEL_COUNT, 0);
 
-    for (const ProcessInfo &info : processes)
+    for (const ProcessInfo &info : m_source.processes())
     {
-        counts[static_cast<int>(info.threatLevel)] += 1;
+        counts[static_cast<int>(info.effectiveThreatLevel())] += 1;
     }
 
     m_threat_counts.clear();
@@ -1127,6 +1313,4 @@ void ProcessModel::updateProcesses(const ProcessInfoList &processes)
             m_flagged_count += counts.at(i);
         }
     }
-
-    emit processesUpdated();
 }
