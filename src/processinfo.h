@@ -52,6 +52,23 @@ enum class ThreatLevel : int
     Malicious = 2
 };
 
+// Youth level of a process: how long ago it was run for the first time (see
+// YouthTracker). Services younger than ADULT get a clock icon.
+enum class YouthLevel : int
+{
+    // First run within 24 hours (RED clock icon for services)
+    Baby = 0,
+
+    // First run within 72 hours (YELLOW clock icon for services)
+    Kid = 1,
+
+    // First run within 168 hours (GREEN clock icon for services)
+    Teen = 2,
+
+    // First run earlier, or already there when Mund started tracking (no icon)
+    Adult = 3
+};
+
 // Snapshot of one live process at the time of a scan.
 struct ProcessInfo
 {
@@ -140,6 +157,13 @@ struct ProcessInfo
     // Network data sent plus received (TCP and UDP, IPv4 and IPv6) since
     // Mund started watching the process, in KiB, or PROCESS_VALUE_UNKNOWN
     double networkKiB = PROCESS_VALUE_UNKNOWN;
+
+    // Time of the first run in seconds since the epoch (UTC), or 0 when it
+    // was already there before Mund started tracking first runs
+    qint64 firstRunTime = 0;
+
+    // Youth level derived from the first run time
+    YouthLevel youthLevel = YouthLevel::Adult;
 
     /*
      * Returns the threat level that decides the exclamation mark, the

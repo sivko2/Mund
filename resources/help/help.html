@@ -60,7 +60,7 @@ protection keeps running in the tray.</div>
 <p>The table lists the live processes with these columns:</p>
 
 <div class="defs">
-<div title="Service or application">Name, with a <i>service</i> tag for Windows services and a <i>blocked</i> tag when the firewall blocks it</div>
+<div title="Service or application">Name, with an exclamation mark for its trust, a clock for a young service, a <i>service</i> tag for Windows services and a <i>blocked</i> tag when the firewall blocks it</div>
 <div title="Trust">CRITICAL, SUSPICIOUS, NORMAL or TRUSTED</div>
 <div title="Author">Company that made the program</div>
 <div title="User">Account the process runs as</div>
@@ -75,8 +75,8 @@ protection keeps running in the tray.</div>
 <ul>
 <li><b>Click a column header</b> to sort by it; click again to reverse the order.</li>
 <li><b>Type in the search box</b> to filter by any column or finding.</li>
-<li>Tick <b>Important only</b> to see only CRITICAL and SUSPICIOUS processes.</li>
-<li><b>Hover a name</b> to see the file, PID, path and all findings.</li>
+<li>Tick <b>Important only</b> to see only processes with an exclamation mark (CRITICAL or SUSPICIOUS) or a clock (young service).</li>
+<li><b>Hover a name</b> to see the file, PID, path, youth level, first run and all findings.</li>
 <li><b>Right-click a row</b> to block or unblock it, or to put it onto the trust list.</li>
 <li>A dash (<b>—</b>) means Windows does not reveal the value.</li>
 </ul>
@@ -104,6 +104,35 @@ blocked.</div>
 <div class="callout tip" title="Good to know">Findings are hints, not proof.
 Software installed by your IT department and disclosed in an acceptable-use
 policy can be legitimate - put it onto the trust list.</div>
+
+<h2>Youth levels</h2>
+
+<p>Mund also checks <b>when each process was run for the first time</b>. New
+software deserves a closer look: malware and covert tools are often installed
+as a new service shortly before they start doing harm.</p>
+
+<div class="defs">
+<div title="BABY">First run within 24 hours - <b style="color:#C62828;">red clock</b> next to the name of a service</div>
+<div title="KID">First run within 72 hours - <b style="color:#E6A800;">yellow clock</b></div>
+<div title="TEEN">First run within 168 hours (one week) - <b style="color:#2E7D32;">green clock</b></div>
+<div title="ADULT">First run earlier - no clock</div>
+</div>
+
+<p>Clocks are shown for <b>services</b> only; the youth level of every process
+is shown when you hover its name. A service is as young as its youngest part:
+its program or any service it hosts.</p>
+
+<div class="callout note" title="How the first run is found">Mund remembers the
+first time it saw each program and service running (stored in the registry
+under <code>HKCU\Software\Mund\Mund\FirstRun</code>). With administrator
+rights it also reads the creation time of the program's Windows Prefetch file,
+which Windows writes at the first run. Programs and services that were already
+there when Mund started tracking count as ADULT unless their Prefetch file is
+younger.</div>
+
+<div class="callout tip" title="Good to know">A young service is not bad by
+itself - you may have just installed it. Check its author, signature and
+findings; trust it if you know it.</div>
 
 <h2>Blocking &amp; trust list</h2>
 

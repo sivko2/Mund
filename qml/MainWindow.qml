@@ -275,6 +275,15 @@ ApplicationWindow {
                 text: qsTr("Important only")
                 checked: ProcessModel.flaggedOnly
                 onToggled: ProcessModel.flaggedOnly = checked
+
+                HoverHandler {
+                    id: importantHover
+                }
+
+                ToolTip.visible: importantHover.hovered
+                ToolTip.delay: 600
+                ToolTip.text: qsTr("Show only processes with an exclamation mark (CRITICAL or SUSPICIOUS) "
+                                   + "or a clock icon (service first run within 168 hours)")
             }
             TextField {
                 id: searchField
@@ -407,6 +416,8 @@ ApplicationWindow {
                         required property int firewallBlocked
                         required property string processName
                         required property bool trusted
+                        required property int youthLevel
+                        required property var firstRun
 
                         implicitHeight: 30
                         color: processTable.hoveredRow === row
@@ -423,6 +434,16 @@ ApplicationWindow {
                             Image {
                                 visible: cell.column === 0 && cell.threatLevel > 0
                                 source: cell.threatLevel > 0 ? Theme.threatIcons[cell.threatLevel] : ""
+                                sourceSize: Qt.size(16, 16)
+                                Layout.preferredWidth: 16
+                                Layout.preferredHeight: 16
+                            }
+
+                            // Clock of a young service (BABY red, KID yellow,
+                            // TEEN green) next to the exclamation mark
+                            Image {
+                                visible: cell.column === 0 && cell.isService && cell.youthLevel < 3
+                                source: cell.isService && cell.youthLevel < 3 ? Theme.clockIcons[cell.youthLevel] : ""
                                 sourceSize: Qt.size(16, 16)
                                 Layout.preferredWidth: 16
                                 Layout.preferredHeight: 16
@@ -520,6 +541,11 @@ ApplicationWindow {
                                       ? cell.display + "\n"
                                         + qsTr("Process: %1 (PID %2)").arg(cell.exeName).arg(cell.pid)
                                         + (cell.path.length > 0 ? "\n" + cell.path : "")
+                                        + "\n" + qsTr("Youth: %1").arg(Theme.youthNames[cell.youthLevel])
+                                        + "\n" + (cell.firstRun instanceof Date && !isNaN(cell.firstRun.getTime())
+                                                  ? qsTr("First run: %1").arg(cell.firstRun.toLocaleString(
+                                                        Qt.locale(), Locale.ShortFormat))
+                                                  : qsTr("First run: before Mund started tracking"))
                                         + (cell.threatLevel > 0
                                            ? "\n\n" + Theme.threatNames[cell.threatLevel] + ":\n• "
                                              + cell.threatDetail.split("\n").join("\n• ")

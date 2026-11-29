@@ -77,7 +77,14 @@ public:
         WindowsProcessRole,
 
         // True when the application or service is on the trust list
-        TrustedRole
+        TrustedRole,
+
+        // Youth level (0 BABY, 1 KID, 2 TEEN, 3 ADULT)
+        YouthLevelRole,
+
+        // Time of the first run (invalid QDateTime when it was already there
+        // before Mund started tracking first runs)
+        FirstRunRole
     };
 
     explicit ProcessListModel(QObject *parent_ptr = nullptr);
@@ -189,7 +196,8 @@ private:
     // True when sorted from highest to lowest (Z to A for text)
     bool m_sort_descending;
 
-    // True when only processes with a threat finding are shown
+    // True when only important processes are shown (Important only): the
+    // ones with an exclamation mark or a clock icon
     bool m_flagged_only;
 
     // Number of processes per threat level (index = ThreatLevel value)

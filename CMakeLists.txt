@@ -79,6 +79,8 @@ qt_add_executable(appMund
     src/firewall.cpp
     src/trustlist.h
     src/trustlist.cpp
+    src/youthtracker.h
+    src/youthtracker.cpp
     src/singleinstance.h
     src/singleinstance.cpp
     src/mund.rc
@@ -119,6 +121,9 @@ qt_add_qml_module(appMund
         resources/icons/status_unknown.svg
         resources/icons/threat_red.svg
         resources/icons/threat_yellow.svg
+        resources/icons/clock_red.svg
+        resources/icons/clock_yellow.svg
+        resources/icons/clock_green.svg
         resources/help/help.html
 )
 

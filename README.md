@@ -28,7 +28,7 @@ Tray icon:
 | Double-click / click the icon | Opens the main window |
 | Right-click → **Open Mund** | Opens the main window |
 | Right-click → **Settings...** | Modal settings window (see below) |
-| Right-click → **Help...** | Modal help window: header with logo and version, contents list on the left, help sections as cards on the right (welcome, tray icon, main window, trust levels, blocking and trust list, settings, administrator rights, privacy). The text is HTML built into the application (`resources/help/help.html`); callouts, feature tiles, striped name/description lists and trust badges are drawn as styled components and follow the light/dark theme |
+| Right-click → **Help...** | Modal help window: header with logo and version, contents list on the left, help sections as cards on the right (welcome, tray icon, main window, trust levels, youth levels, blocking and trust list, settings, administrator rights, privacy). The text is HTML built into the application (`resources/help/help.html`); callouts, feature tiles, striped name/description lists and trust badges are drawn as styled components and follow the light/dark theme |
 | Right-click → **About...** | Modal about dialog, title `Hunt v0.4-b<BUILDRUN>`: Mund logo, version, Qt version, small Pronic Apps logo and copyright |
 | Right-click → **Exit** | Modal YES/NO confirmation, then Mund quits |
 
@@ -108,7 +108,9 @@ The main window shows:
 - a header with the Mund logo, "System Protector", the version and the protection
   status (*Protection active* in green or *Protection paused* in orange),
 - a toolbar with the number of shown and live processes, the number of CRITICAL
-  and SUSPICIOUS processes, **Important only**, a search box and **Refresh now**,
+  and SUSPICIOUS processes, **Important only** (shows only processes with an
+  exclamation mark or a clock icon), a search box and
+  **Refresh now**,
 - the live process table (below),
 - a footer with the time of the last scan and the refresh time (or *Protection
   off - abuse detection on hold*) and the **Settings...**, **Help...**, **About...** and
@@ -118,7 +120,7 @@ Each scan checks all live processes; the table shows:
 
 | Column | Source |
 |---|---|
-| Service or application | Display name(s) of the Windows services hosted by the process; otherwise the file description of the executable; otherwise the `.exe` name |
+| Service or application | Display name(s) of the Windows services hosted by the process; otherwise the file description of the executable; otherwise the `.exe` name. A young service gets a clock icon next to the place of the exclamation mark (see *Youth levels*); hover the name for the youth level and the first run time |
 | Trust | **CRITICAL** (red, bold) with a RED exclamation mark, **SUSPICIOUS** (orange, bold) with a YELLOW one, NORMAL without one, **TRUSTED** (green, bold) for processes on the trust list - it overrides the others (hover the name for the overridden findings). Sorting by it starts with CRITICAL |
 | Author | *Company name* from the executable's version resource |
 | User | Account the process runs as (e.g. `NT AUTHORITY\SYSTEM`); hover for the SID. Only local accounts are resolved - Mund never asks a domain controller, so other accounts show their SID |
@@ -162,7 +164,8 @@ the **trust list** gets trust TRUSTED instead, which overrides the mark (see
 *Protection actions*). A process with
 several findings shows the most severe colour;
 hover the name to see all findings. The toolbar shows how many processes are
-flagged per colour, and **Important only** hides the rest. The search box also
+flagged per colour, and **Important only** hides the rest (it also keeps
+young services with a clock icon - see *Youth levels*). The search box also
 searches the findings (e.g. "stalkerware", "impersonation").
 
 | Icon (trust) | Meaning | Detected by |
@@ -174,6 +177,40 @@ The findings are hints, not proof: a corporate agent pushed by your IT
 department and disclosed in an acceptable-use policy is legitimate even though
 it is flagged. Persistence outside running processes (scheduled tasks, Run
 keys, WMI) is not checked yet.
+
+#### Youth levels - clock icons
+
+Mund also checks when each process was run for the first time and gives it a
+**youth level**:
+
+| Youth level | First run | Icon (services only) |
+|---|---|---|
+| BABY | within 24 hours | RED clock |
+| KID | within 72 hours | YELLOW clock |
+| TEEN | within 168 hours | GREEN clock |
+| ADULT | earlier | none |
+
+The clock is shown next to the place of the exclamation mark, for services
+only; hovering any name shows its youth level and first run time. The first run
+is the earliest local evidence of a run:
+
+- the time Mund first saw the application or service running, stored in the
+  registry under `HKCU\Software\Mund\Mund\FirstRun` (`Programs` keyed by the
+  SHA-1 of the executable path, `Services` keyed by service name, `Since` = when
+  tracking started), so it survives restarts;
+- with administrator rights, the creation time of the program's Windows
+  Prefetch file (`C:\Windows\Prefetch\<EXE>-<hash>.pf`, written by Windows at
+  the first run).
+
+Applications running at Mund's very first scan and all services installed at
+that time count as already there (ADULT) unless their Prefetch file is younger,
+so a fresh installation does not flag everything, and a service started on
+demand later is not taken for a new one. A service process is as young as its
+youngest part (its executable or any hosted service), so a new service joining
+a shared `svchost.exe` gets a clock. **Important only** also shows services
+with a clock icon (applications have no clock, so they are not kept by youth).
+Youth levels do not change the trust level or the flagged counts and are not
+auto-blocked.
 
 #### Protection actions - block / unblock traffic, trust list
 
@@ -387,13 +424,15 @@ Mund/
 │   ├── offlineguard.h/.cpp   Blocks all non-local network requests of the QML engine
 │   ├── scanner.h/.cpp        Background scanner thread (abuse scanning loop)
 │   ├── processinfo.h         ProcessInfo: one row of the process table
-│   │                         (threat/trust level, Windows process flag)
+│   │                         (threat/trust/youth level, Windows process flag)
 │   ├── processmonitor.h/.cpp Enumerates processes: names, authors, services, CPU %
 │   ├── processsecurity.h/.cpp User, integrity, elevation and signature verification
 │   ├── networkmonitor.h/.cpp Per-process network traffic (local ETW session)
 │   ├── firewall.h/.cpp       Blocks/unblocks traffic with Windows firewall rules
 │   ├── trustlist.h/.cpp      Trust list of trusted applications and services
 │   │                         (stored in the registry, thread-safe)
+│   ├── youthtracker.h/.cpp   First run time and youth level (BABY/KID/TEEN/ADULT)
+│   │                         from Mund's own records and Prefetch files
 │   ├── threatdetector.h/.cpp Flags stalkerware, RATs, monitoring/parental apps,
 │   │                         impersonations and illegitimate authors/users;
 │   │                         marks Windows applications and services
@@ -424,6 +463,7 @@ Mund/
 │   ├── mund.svg              Logo source
 │   ├── mund.ico, mund_*.png  Generated icons (window, tray, .exe, installer)
 │   ├── threat_*.svg          RED/YELLOW exclamation mark icons
+│   ├── clock_*.svg           RED/YELLOW/GREEN clock icons of young services
 │   └── status_*.svg          OK / NOT OK / unknown icons of the Verified column
 ├── resources/images/
 │   └── pronic_apps_logo.png  Pronic Apps logo from pronic.si (intro + About, embedded)
@@ -453,6 +493,8 @@ Mund/
   **ThreatDetector** (`threatdetector.cpp`) sets the exclamation marks (trust
   level) and the Windows process flag, and
   **Firewall** (`firewall.cpp`) reports which processes are blocked.
+  **YouthTracker** (`youthtracker.cpp`) sets the first run time and youth
+  level of each process.
   **TrustList** (`trustlist.cpp`) marks the processes on the trust list as
   TRUSTED before auto-blocking, so they are skipped. The result is sent with a
   queued signal to **ProcessModel** (`processmodel.cpp`) in the GUI thread, a
