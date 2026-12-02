@@ -21,6 +21,12 @@
 #define AppName "Mund"
 #define AppExe  "Mund.exe"
 
+; Firewall rule group of the rules Mund creates (RULE_GROUP in src/firewall.cpp)
+#define FirewallGroup "Mund"
+
+; Organization part of Mund's registry key HKCU\Software\Mund\Mund (QSettings)
+#define RegistryCompany "Mund"
+
 [Setup]
 AppId={{8C3B1F5E-7E1D-4C2A-9D0B-6A1F2E3D4C5B}
 AppName={#AppName}
@@ -244,11 +250,33 @@ begin
   end;
 end;
 
+// Removes the Windows Firewall rules Mund created ("Mund - Block ...", all
+// in the rule group "Mund"), so no program stays blocked after uninstall.
+procedure RemoveFirewallRules();
+var
+  ResultCode: Integer;
+begin
+  Exec(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'),
+       '-NoProfile -NonInteractive -ExecutionPolicy Bypass -Command ' +
+       '"Get-NetFirewallRule -Group ''{#FirewallGroup}'' -ErrorAction SilentlyContinue | Remove-NetFirewallRule"',
+       '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+end;
+
+// Removes the settings, trust list and first run records Mund stored in the
+// registry (HKCU\Software\Mund).
+procedure RemoveUserData();
+begin
+  RegDeleteKeyIncludingSubkeys(HKCU, 'Software\{#RegistryCompany}\{#AppName}');
+  RegDeleteKeyIfEmpty(HKCU, 'Software\{#RegistryCompany}');
+end;
+
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 begin
   if CurUninstallStep = usUninstall then
   begin
     RemoveAutostart();
+    RemoveFirewallRules();
+    RemoveUserData();
   end;
 end;
 

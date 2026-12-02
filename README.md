@@ -11,7 +11,7 @@ Made by **Pronic Apps, Roman Verhovšek s.p.**
 The user interface uses the Qt Quick Controls **Material** style and follows the
 Windows light/dark setting.
 
-Current version: **v0.4** (full version text: `v<MAJOR>.<MINOR>-b<BUILDRUN>`, e.g. `v0.4-b17`).
+Current version: **v0.6** (full version text: `v<MAJOR>.<MINOR>-b<BUILDRUN>`, e.g. `v0.6-b17`).
 
 ---
 
@@ -29,7 +29,7 @@ Tray icon:
 | Right-click → **Open Mund** | Opens the main window |
 | Right-click → **Settings...** | Modal settings window (see below) |
 | Right-click → **Help...** | Modal help window: header with logo and version, contents list on the left, help sections as cards on the right (welcome, tray icon, main window, trust levels, youth levels, blocking and trust list, settings, administrator rights, privacy). The text is HTML built into the application (`resources/help/help.html`); callouts, feature tiles, striped name/description lists and trust badges are drawn as styled components and follow the light/dark theme |
-| Right-click → **About...** | Modal about dialog, title `Hunt v0.4-b<BUILDRUN>`: Mund logo, version, Qt version, small Pronic Apps logo and copyright |
+| Right-click → **About...** | Modal about dialog, title `Hunt v0.6-b<BUILDRUN>`: Mund logo, version, Qt version, small Pronic Apps logo and copyright |
 | Right-click → **Exit** | Modal YES/NO confirmation, then Mund quits |
 
 - Settings, Help, About and Exit are **application-modal**: while one is open, the main
@@ -108,7 +108,10 @@ The main window shows:
 - a header with the Mund logo, "System Protector", the version and the protection
   status (*Protection active* in green or *Protection paused* in orange),
 - a toolbar with the number of shown and live processes, the number of CRITICAL
-  and SUSPICIOUS processes, **Important only** (shows only processes with an
+  and SUSPICIOUS processes (red and yellow exclamation marks), the number of
+  young services per clock colour (red BABY, yellow KID, green TEEN), the
+  number of *service* processes and *startup* applications (a counter is
+  hidden while it is 0), **Important only** (shows only processes with an
   exclamation mark or a clock icon), a search box and
   **Refresh now**,
 - the live process table (below),
@@ -120,7 +123,7 @@ Each scan checks all live processes; the table shows:
 
 | Column | Source |
 |---|---|
-| Service or application | Display name(s) of the Windows services hosted by the process; otherwise the file description of the executable; otherwise the `.exe` name. A young service gets a clock icon next to the place of the exclamation mark (see *Youth levels*); hover the name for the youth level and the first run time |
+| Service or application | Display name(s) of the Windows services hosted by the process; otherwise the file description of the executable; otherwise the `.exe` name. A young service gets a clock icon right of the name (see *Youth levels*). Next to it a *service* tag marks Windows services and a *startup* tag marks applications configured to start at boot or logon (see *Startup applications*); hover the name for the youth level, the first run time and what starts it |
 | Trust | **CRITICAL** (red, bold) with a RED exclamation mark, **SUSPICIOUS** (orange, bold) with a YELLOW one, NORMAL without one, **TRUSTED** (green, bold) for processes on the trust list - it overrides the others (hover the name for the overridden findings). Sorting by it starts with CRITICAL |
 | Author | *Company name* from the executable's version resource |
 | User | Account the process runs as (e.g. `NT AUTHORITY\SYSTEM`); hover for the SID. Only local accounts are resolved - Mund never asks a domain controller, so other accounts show their SID |
@@ -175,8 +178,30 @@ searches the findings (e.g. "stalkerware", "impersonation").
 
 The findings are hints, not proof: a corporate agent pushed by your IT
 department and disclosed in an acceptable-use policy is legitimate even though
-it is flagged. Persistence outside running processes (scheduled tasks, Run
-keys, WMI) is not checked yet.
+it is flagged. WMI persistence is not checked yet; Run keys, Startup folders and
+scheduled tasks are shown with the *startup* tag (below).
+
+#### Startup applications - startup tag
+
+An application that is not a service gets a *startup* tag (where services show
+the *service* tag) when Windows is configured to start its executable at boot or
+logon by:
+
+| Place | Read from |
+|---|---|
+| Run keys | `HKLM` and `HKCU` `Software\Microsoft\Windows\CurrentVersion\Run`, `RunOnce`, `Policies\Explorer\Run`, and `HKLM\Software\WOW6432Node\...\Run` (32-bit apps) |
+| Startup folders | Current user and all users (`.lnk` shortcuts are resolved to their target) |
+| Scheduled tasks | Enabled tasks with an enabled boot or logon trigger and a program action (all folders, hidden tasks included) |
+
+- Entries switched off in Task Manager (*Startup apps*, the
+  `Explorer\StartupApproved` flags) are ignored.
+- Generic launchers (cmd.exe, powershell.exe, pwsh.exe, wscript.exe,
+  cscript.exe, mshta.exe, rundll32.exe, regsvr32.exe, msiexec.exe, conhost.exe,
+  svchost.exe, taskhostw.exe, dllhost.exe, explorer.exe, sc.exe, schtasks.exe,
+  reg.exe) never get the tag, since many unrelated processes run them.
+- The executable is matched by its full path. The places are read again every
+  30 seconds by the scanner thread; hover the name to see which ones start it.
+- Without administrator rights some scheduled tasks cannot be read.
 
 #### Youth levels - clock icons
 
@@ -190,7 +215,7 @@ Mund also checks when each process was run for the first time and gives it a
 | TEEN | within 168 hours | GREEN clock |
 | ADULT | earlier | none |
 
-The clock is shown next to the place of the exclamation mark, for services
+The clock is shown right of the process name, before the *service* tag, for services
 only; hovering any name shows its youth level and first run time. The first run
 is the earliest local evidence of a run:
 
@@ -279,6 +304,9 @@ with EU data protection rules such as the GDPR):
 
 New features must keep this rule; do not add code that transmits data.
 
+The privacy policy for the Microsoft Store is in [PRIVACY.md](PRIVACY.md); keep it
+in step with what Mund reads and stores.
+
 ---
 
 ## Requirements
@@ -295,7 +323,8 @@ Qt modules: Quick, QuickControls2, Widgets, Network (only to block network acces
 Windows libraries (part of MinGW): `version` (executable version resources),
 `advapi32` (service control manager, process tokens, ETW), `wintrust` and
 `crypt32` (signature verification), `wtsapi32` (session list of process
-accounts), `ole32`/`oleaut32` (Windows firewall COM API).
+accounts), `ole32`/`oleaut32` (Windows firewall and Task Scheduler COM APIs),
+`shell32` (Startup folders and `.lnk` shortcut targets).
 
 Install Inno Setup (needed only for the `installer` target):
 
@@ -327,7 +356,7 @@ Output: `build\Release\Mund.exe`.
 | Target | What it does |
 |---|---|
 | `appMund` (default) | Builds `Mund.exe` |
-| `installer` | Builds the app, deploys the Qt runtime and creates `build\Release\installer\MundSetup-v0.4-b<N>.exe` |
+| `installer` | Builds the app, deploys the Qt runtime and creates `build\Release\installer\MundSetup-v0.6-b<N>.exe` |
 | `icons` | Regenerates the PNG icons and `mund.ico` from `resources/icons/mund.svg` |
 
 ```powershell
@@ -375,7 +404,7 @@ Start-Process .\build\Release\Mund.exe -RedirectStandardError mund.log
 
 ### Installed
 
-Run `MundSetup-v0.4-b<N>.exe` (administrator rights and Windows 11 required). The
+Run `MundSetup-v0.6-b<N>.exe` (administrator rights and Windows 11 required). The
 installer:
 
 - installs Mund into `C:\Program Files\Mund` with the Qt runtime,
@@ -398,7 +427,17 @@ Users without administrator rights cannot run Mund.
 
 Uninstall from **Settings → Apps → Installed apps → Mund** or the Start-menu
 *Uninstall Mund* shortcut. A running Mund is stopped automatically during
-upgrade and uninstall.
+upgrade and uninstall. Uninstall also cleans up after Mund:
+
+- removes the logon task `\Mund`,
+- removes all Windows Firewall rules Mund created (rule group `Mund`, names
+  `Mund - Block ...`), so no program stays blocked,
+- deletes the registry key `HKCU\Software\Mund` (settings, trust list and first
+  run records) of the account that runs the uninstaller; other accounts that
+  used Mund keep theirs.
+
+An upgrade (installing a newer version over an older one) keeps the settings,
+trust list and firewall rules.
 
 > **Note on "service":** a real Windows service runs in session 0 and cannot show
 > a tray icon, so Mund is installed as a tray application started at logon.
@@ -433,6 +472,8 @@ Mund/
 │   │                         (stored in the registry, thread-safe)
 │   ├── youthtracker.h/.cpp   First run time and youth level (BABY/KID/TEEN/ADULT)
 │   │                         from Mund's own records and Prefetch files
+│   ├── startupentries.h/.cpp Applications started at boot/logon (Run keys,
+│   │                         Startup folders, scheduled tasks) - startup tag
 │   ├── threatdetector.h/.cpp Flags stalkerware, RATs, monitoring/parental apps,
 │   │                         impersonations and illegitimate authors/users;
 │   │                         marks Windows applications and services
@@ -447,7 +488,7 @@ Mund/
 │   ├── SplashWindow.qml      2-second start-up intro screen (Mund + small Pronic logo)
 │   ├── MainWindow.qml        Main window: live process table with Trust column
 │   │                         (hides instead of closing)
-│   ├── AboutDialog.qml       Modal about dialog ("Hunt v0.4-b<N>", Pronic logo)
+│   ├── AboutDialog.qml       Modal about dialog ("Hunt v0.6-b<N>", Pronic logo)
 │   ├── ExitDialog.qml        Modal YES/NO exit confirmation
 │   ├── HelpWindow.qml        Modal help window: splits help.html at <h2> headings
 │   │                         into contents list + section cards; draws the
@@ -495,6 +536,9 @@ Mund/
   **Firewall** (`firewall.cpp`) reports which processes are blocked.
   **YouthTracker** (`youthtracker.cpp`) sets the first run time and youth
   level of each process.
+  **StartupEntries** (`startupentries.cpp`) reads the Run keys, Startup
+  folders and Task Scheduler (COM) every 30 seconds and lists what starts each
+  application at boot or logon (the *startup* tag).
   **TrustList** (`trustlist.cpp`) marks the processes on the trust list as
   TRUSTED before auto-blocking, so they are skipped. The result is sent with a
   queued signal to **ProcessModel** (`processmodel.cpp`) in the GUI thread, a

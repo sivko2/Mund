@@ -30,6 +30,9 @@ constexpr int TRAFFIC_UNIT_COUNT = static_cast<int>(std::size(TRAFFIC_UNITS));
 // Number of threat levels (ThreatLevel::None up to ThreatLevel::Malicious)
 constexpr int THREAT_LEVEL_COUNT = static_cast<int>(ThreatLevel::Malicious) + 1;
 
+// Number of youth levels that show a clock icon (BABY, KID and TEEN; ADULT has none)
+constexpr int YOUTH_CLOCK_COUNT = static_cast<int>(YouthLevel::Adult);
+
 // Process identifier of the System Idle Process
 constexpr quint32 IDLE_PROCESS_PID = 0;
 
@@ -478,6 +481,12 @@ QVariant ProcessListModel::data(const QModelIndex &index, int role) const
     case FirstRunRole:
         return info.firstRunTime > 0 ? QDateTime::fromSecsSinceEpoch(info.firstRunTime) : QDateTime();
 
+    case StartupRole:
+        return info.isStartup();
+
+    case StartupDetailRole:
+        return info.isStartup() ? info.startupSources.join(QLatin1Char('\n')) : QString();
+
     default:
         return QVariant();
     }
@@ -557,6 +566,8 @@ QHash<int, QByteArray> ProcessListModel::roleNames() const
     names.insert(TrustedRole, "trusted");
     names.insert(YouthLevelRole, "youthLevel");
     names.insert(FirstRunRole, "firstRun");
+    names.insert(StartupRole, "isStartup");
+    names.insert(StartupDetailRole, "startupDetail");
 
     return names;
 }
@@ -717,11 +728,18 @@ ProcessModel::ProcessModel(QObject *parent_ptr)
       m_sort_column(ProcessListModel::NetworkColumn),
       m_sort_descending(true),
       m_flagged_only(false),
-      m_flagged_count(0)
+      m_flagged_count(0),
+      m_service_count(0),
+      m_startup_count(0)
 {
     for (int i = 0; i < THREAT_LEVEL_COUNT; ++i)
     {
         m_threat_counts.append(0);
+    }
+
+    for (int i = 0; i < YOUTH_CLOCK_COUNT; ++i)
+    {
+        m_youth_counts.append(0);
     }
 
     setSourceModel(&m_source);
@@ -867,6 +885,39 @@ QVariantList ProcessModel::threatCounts() const
 int ProcessModel::flaggedCount() const
 {
     return m_flagged_count;
+}
+
+/*
+ * Returns how many processes of the last scan host Windows services.
+ *
+ * Returns: Number of processes with the SERVICE icon.
+ */
+int ProcessModel::serviceCount() const
+{
+    return m_service_count;
+}
+
+/*
+ * Returns how many applications of the last scan are configured to start at
+ * boot or logon.
+ *
+ * Returns: Number of processes with the STARTUP icon.
+ */
+int ProcessModel::startupCount() const
+{
+    return m_startup_count;
+}
+
+/*
+ * Returns how many services of the last scan carry a clock icon, per youth
+ * level.
+ *
+ * Returns: Counts indexed by youth level (0 BABY red, 1 KID yellow, 2 TEEN
+ * green).
+ */
+QVariantList ProcessModel::youthCounts() const
+{
+    return m_youth_counts;
 }
 
 /*
@@ -1307,15 +1358,42 @@ void ProcessModel::updateProcesses(const ProcessInfoList &processes)
 
 /*
  * Counts the processes per effective threat level (trusted processes count
- * as NORMAL) for the toolbar.
+ * as NORMAL), the services, the young services per clock colour and the
+ * startup applications for the toolbar.
  */
 void ProcessModel::countThreats()
 {
     QList<int> counts(THREAT_LEVEL_COUNT, 0);
+    QList<int> youth_counts(YOUTH_CLOCK_COUNT, 0);
+    m_service_count = 0;
+    m_startup_count = 0;
 
     for (const ProcessInfo &info : m_source.processes())
     {
         counts[static_cast<int>(info.effectiveThreatLevel())] += 1;
+
+        if (info.isService)
+        {
+            m_service_count += 1;
+            const int youth = static_cast<int>(info.youthLevel);
+
+            if (youth < YOUTH_CLOCK_COUNT)
+            {
+                youth_counts[youth] += 1;
+            }
+        }
+
+        if (info.isStartup())
+        {
+            m_startup_count += 1;
+        }
+    }
+
+    m_youth_counts.clear();
+
+    for (int i = 0; i < YOUTH_CLOCK_COUNT; ++i)
+    {
+        m_youth_counts.append(youth_counts.at(i));
     }
 
     m_threat_counts.clear();

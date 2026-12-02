@@ -25,6 +25,7 @@ QtObject {
     readonly property color rowAlternate: dark ? "#25272B" : "#F7F8FC"
     readonly property color rowHover: dark ? "#2F3A4A" : "#E3EEFC"
     readonly property color serviceTag: accent
+    readonly property color startupTag: dark ? "#CE93D8" : "#7B1FA2"
 
     readonly property url logo: Qt.resolvedUrl("../resources/icons/mund.svg")
     readonly property url trayIcon: Qt.resolvedUrl("../resources/icons/mund.ico")

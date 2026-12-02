@@ -84,7 +84,14 @@ public:
 
         // Time of the first run (invalid QDateTime when it was already there
         // before Mund started tracking first runs)
-        FirstRunRole
+        FirstRunRole,
+
+        // True for an application (not a service) configured to start at
+        // boot or logon
+        StartupRole,
+
+        // Places that start the application at boot or logon, one per line
+        StartupDetailRole
     };
 
     explicit ProcessListModel(QObject *parent_ptr = nullptr);
@@ -125,6 +132,9 @@ class ProcessModel : public QSortFilterProxyModel
     Q_PROPERTY(bool sortDescending READ sortDescending NOTIFY sortChanged)
     Q_PROPERTY(QVariantList threatCounts READ threatCounts NOTIFY processesUpdated)
     Q_PROPERTY(int flaggedCount READ flaggedCount NOTIFY processesUpdated)
+    Q_PROPERTY(int serviceCount READ serviceCount NOTIFY processesUpdated)
+    Q_PROPERTY(int startupCount READ startupCount NOTIFY processesUpdated)
+    Q_PROPERTY(QVariantList youthCounts READ youthCounts NOTIFY processesUpdated)
     Q_PROPERTY(bool flaggedOnly READ flaggedOnly WRITE setFlaggedOnly NOTIFY flaggedOnlyChanged)
 
 public:
@@ -142,6 +152,9 @@ public:
 
     QVariantList threatCounts() const;
     int flaggedCount() const;
+    int serviceCount() const;
+    int startupCount() const;
+    QVariantList youthCounts() const;
 
     bool flaggedOnly() const;
     void setFlaggedOnly(bool flagged_only);
@@ -205,4 +218,14 @@ private:
 
     // Number of processes with any threat finding
     int m_flagged_count;
+
+    // Number of processes that host Windows services (SERVICE icon)
+    int m_service_count;
+
+    // Number of applications configured to start at boot or logon (STARTUP icon)
+    int m_startup_count;
+
+    // Number of services with a clock icon per youth level (index 0 BABY red,
+    // 1 KID yellow, 2 TEEN green)
+    QVariantList m_youth_counts;
 };

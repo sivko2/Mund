@@ -7,7 +7,7 @@ cmake_minimum_required(VERSION 3.25)
 #   (stored in buildrun.txt next to this file, see cmake/BumpBuildRun.cmake).
 # ---------------------------------------------------------------------------
 set(MUND_VERSION_MAJOR 0)
-set(MUND_VERSION_MINOR 4)
+set(MUND_VERSION_MINOR 6)
 
 project(Mund
     VERSION ${MUND_VERSION_MAJOR}.${MUND_VERSION_MINOR}
@@ -81,6 +81,8 @@ qt_add_executable(appMund
     src/trustlist.cpp
     src/youthtracker.h
     src/youthtracker.cpp
+    src/startupentries.h
+    src/startupentries.cpp
     src/singleinstance.h
     src/singleinstance.cpp
     src/mund.rc
@@ -142,7 +144,7 @@ target_include_directories(appMund PRIVATE src "${MUND_GENERATED_DIR}")
 
 target_link_libraries(appMund
     PRIVATE Qt6::Quick Qt6::QuickControls2 Qt6::Widgets Qt6::Network
-            version advapi32 wintrust crypt32 wtsapi32 ole32 oleaut32
+            version advapi32 wintrust crypt32 wtsapi32 ole32 oleaut32 shell32
 )
 
 install(TARGETS appMund

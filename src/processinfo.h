@@ -96,6 +96,10 @@ struct ProcessInfo
     // Names (keys) of the hosted Windows services, e.g. "Dnscache"
     QStringList serviceKeys;
 
+    // Places that start the executable at boot or logon (Run keys, Startup
+    // folders, scheduled tasks), one description each; empty when none
+    QStringList startupSources;
+
     // 1 when a Windows firewall rule blocks the application (or one of its
     // services), 0 when not, or PROCESS_FIREWALL_UNKNOWN
     int firewallBlocked = PROCESS_FIREWALL_UNKNOWN;
@@ -175,6 +179,17 @@ struct ProcessInfo
     ThreatLevel effectiveThreatLevel() const
     {
         return trusted ? ThreatLevel::None : threatLevel;
+    }
+
+    /*
+     * Tells whether the process is an application (not a service)
+     * configured to start at boot or logon (STARTUP icon).
+     *
+     * Returns: True for a startup application.
+     */
+    bool isStartup() const
+    {
+        return !isService && !startupSources.isEmpty();
     }
 
     /*

@@ -20,6 +20,10 @@ constexpr DWORD SYSTEM_PROCESS_PID = 4;
 // (they are also read again right after Mund changes them)
 constexpr qint64 FIREWALL_REFRESH_MS = 5000;
 
+// Longest time the startup entries (Run keys, Startup folders, scheduled
+// tasks) are reused before they are read again
+constexpr qint64 STARTUP_REFRESH_MS = 30000;
+
 // Author shown for the kernel processes that have no executable file
 constexpr char KERNEL_AUTHOR[] = "Microsoft Corporation";
 
@@ -144,6 +148,13 @@ ProcessInfoList ProcessMonitor::collect()
     {
         m_blocked_keys = Firewall::readBlockedKeys(&m_firewall_readable);
         m_firewall_timer.start();
+    }
+
+    // Startup entries change rarely; reading the scheduled tasks takes a moment.
+    if (!m_startup_timer.isValid() || m_startup_timer.elapsed() >= STARTUP_REFRESH_MS)
+    {
+        m_startup_entries.refresh();
+        m_startup_timer.start();
     }
 
     m_security.beginScan();
@@ -278,6 +289,10 @@ ProcessInfoList ProcessMonitor::collect()
             info.isService = true;
             info.name = service_names->join(QStringLiteral(", "));
             info.serviceKeys = service_keys.value(info.pid);
+        }
+        else
+        {
+            info.startupSources = m_startup_entries.sourcesFor(info.path);
         }
 
         // Processes created by the kernel itself have no executable file

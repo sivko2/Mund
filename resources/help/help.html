@@ -60,7 +60,7 @@ protection keeps running in the tray.</div>
 <p>The table lists the live processes with these columns:</p>
 
 <div class="defs">
-<div title="Service or application">Name, with an exclamation mark for its trust, a clock for a young service, a <i>service</i> tag for Windows services and a <i>blocked</i> tag when the firewall blocks it</div>
+<div title="Service or application">Name, with an exclamation mark for its trust, a clock for a young service, a <i>service</i> tag for Windows services, a <i>startup</i> tag for applications that start at boot or logon and a <i>blocked</i> tag when the firewall blocks it</div>
 <div title="Trust">CRITICAL, SUSPICIOUS, NORMAL or TRUSTED</div>
 <div title="Author">Company that made the program</div>
 <div title="User">Account the process runs as</div>
@@ -76,10 +76,27 @@ protection keeps running in the tray.</div>
 <li><b>Click a column header</b> to sort by it; click again to reverse the order.</li>
 <li><b>Type in the search box</b> to filter by any column or finding.</li>
 <li>Tick <b>Important only</b> to see only processes with an exclamation mark (CRITICAL or SUSPICIOUS) or a clock (young service).</li>
-<li><b>Hover a name</b> to see the file, PID, path, youth level, first run and all findings.</li>
+<li>Next to the number of live processes the toolbar counts the CRITICAL and SUSPICIOUS processes (red and yellow exclamation marks), the young services per clock colour (red, yellow, green), the <i>service</i> processes and the <i>startup</i> applications. A counter is hidden while it is 0; hover it for its meaning.</li>
+<li><b>Hover a name</b> to see the file, PID, path, youth level, first run, what starts it at boot or logon and all findings.</li>
 <li><b>Right-click a row</b> to block or unblock it, or to put it onto the trust list.</li>
 <li>A dash (<b>—</b>) means Windows does not reveal the value.</li>
 </ul>
+
+<h3 style="color:{{accent}};">Startup applications</h3>
+<p>An application that is not a service gets the <i>startup</i> tag when
+Windows is configured to start it at boot or logon by:</p>
+<ul>
+<li>a <b>Run</b>, <b>RunOnce</b> or policy Run registry key (per machine or per user),</li>
+<li>a shortcut or file in a <b>Startup folder</b> (current user or all users),</li>
+<li>an enabled <b>scheduled task</b> with a boot or logon trigger.</li>
+</ul>
+<p>Entries switched off on the <i>Startup apps</i> page of Task Manager do not
+count. Generic launchers such as cmd.exe, PowerShell or rundll32.exe never get
+the tag, because many unrelated processes run them.</p>
+
+<div class="callout note" title="Why it matters">Covert tools rarely install as
+services; they hide in Run keys and scheduled tasks instead. A <i>startup</i>
+tag on a program you do not recognise is worth a closer look.</div>
 
 <h2>Trust levels</h2>
 
@@ -112,7 +129,7 @@ software deserves a closer look: malware and covert tools are often installed
 as a new service shortly before they start doing harm.</p>
 
 <div class="defs">
-<div title="BABY">First run within 24 hours - <b style="color:#C62828;">red clock</b> next to the name of a service</div>
+<div title="BABY">First run within 24 hours - <b style="color:#C62828;">red clock</b> right of the name of a service</div>
 <div title="KID">First run within 72 hours - <b style="color:#E6A800;">yellow clock</b></div>
 <div title="TEEN">First run within 168 hours (one week) - <b style="color:#2E7D32;">green clock</b></div>
 <div title="ADULT">First run earlier - no clock</div>
@@ -190,6 +207,7 @@ are always shown, whatever the <i>Don't show</i> options say.</div>
 <p>Mund runs with administrator rights so it can:</p>
 <ul>
 <li>read the account, integrity level and file of every process,</li>
+<li>see all scheduled tasks that start programs at boot or logon,</li>
 <li>measure network traffic per process,</li>
 <li>add and remove Windows firewall rules.</li>
 </ul>
@@ -204,7 +222,12 @@ administrator</i>.</div>
 <li>Mund sends <b>nothing</b> anywhere and loads nothing from the internet.</li>
 <li>Signatures are checked against the certificates stored on your computer.</li>
 <li>Network traffic is measured with a private, local Windows trace session.</li>
-<li>Settings are stored only in your registry under <code>HKCU\Software\Mund\Mund</code>.</li>
+<li>Settings, the trust list and first run times are stored only in your registry under <code>HKCU\Software\Mund\Mund</code>.</li>
 </ul>
+
+<div class="callout ok" title="Uninstalling leaves nothing behind">Uninstalling Mund
+deletes its registry key and removes every firewall rule it created, so no
+program stays blocked. Installing a newer version keeps your settings and trust
+list.</div>
 
 <p style="color:{{muted}};">Mund {{version}} · Pronic Apps, Roman Verhovšek s.p.</p>

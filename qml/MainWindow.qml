@@ -270,6 +270,95 @@ ApplicationWindow {
                     ToolTip.text: Theme.threatNames[legendItem.modelData]
                 }
             }
+
+            // Number of young services per clock colour (BABY red, KID
+            // yellow, TEEN green)
+            Repeater {
+                model: [0, 1, 2]
+
+                delegate: RowLayout {
+                    id: youthItem
+
+                    required property int modelData
+
+                    readonly property int count: ProcessModel.youthCounts[modelData] || 0
+
+                    visible: count > 0
+                    spacing: 4
+                    Layout.leftMargin: 6
+
+                    Image {
+                        source: Theme.clockIcons[youthItem.modelData]
+                        sourceSize: Qt.size(16, 16)
+                        Layout.preferredWidth: 16
+                        Layout.preferredHeight: 16
+                    }
+                    Label {
+                        text: youthItem.count
+                        color: Theme.text
+                        font.bold: true
+                    }
+
+                    HoverHandler {
+                        id: youthHover
+                    }
+
+                    ToolTip.visible: youthHover.hovered
+                    ToolTip.delay: 300
+                    ToolTip.text: qsTr("Services: %1").arg(Theme.youthNames[youthItem.modelData])
+                }
+            }
+
+            // Number of services and of startup applications (same tags as
+            // in the table)
+            Repeater {
+                model: [
+                    { name: qsTr("service"), color: Theme.serviceTag, count: ProcessModel.serviceCount,
+                      tip: qsTr("Processes that host Windows services") },
+                    { name: qsTr("startup"), color: Theme.startupTag, count: ProcessModel.startupCount,
+                      tip: qsTr("Applications configured to start at boot or logon "
+                                + "(Run keys, Startup folders, scheduled tasks)") }
+                ]
+
+                delegate: RowLayout {
+                    id: tagCounter
+
+                    required property var modelData
+
+                    visible: modelData.count > 0
+                    spacing: 4
+                    Layout.leftMargin: 6
+
+                    Rectangle {
+                        radius: 3
+                        color: "transparent"
+                        border.color: tagCounter.modelData.color
+                        implicitWidth: tagCounterLabel.implicitWidth + 10
+                        implicitHeight: tagCounterLabel.implicitHeight + 2
+
+                        Label {
+                            id: tagCounterLabel
+                            anchors.centerIn: parent
+                            text: tagCounter.modelData.name
+                            color: tagCounter.modelData.color
+                            font.pixelSize: 10
+                        }
+                    }
+                    Label {
+                        text: tagCounter.modelData.count
+                        color: Theme.text
+                        font.bold: true
+                    }
+
+                    HoverHandler {
+                        id: tagCounterHover
+                    }
+
+                    ToolTip.visible: tagCounterHover.hovered
+                    ToolTip.delay: 300
+                    ToolTip.text: tagCounter.modelData.tip
+                }
+            }
             Item { Layout.fillWidth: true }
             CheckBox {
                 text: qsTr("Important only")
@@ -389,10 +478,53 @@ ApplicationWindow {
                     boundsBehavior: Flickable.StopAtBounds
                     columnSpacing: 0
                     rowSpacing: 0
+                    // Never 0: a column of width 0 is hidden by TableView and
+                    // stays hidden (empty table) until it is rebuilt, which
+                    // happens when the table is laid out while the window is
+                    // still hidden (Start hidden) and has no width yet.
                     columnWidthProvider: function (column) {
-                        return Math.floor(processTable.width * window.columnShares[column]);
+                        return Math.max(1, Math.floor(processTable.width * window.columnShares[column]));
                     }
-                    onWidthChanged: forceLayout()
+
+                    // Lays the table out again on the next frame; several
+                    // requests in the same frame cause only one layout.
+                    function scheduleLayout() {
+                        Qt.callLater(processTable.relayout);
+                    }
+
+                    // Recomputes the column widths and loads the delegates
+                    // of all visible rows (same as resizing the window).
+                    function relayout() {
+                        if (processTable.width > 0 && processTable.height > 0) {
+                            processTable.forceLayout();
+                        }
+                    }
+
+                    onWidthChanged: scheduleLayout()
+                    onHeightChanged: scheduleLayout()
+                    onRowsChanged: scheduleLayout()
+                    onColumnsChanged: scheduleLayout()
+
+                    // Auto-refresh after every scan and every model change,
+                    // so the rows appear without resizing the window
+                    Connections {
+                        target: ProcessModel
+
+                        function onProcessesUpdated() { processTable.scheduleLayout(); }
+                        function onRowsInserted() { processTable.scheduleLayout(); }
+                        function onRowsRemoved() { processTable.scheduleLayout(); }
+                        function onModelReset() { processTable.scheduleLayout(); }
+                        function onLayoutChanged() { processTable.scheduleLayout(); }
+                    }
+
+                    // The window is hidden in the tray most of the time and
+                    // is laid out again whenever it is shown
+                    Connections {
+                        target: window
+
+                        function onVisibleChanged() { processTable.scheduleLayout(); }
+                        function onActiveChanged() { processTable.scheduleLayout(); }
+                    }
 
                     ScrollBar.vertical: ScrollBar {
                         policy: ScrollBar.AsNeeded
@@ -418,6 +550,8 @@ ApplicationWindow {
                         required property bool trusted
                         required property int youthLevel
                         required property var firstRun
+                        required property bool isStartup
+                        required property string startupDetail
 
                         implicitHeight: 30
                         color: processTable.hoveredRow === row
@@ -434,16 +568,6 @@ ApplicationWindow {
                             Image {
                                 visible: cell.column === 0 && cell.threatLevel > 0
                                 source: cell.threatLevel > 0 ? Theme.threatIcons[cell.threatLevel] : ""
-                                sourceSize: Qt.size(16, 16)
-                                Layout.preferredWidth: 16
-                                Layout.preferredHeight: 16
-                            }
-
-                            // Clock of a young service (BABY red, KID yellow,
-                            // TEEN green) next to the exclamation mark
-                            Image {
-                                visible: cell.column === 0 && cell.isService && cell.youthLevel < 3
-                                source: cell.isService && cell.youthLevel < 3 ? Theme.clockIcons[cell.youthLevel] : ""
                                 sourceSize: Qt.size(16, 16)
                                 Layout.preferredWidth: 16
                                 Layout.preferredHeight: 16
@@ -477,6 +601,16 @@ ApplicationWindow {
                                 horizontalAlignment: cell.numeric ? Text.AlignRight : Text.AlignLeft
                                 Layout.fillWidth: true
                             }
+
+                            // Clock of a young service (BABY red, KID yellow,
+                            // TEEN green) right of the process name
+                            Image {
+                                visible: cell.column === 0 && cell.isService && cell.youthLevel < 3
+                                source: cell.isService && cell.youthLevel < 3 ? Theme.clockIcons[cell.youthLevel] : ""
+                                sourceSize: Qt.size(16, 16)
+                                Layout.preferredWidth: 16
+                                Layout.preferredHeight: 16
+                            }
                             Rectangle {
                                 visible: cell.column === 0 && cell.isService
                                 radius: 3
@@ -490,6 +624,25 @@ ApplicationWindow {
                                     anchors.centerIn: parent
                                     text: qsTr("service")
                                     color: Theme.serviceTag
+                                    font.pixelSize: 10
+                                }
+                            }
+
+                            // Tag of an application configured to start at
+                            // boot or logon (same place as the service tag)
+                            Rectangle {
+                                visible: cell.column === 0 && cell.isStartup
+                                radius: 3
+                                color: "transparent"
+                                border.color: Theme.startupTag
+                                implicitWidth: startupLabel.implicitWidth + 10
+                                implicitHeight: startupLabel.implicitHeight + 2
+
+                                Label {
+                                    id: startupLabel
+                                    anchors.centerIn: parent
+                                    text: qsTr("startup")
+                                    color: Theme.startupTag
                                     font.pixelSize: 10
                                 }
                             }
@@ -546,6 +699,10 @@ ApplicationWindow {
                                                   ? qsTr("First run: %1").arg(cell.firstRun.toLocaleString(
                                                         Qt.locale(), Locale.ShortFormat))
                                                   : qsTr("First run: before Mund started tracking"))
+                                        + (cell.isStartup
+                                           ? "\n\n" + qsTr("Starts at boot or logon:") + "\n• "
+                                             + cell.startupDetail.split("\n").join("\n• ")
+                                           : "")
                                         + (cell.threatLevel > 0
                                            ? "\n\n" + Theme.threatNames[cell.threatLevel] + ":\n• "
                                              + cell.threatDetail.split("\n").join("\n• ")

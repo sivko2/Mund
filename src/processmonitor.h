@@ -8,6 +8,7 @@
 #include "processinfo.h"
 #include "firewall.h"
 #include "processsecurity.h"
+#include "startupentries.h"
 #include "threatdetector.h"
 
 #include <QElapsedTimer>
@@ -96,6 +97,12 @@ private:
 
     // Time since the firewall rules were last read
     QElapsedTimer m_firewall_timer;
+
+    // Applications configured to start at boot or logon
+    StartupEntries m_startup_entries;
+
+    // Time since the startup entries were last read
+    QElapsedTimer m_startup_timer;
 
     // Process identifier of Mund itself
     quint32 m_own_pid;

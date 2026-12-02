@@ -75,7 +75,7 @@ It also includes Mund icon and mentioning Qt.
 
 It also includes Pronic Apps logo icon. Make it small.
 
-MAJOR and MINOR are defined in makefile (CMakeLists.txt: MUND_VERSION_MAJOR, MUND_VERSION_MINOR). MAJOR is 0. MINOR is 4. BUILDRUN start from 1 and each time build is done it increases by 1 (stored in buildrun.txt, increased by cmake/BumpBuildRun.cmake).
+MAJOR and MINOR are defined in makefile (CMakeLists.txt: MUND_VERSION_MAJOR, MUND_VERSION_MINOR). MAJOR is 0. MINOR is 6. BUILDRUN start from 1 and each time build is done it increases by 1 (stored in buildrun.txt, increased by cmake/BumpBuildRun.cmake).
 
 ------------------
 
@@ -152,7 +152,7 @@ Processes (applications and services) also contains different youth levels:
 - TEEN when it was run for the forst time within 168 hours, and
 - ADULT otherwise.
 
-List them on main app window inside a table.
+List them on main app window inside a table. Table must be auto-refreshed so empty table must not appear ans resizing must not be solution to draw it again.
 
 If the table is empty, don't show any text inside it.
 
@@ -169,7 +169,12 @@ In the table show:
 
 Show a dash (—) when Windows does not reveal a value.
 
-The toolbar above the table shows the number of CRITICAL and SUSPICIOUS processes and an Important only checkbox that shows only processes with exclamination or clock icon.
+Right of the service name put SERVICE icon.
+Right of the application name that is configured to start at boot or login, put STARTUP icon.
+
+Configured to start at boot or login means: a Run, RunOnce or policy Run registry key (HKLM, HKCU, 32-bit WOW6432Node), a Startup folder (current user, all users) or an enabled scheduled task with an enabled boot or logon trigger. Entries disabled in Task Manager (StartupApproved) are ignored. Generic launchers (cmd, PowerShell, rundll32, ...) never get the STARTUP icon. Services show the SERVICE icon only.
+
+The toolbar above the table shows the number of CRITICAL and SUSPICIOUS processes, the number of SERVICE and STARTUP processes and an Important only checkbox that shows only processes with exclamination or clock icon.
 
 Order table by network traffic, descendent.
 
@@ -179,10 +184,12 @@ Check if author and users in the list are legit. Mark their service/application 
 
 Also check for each process when it was first time run.
 
-If the process is service and BABY youth level, add RED clock icon next to the place where exclamination icon usually appears.
-If the process is service and KID youth level, add YELLOW clock icon next to the place where exclamination icon usually appears.
-If the process is service and TEEN youth level, add GREEN clock icon next to the place where exclamination icon usually appears.
+If the process is service and BABY youth level, add RED clock icon right from the process name.
+If the process is service and KID youth level, add YELLOW clock icon from the process name.
+If the process is service and TEEN youth level, add GREEN clock icon from the process name.
 If the process is service and ADULT youth level, add no icon.
+
+Near live processes label and counter, there are also EXCLAMINATION icon counters (RED and YELLOW), YOUTH icon counters (RED, YELLOW and GREEN) and STARTUP counter.
 
 ------------------
 
