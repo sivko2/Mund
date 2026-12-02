@@ -10,6 +10,7 @@
 #include <QLoggingCategory>
 #include <QCoreApplication>
 #include <QMutexLocker>
+#include <QVariantMap>
 
 // Logging category for the background scanner
 Q_LOGGING_CATEGORY(lcScanner, "mund.scanner")
@@ -184,7 +185,8 @@ void Scanner::run()
 /*
  * Performs one scan for abuses: checks all live processes, finds their youth
  * level, marks the ones on the trust list as trusted, blocks marked ones when
- * auto-blocking is on, and publishes them (name, author, CPU usage, network
+ * auto-blocking is on (announcing them with processesBlocked()), and publishes
+ * them (name, author, CPU usage, network
  * traffic) for the main window table.
  */
 void Scanner::scanForAbuses()
@@ -217,7 +219,12 @@ void Scanner::scanForAbuses()
 
     if (auto_block_enabled)
     {
-        autoBlock(processes, auto_block_high);
+        const QVariantList blocked = autoBlock(processes, auto_block_high);
+
+        if (!blocked.isEmpty())
+        {
+            emit processesBlocked(blocked);
+        }
     }
 
     emit processesScanned(processes);
@@ -239,15 +246,20 @@ void Scanner::scanForAbuses()
  *   findings of blocked processes are updated.
  * - block_suspicious: True to block YELLOW marks too (auto-blocking level
  *   High), false to block RED marks only (Low).
+ *
+ * Returns: Processes blocked by this call, one map each with "name", "path"
+ * and "threatLevel" (empty when nothing was blocked).
  */
-void Scanner::autoBlock(ProcessInfoList &processes, bool block_suspicious)
+QVariantList Scanner::autoBlock(ProcessInfoList &processes, bool block_suspicious)
 {
+    QVariantList blocked;
+
     // Changing the firewall requires administrator rights.
     static const bool is_elevated = isCurrentProcessElevated();
 
     if (!is_elevated)
     {
-        return;
+        return blocked;
     }
 
     const quint32 own_pid = static_cast<quint32>(QCoreApplication::applicationPid());
@@ -284,6 +296,10 @@ void Scanner::autoBlock(ProcessInfoList &processes, bool block_suspicious)
         {
             info.firewallBlocked = 1;
             qCInfo(lcScanner) << "Auto-blocked" << name << info.path;
+            blocked.append(QVariantMap{
+                {QStringLiteral("name"), name},
+                {QStringLiteral("path"), info.path},
+                {QStringLiteral("threatLevel"), static_cast<int>(info.effectiveThreatLevel())}});
 
             // Other processes of the same executable are blocked by the
             // same rules.
@@ -302,4 +318,6 @@ void Scanner::autoBlock(ProcessInfoList &processes, bool block_suspicious)
             qCWarning(lcScanner) << "Auto-blocking" << name << "failed:" << message;
         }
     }
+
+    return blocked;
 }

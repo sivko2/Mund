@@ -6,8 +6,9 @@
 // protection is off, abuse detection is on hold (no scans). With auto-blocking
 // on, applications and services marked with a RED exclamation mark icon (and
 // with a YELLOW one too when the auto-blocking level is High) are blocked in
-// the Windows firewall unless already blocked or on the trust list. The loop
-// stops when the application exits.
+// the Windows firewall unless already blocked or on the trust list; each scan
+// that blocks something announces it with processesBlocked(). The loop stops
+// when the application exits.
 
 #pragma once
 
@@ -18,6 +19,7 @@
 #include <QMutex>
 #include <QSet>
 #include <QThread>
+#include <QVariantList>
 #include <QWaitCondition>
 
 // Background thread that periodically scans for abuses.
@@ -40,12 +42,17 @@ signals:
     // Emitted from the scanner thread after each scan with all live processes.
     void processesScanned(const ProcessInfoList &processes);
 
+    // Emitted from the scanner thread after a scan in which auto-blocking
+    // blocked processes; each entry is a map with "name", "path" and
+    // "threatLevel" (1 = SUSPICIOUS, 2 = CRITICAL).
+    void processesBlocked(const QVariantList &blocked);
+
 protected:
     void run() override;
 
 private:
     void scanForAbuses();
-    void autoBlock(ProcessInfoList &processes, bool block_suspicious);
+    QVariantList autoBlock(ProcessInfoList &processes, bool block_suspicious);
 
     // Protects m_stop_requested, m_scan_requested, m_protection_enabled,
     // m_auto_block_enabled, m_auto_block_high and m_refresh_time_ms

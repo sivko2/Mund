@@ -13,7 +13,7 @@ class QJSEngine;
 class QQmlEngine;
 
 // User settings: protection on/off, auto-blocking on/off, auto-blocking
-// level, start hidden, hiding the System Idle Process, hiding Windows
+// level, block notification on/off, start hidden, hiding the System Idle Process, hiding Windows
 // applications and services, hiding processes without network traffic, and
 // refresh time and runtime priority of the background scanner.
 // Every change is saved immediately and announced with settingsChanged(), so
@@ -31,6 +31,8 @@ class AppSettings : public QObject
     Q_PROPERTY(QStringList autoBlockLevelNames READ autoBlockLevelNames CONSTANT)
     Q_PROPERTY(int autoBlockLevelIndex READ autoBlockLevelIndex WRITE setAutoBlockLevelIndex
                NOTIFY autoBlockLevelIndexChanged)
+    Q_PROPERTY(bool blockNotificationEnabled READ blockNotificationEnabled
+               WRITE setBlockNotificationEnabled NOTIFY blockNotificationEnabledChanged)
     Q_PROPERTY(bool startHidden READ startHidden WRITE setStartHidden NOTIFY startHiddenChanged)
     Q_PROPERTY(bool hideIdleProcess READ hideIdleProcess WRITE setHideIdleProcess
                NOTIFY hideIdleProcessChanged)
@@ -59,6 +61,9 @@ public:
     int autoBlockLevelIndex() const;
     void setAutoBlockLevelIndex(int index);
     bool autoBlockLevelHigh() const;
+
+    bool blockNotificationEnabled() const;
+    void setBlockNotificationEnabled(bool enabled);
 
     bool startHidden() const;
     void setStartHidden(bool hidden);
@@ -93,6 +98,9 @@ signals:
 
     // Emitted when the auto-blocking level changes.
     void autoBlockLevelIndexChanged();
+
+    // Emitted when the block notification is switched on or off.
+    void blockNotificationEnabledChanged();
 
     // Emitted when the start hidden setting changes.
     void startHiddenChanged();
@@ -132,6 +140,9 @@ private:
     // Index into the auto-blocking level list (0 = Critical and suspicious,
     // 1 = Critical only)
     int m_auto_block_level_index;
+
+    // True when a 3-second toaster is shown each time Mund blocks a process
+    bool m_block_notification_enabled;
 
     // True when Mund starts hidden in the system tray (no main window)
     bool m_start_hidden;

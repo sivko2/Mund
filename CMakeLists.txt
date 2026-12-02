@@ -106,6 +106,7 @@ qt_add_qml_module(appMund
         qml/ExitDialog.qml
         qml/SettingsWindow.qml
         qml/HelpWindow.qml
+        qml/BlockToast.qml
         qml/Theme.qml
     RESOURCES
         resources/icons/mund.svg

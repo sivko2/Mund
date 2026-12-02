@@ -6,7 +6,8 @@ import Mund
 // Modal settings window opened from the tray menu "Settings" item. Every
 // change is stored at once (AppSettings) and propagated to the background
 // scanner, so there is only a Close button. Items in the order required by
-// CLAUDE.md: Protection, Auto-blocking, Auto-blocking level, separator,
+// CLAUDE.md: Protection, Auto-blocking, Auto-blocking level, Block
+// notification, separator,
 // Refresh time, Runtime priority, separator, Start hidden, Don't show System
 // Idle Process, Don't show Windows applications and services, Don't show
 // processes without any traffic. The items sit in a
@@ -101,6 +102,21 @@ ApplicationWindow {
                     font.pixelSize: 12
                     wrapMode: Text.WordWrap
                     Layout.fillWidth: true
+                }
+
+                Label {
+                    text: qsTr("Block notification:")
+                    color: Theme.text
+                    enabled: autoBlockBox.checked
+                }
+                CheckBox {
+                    id: blockNotificationBox
+                    text: checked ? qsTr("Show a popup when a process is blocked")
+                                  : qsTr("No popup when a process is blocked")
+                    checked: AppSettings.blockNotificationEnabled
+                    enabled: autoBlockBox.checked
+                    Layout.fillWidth: true
+                    onToggled: AppSettings.blockNotificationEnabled = checked
                 }
 
                 MenuSeparator {

@@ -142,10 +142,22 @@ QtObject {
         onAboutRequested: root.openAbout()
     }
 
+    // Block notification: a 3-second toaster above the taskbar clock each
+    // time auto-blocking blocks processes (when switched on in Settings).
+    property BlockToast blockToast: BlockToast {
+        id: blockToast
+        onClicked: root.showMainWindow()
+    }
+
     property Connections activation: Connections {
         target: AppInfo
         function onActivationRequested() {
             root.showMainWindow();
+        }
+        function onProcessesBlocked(blocked) {
+            if (AppSettings.blockNotificationEnabled) {
+                blockToast.showBlocked(blocked);
+            }
         }
     }
 }

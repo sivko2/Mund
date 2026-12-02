@@ -105,6 +105,7 @@ The window contains the following values in that order inside scroll pane (verti
 * Protection as checkbox (default: on) - abuse detection is on hold if off.
 * Auto-blocking as checkbox (default: on) - if application or service is marked with proper exclamination icon and auto-blocking level is set to proper level, block it, unless it is already blocked ot is in the trust list.
 * Auto-blocking level as drop box with values Critical and suspicious and Critical only (default: Critical only) - if Critical and suspicious, auto-blocking is done for all candidates detected with criticaL OR suspicious trust, if Critical only, it is done for ones with critical trust only. Enabled when Auto-blocking is on, disabled when Auto-blocking is off.
+* Block notification as checkbox (default: on) - when Mund blocks a process (auto-blocking), show a popup message (a 3 seconds lasting toaster) at the bottom right location above the date/time; several processes blocked in one scan share one toaster (up to three names listed, the rest counted); clicking it opens the main window. Enabled when Auto-blocking is on, disabled when Auto-blocking is off.
 * Put a separator here
 * Refresh time as drop down with the following values: 1 second, 5 seconds, 10 seconds (default), 30 seconds, and 1 minute.
 * Runtime priority as drop down with the following values: Lowest (default), Low, Medium, High, and Highest.

@@ -3,15 +3,18 @@
 #pragma once
 
 #include <QObject>
+#include <QRect>
 #include <QString>
 #include <QUrl>
+#include <QVariantList>
 #include <QtQml/qqmlregistration.h>
 
 class QJSEngine;
 class QQmlEngine;
 
 // Read-only application information (name, version, build run) for C++ and
-// QML, plus the signal used to bring the running instance to the front.
+// QML, plus the signals used to bring the running instance to the front and
+// to announce processes blocked by the background scanner.
 class AppInfo : public QObject
 {
     Q_OBJECT
@@ -41,10 +44,16 @@ public:
     bool elevated() const;
 
     Q_INVOKABLE QString readTextResource(const QUrl &url) const;
+    Q_INVOKABLE QRect notificationArea() const;
 
 signals:
     // Emitted when another launch of Mund asks this instance to show itself.
     void activationRequested();
+
+    // Emitted (in the GUI thread) when auto-blocking blocked processes; each
+    // entry is a map with "name", "path" and "threatLevel" (1 = SUSPICIOUS,
+    // 2 = CRITICAL).
+    void processesBlocked(const QVariantList &blocked);
 
 private:
     explicit AppInfo(QObject *parent_ptr = nullptr);

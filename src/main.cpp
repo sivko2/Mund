@@ -85,7 +85,8 @@ int main(int argc, char **argv_ptr_ptr)
 
     // Background functionality: scan for abuses until the application exits.
     // Settings changes are propagated to the running scanner; scan results
-    // are passed (queued) to the process table of the main window.
+    // are passed (queued) to the process table of the main window, and
+    // auto-blocked processes to the block notification (toaster).
     // With administrator rights, SeDebugPrivilege lets the scanner open the
     // processes (and tokens) of all users and services.
     enableDebugPrivilege();
@@ -96,6 +97,9 @@ int main(int argc, char **argv_ptr_ptr)
                      &scanner, &Scanner::applySettings);
     QObject::connect(&scanner, &Scanner::processesScanned,
                      ProcessModel::instance(), &ProcessModel::updateProcesses,
+                     Qt::QueuedConnection);
+    QObject::connect(&scanner, &Scanner::processesBlocked,
+                     AppInfo::instance(), &AppInfo::processesBlocked,
                      Qt::QueuedConnection);
     QObject::connect(ProcessModel::instance(), &ProcessModel::refreshRequested,
                      &scanner, &Scanner::requestScan, Qt::DirectConnection);

@@ -55,6 +55,7 @@ Tray icon:
 | Protection | On / Off - when off, abuse detection is on hold (no scans) | On |
 | Auto-blocking | On / Off - when on (and Protection is on), apps and services marked with an exclamation mark icon of the auto-blocking level are blocked in the Windows firewall unless already blocked or on the trust list | On |
 | Auto-blocking level | Critical and suspicious: processes with CRITICAL or SUSPICIOUS trust (RED or YELLOW exclamation mark) are blocked / Critical only: CRITICAL ones only. Enabled only while Auto-blocking is on | Critical only |
+| Block notification | On / Off - when on, each time auto-blocking blocks processes a popup (toaster) is shown for 3 seconds at the bottom right of the screen, just above the taskbar date/time; processes blocked in one scan share one toaster, clicking it opens the main window. Enabled only while Auto-blocking is on | On |
 | *separator* | | |
 | Refresh time | 1 second, 5 seconds, 10 seconds, 30 seconds, 1 minute | 10 seconds |
 | Runtime priority | Lowest, Low, Medium, High, Highest | Lowest |
@@ -78,7 +79,9 @@ Critical and suspicious,
 also starts a scan at once. The level is stored as `Background/AutoBlockLevel`
 (`High` = Critical and suspicious, `Low` = Critical only; the texts are kept from
 earlier versions) and its drop down (with its label and hint) is enabled while the
-Auto-blocking checkbox is ticked and disabled as soon as it is cleared.
+Auto-blocking checkbox is ticked and disabled as soon as it is cleared. Block
+notification is stored as `Background/BlockNotificationEnabled` and is enabled
+and disabled together with the level.
 Start hidden takes effect at the next start-up. Don't show System Idle Process
 is stored as `View/HideIdleProcess`, Don't show Windows processes as
 `View/HideWindowsProcesses` and Don't show processes without any
@@ -286,6 +289,12 @@ fails is not retried until Mund restarts. Because a marked process is blocked
 again at the next scan, put it onto the trust list to unblock it permanently
 (adding it unblocks it).
 
+When *Block notification* is on, each scan that blocks processes shows one
+toaster (`BlockToast.qml`) for 3 seconds above the taskbar clock. It lists up to
+three blocked process names with their exclamation mark icons (the rest as
+*and N more*); blocks reported while it is on screen are added to it and restart
+the 3 seconds. It never takes the focus; clicking it opens the main window.
+
 Mund's own row is shown as verified (OK): Mund recognizes its own running
 executable, even when the build is not code-signed.
 
@@ -458,7 +467,7 @@ Mund/
 │   └── MakeInstaller.cmake   windeployqt + Inno Setup packaging
 ├── src/
 │   ├── main.cpp              Entry point: QApplication, single instance, QML engine
-│   ├── appinfo.h/.cpp        AppInfo QML singleton (name, version, activation signal)
+│   ├── appinfo.h/.cpp        AppInfo QML singleton (name, version, activation and block signals)
 │   ├── appsettings.h/.cpp    AppSettings QML singleton (persisted user settings)
 │   ├── offlineguard.h/.cpp   Blocks all non-local network requests of the QML engine
 │   ├── scanner.h/.cpp        Background scanner thread (abuse scanning loop)
@@ -494,11 +503,14 @@ Mund/
 │   │                         into contents list + section cards; draws the
 │   │                         callout/cards/defs/trust <div> blocks as components
 │   ├── SettingsWindow.qml    Modal settings window (protection, auto-blocking,
-│   │                         auto-blocking level, refresh time, runtime
+│   │                         auto-blocking level, block notification,
+│   │                         refresh time, runtime
 │   │                         priority, start hidden, hide System Idle
 │   │                         Process, hide Windows processes, hide
 │   │                         processes without traffic)
 │   │                         in a scroll pane
+│   ├── BlockToast.qml        3-second block notification toaster (bottom right,
+│   │                         above the taskbar clock)
 │   └── Theme.qml             Material-matching colours (light/dark) and icon URLs
 ├── resources/icons/
 │   ├── mund.svg              Logo source
@@ -545,7 +557,7 @@ Mund/
   `QSortFilterProxyModel` QML singleton that sorts the rows (default network traffic) and
   filters them by the search text, *Important only* and the three *Don't show*
   settings. **Refresh now** wakes the scanner at once.
-- **AppSettings** is a C++ QML singleton holding the nine settings (stored with
+- **AppSettings** is a C++ QML singleton holding the ten settings (stored with
   `QSettings` in the registry). Its `settingsChanged()` signal is connected to
   `Scanner::applySettings()`, which wakes the sleeping thread: protection off puts
   scanning on hold, protection on scans at once, a new refresh time takes effect
@@ -556,7 +568,10 @@ Mund/
   manager that blocks all non-local requests (see Privacy).
 - **AppInfo** is a C++ singleton exposed to QML. It provides the name and version
   values from `version.h` and `buildrun.h`, emits `activationRequested()` when
-  a second launch asks the running instance to show itself, and
+  a second launch asks the running instance to show itself,
+  `processesBlocked()` (forwarded from `Scanner::processesBlocked()`) when
+  auto-blocking blocked processes, `notificationArea()` (the screen area not
+  covered by the taskbar, for placing the toaster), and
   `readTextResource()` reads built-in text files (only `qrc:` resources, e.g. the
   help text) for QML.
 - **QML** (`qml/`) defines the whole user interface. `Main.qml` owns the

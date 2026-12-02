@@ -29,6 +29,9 @@ constexpr int AUTO_BLOCK_LEVEL_HIGH_INDEX = 0;
 // Index of the default auto-blocking level (Critical only)
 constexpr int DEFAULT_AUTO_BLOCK_LEVEL_INDEX = 1;
 
+// Default of the Block notification setting (on)
+constexpr bool DEFAULT_BLOCK_NOTIFICATION_ENABLED = true;
+
 // Default of the Start hidden setting (on)
 constexpr bool DEFAULT_START_HIDDEN = true;
 
@@ -73,6 +76,9 @@ constexpr char KEY_AUTO_BLOCK_ENABLED[] = "Background/AutoBlockEnabled";
 // Registry value holding the auto-blocking level ("High" or "Low")
 constexpr char KEY_AUTO_BLOCK_LEVEL[] = "Background/AutoBlockLevel";
 
+// Registry value holding the Block notification setting (true = show toaster)
+constexpr char KEY_BLOCK_NOTIFICATION_ENABLED[] = "Background/BlockNotificationEnabled";
+
 // Registry value holding the Start hidden setting
 constexpr char KEY_START_HIDDEN[] = "Startup/StartHidden";
 
@@ -104,6 +110,7 @@ AppSettings::AppSettings(QObject *parent_ptr)
       m_protection_enabled(DEFAULT_PROTECTION_ENABLED),
       m_auto_block_enabled(DEFAULT_AUTO_BLOCK_ENABLED),
       m_auto_block_level_index(DEFAULT_AUTO_BLOCK_LEVEL_INDEX),
+      m_block_notification_enabled(DEFAULT_BLOCK_NOTIFICATION_ENABLED),
       m_start_hidden(DEFAULT_START_HIDDEN),
       m_hide_idle_process(DEFAULT_HIDE_IDLE_PROCESS),
       m_hide_windows_processes(DEFAULT_HIDE_WINDOWS_PROCESSES),
@@ -255,6 +262,37 @@ void AppSettings::setAutoBlockLevelIndex(int index)
 bool AppSettings::autoBlockLevelHigh() const
 {
     return m_auto_block_level_index == AUTO_BLOCK_LEVEL_HIGH_INDEX;
+}
+
+/*
+ * Returns whether a 3-second toaster (bottom right, above the date and time)
+ * is shown each time Mund blocks a process automatically.
+ *
+ * Returns: True when the block notification is on.
+ */
+bool AppSettings::blockNotificationEnabled() const
+{
+    return m_block_notification_enabled;
+}
+
+/*
+ * Switches the block notification on or off, stores it and announces the
+ * change (takes effect at the next block).
+ *
+ * Parameters:
+ * - enabled: True to show a toaster when Mund blocks a process.
+ */
+void AppSettings::setBlockNotificationEnabled(bool enabled)
+{
+    if (enabled == m_block_notification_enabled)
+    {
+        return;
+    }
+
+    m_block_notification_enabled = enabled;
+    save();
+    emit blockNotificationEnabledChanged();
+    emit settingsChanged();
 }
 
 /*
@@ -481,7 +519,7 @@ QThread::Priority AppSettings::threadPriority() const
 /*
  * Loads the stored values. Missing or invalid values fall back to the
  * defaults (protection on, auto-blocking on, auto-blocking level Critical
- * only, start hidden, System Idle Process, Windows applications and services and
+ * only, block notification on, start hidden, System Idle Process, Windows applications and services and
  * processes without traffic hidden, 10 seconds, Lowest).
  */
 void AppSettings::load()
@@ -489,6 +527,8 @@ void AppSettings::load()
     QSettings settings;
     m_protection_enabled = settings.value(KEY_PROTECTION_ENABLED, DEFAULT_PROTECTION_ENABLED).toBool();
     m_auto_block_enabled = settings.value(KEY_AUTO_BLOCK_ENABLED, DEFAULT_AUTO_BLOCK_ENABLED).toBool();
+    m_block_notification_enabled = settings.value(KEY_BLOCK_NOTIFICATION_ENABLED,
+                                                  DEFAULT_BLOCK_NOTIFICATION_ENABLED).toBool();
     m_start_hidden = settings.value(KEY_START_HIDDEN, DEFAULT_START_HIDDEN).toBool();
     m_hide_idle_process = settings.value(KEY_HIDE_IDLE_PROCESS, DEFAULT_HIDE_IDLE_PROCESS).toBool();
     m_hide_windows_processes = settings.value(KEY_HIDE_WINDOWS_PROCESSES, DEFAULT_HIDE_WINDOWS_PROCESSES).toBool();
@@ -541,6 +581,7 @@ void AppSettings::save() const
     settings.setValue(KEY_PROTECTION_ENABLED, m_protection_enabled);
     settings.setValue(KEY_AUTO_BLOCK_ENABLED, m_auto_block_enabled);
     settings.setValue(KEY_AUTO_BLOCK_LEVEL, QString::fromLatin1(AUTO_BLOCK_LEVEL_KEYS[m_auto_block_level_index]));
+    settings.setValue(KEY_BLOCK_NOTIFICATION_ENABLED, m_block_notification_enabled);
     settings.setValue(KEY_START_HIDDEN, m_start_hidden);
     settings.setValue(KEY_HIDE_IDLE_PROCESS, m_hide_idle_process);
     settings.setValue(KEY_HIDE_WINDOWS_PROCESSES, m_hide_windows_processes);

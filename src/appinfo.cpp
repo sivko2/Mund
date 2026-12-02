@@ -5,8 +5,10 @@
 #include "version.h"
 
 #include <QFile>
+#include <QGuiApplication>
 #include <QQmlEngine>
 #include <QQmlFile>
+#include <QScreen>
 
 /*
  * Creates the application information object.
@@ -160,4 +162,24 @@ QString AppInfo::readTextResource(const QUrl &url) const
     }
 
     return QString::fromUtf8(file.readAll());
+}
+
+/*
+ * Returns the area of the primary screen not covered by the taskbar, so a
+ * toaster can be placed at its bottom right corner, just above the date and
+ * time of the taskbar.
+ *
+ * Returns: Available geometry of the primary screen in device independent
+ * pixels (empty when there is no screen).
+ */
+QRect AppInfo::notificationArea() const
+{
+    const QScreen *screen_ptr = QGuiApplication::primaryScreen();
+
+    if (screen_ptr == nullptr)
+    {
+        return QRect();
+    }
+
+    return screen_ptr->availableGeometry();
 }
