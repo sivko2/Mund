@@ -445,8 +445,13 @@ upgrade and uninstall. Uninstall also cleans up after Mund:
   run records) of the account that runs the uninstaller; other accounts that
   used Mund keep theirs.
 
-An upgrade (installing a newer version over an older one) keeps the settings,
-trust list and firewall rules.
+When Mund is already installed, the installer first uninstalls that version
+silently (after the wizard's *Ready* page), then installs the new one. Before
+that it saves the registry key `HKCU\Software\Mund\Mund` and the firewall rules
+of the group `Mund` into its temporary folder and puts them back afterwards, so
+an upgrade keeps the settings, trust list and firewall rules. Installing an
+older version over a newer one asks for confirmation first (silent installs
+refuse it).
 
 > **Note on "service":** a real Windows service runs in session 0 and cannot show
 > a tray icon, so Mund is installed as a tray application started at logon.

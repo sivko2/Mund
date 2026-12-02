@@ -21,6 +21,9 @@
 #define AppName "Mund"
 #define AppExe  "Mund.exe"
 
+; Application GUID: AppId without the brace that escapes it in [Setup]
+#define AppGuid "8C3B1F5E-7E1D-4C2A-9D0B-6A1F2E3D4C5B"
+
 ; Firewall rule group of the rules Mund creates (RULE_GROUP in src/firewall.cpp)
 #define FirewallGroup "Mund"
 
@@ -28,7 +31,7 @@
 #define RegistryCompany "Mund"
 
 [Setup]
-AppId={{8C3B1F5E-7E1D-4C2A-9D0B-6A1F2E3D4C5B}
+AppId={{{#AppGuid}}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersionText}
@@ -82,7 +85,12 @@ const
   LogonTaskName = '{#AppName}';
 
   // Uninstall key Inno Setup writes for this AppId (holds DisplayVersion)
-  UninstallKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{#emit SetupSetting("AppId")}_is1';
+  UninstallKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{' + '{#AppGuid}' + '}_is1';
+
+  // Files in {tmp} that keep the user's settings and firewall rules while the
+  // previous version is uninstalled
+  SettingsBackup = 'MundSettings.reg';
+  FirewallBackup = 'MundFirewall.xml';
 
   // Win32 constants used to raise windows above all others
   HWND_TOPMOST     = -1;
@@ -288,10 +296,129 @@ begin
        ewWaitUntilTerminated, ResultCode);
 end;
 
+// Runs Windows PowerShell with Command (which must not contain double quotes);
+// returns True when it succeeded.
+function RunPowerShell(const Command: String): Boolean;
+var
+  ResultCode: Integer;
+begin
+  Result := Exec(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'),
+                 '-NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "' + Command + '"',
+                 '', SW_HIDE, ewWaitUntilTerminated, ResultCode) and (ResultCode = 0);
+end;
+
+// Returns the full path of the temporary file Name, quoted as a PowerShell
+// single-quoted string.
+// Parameters:
+// - Name: file name inside the installer's temporary folder
+function PowerShellTempPath(const Name: String): String;
+begin
+  Result := ExpandConstant('{tmp}\') + Name;
+  StringChangeEx(Result, '''', '''''', True);
+  Result := '''' + Result + '''';
+end;
+
+// Saves the user's data (registry key HKCU\Software\Mund\Mund and the
+// firewall rules of the group "Mund") into the installer's temporary folder,
+// because uninstalling the previous version deletes them.
+procedure BackupUserData();
+var
+  ResultCode: Integer;
+begin
+  DeleteFile(ExpandConstant('{tmp}\' + SettingsBackup));
+  DeleteFile(ExpandConstant('{tmp}\' + FirewallBackup));
+
+  if not Exec(ExpandConstant('{sys}\reg.exe'),
+              'export "HKCU\Software\{#RegistryCompany}\{#AppName}" "' +
+              ExpandConstant('{tmp}\' + SettingsBackup) + '" /y',
+              '', SW_HIDE, ewWaitUntilTerminated, ResultCode) or (ResultCode <> 0) then
+  begin
+    Log('No settings saved (reg export: ' + IntToStr(ResultCode) + ').');
+  end;
+
+  if not RunPowerShell(
+    '$r = @(Get-NetFirewallRule -Group ''{#FirewallGroup}'' -ErrorAction SilentlyContinue | ForEach-Object { ' +
+    '[pscustomobject]@{ DisplayName = $_.DisplayName; Description = $_.Description; ' +
+    'Direction = [string]$_.Direction; Enabled = [string]$_.Enabled; ' +
+    'Program = ($_ | Get-NetFirewallApplicationFilter).Program; ' +
+    'Service = ($_ | Get-NetFirewallServiceFilter).Service } }); ' +
+    'if ($r.Count -gt 0) { $r | Export-Clixml -LiteralPath ' + PowerShellTempPath(FirewallBackup) + ' }') then
+  begin
+    Log('Firewall rules could not be saved.');
+  end;
+end;
+
+// Puts back the user's data saved by BackupUserData().
+procedure RestoreUserData();
+var
+  ResultCode: Integer;
+begin
+  if FileExists(ExpandConstant('{tmp}\' + SettingsBackup)) then
+  begin
+    if not Exec(ExpandConstant('{sys}\reg.exe'),
+                'import "' + ExpandConstant('{tmp}\' + SettingsBackup) + '"',
+                '', SW_HIDE, ewWaitUntilTerminated, ResultCode) or (ResultCode <> 0) then
+    begin
+      Log('Settings could not be restored (reg import: ' + IntToStr(ResultCode) + ').');
+    end;
+  end;
+
+  if FileExists(ExpandConstant('{tmp}\' + FirewallBackup)) then
+  begin
+    if not RunPowerShell(
+      'Import-Clixml -LiteralPath ' + PowerShellTempPath(FirewallBackup) + ' | ForEach-Object { ' +
+      '$p = @{ DisplayName = $_.DisplayName; Group = ''{#FirewallGroup}''; Direction = $_.Direction; ' +
+      'Action = ''Block''; Profile = ''Any''; Enabled = $_.Enabled; Program = $_.Program }; ' +
+      'if ($_.Description) { $p.Description = $_.Description }; ' +
+      'if ($_.Service -and $_.Service -ne ''Any'') { $p.Service = $_.Service }; ' +
+      'New-NetFirewallRule @p | Out-Null }') then
+    begin
+      Log('Firewall rules could not be restored.');
+    end;
+  end;
+end;
+
+// Uninstalls the already installed Mund (an older version, or the same or a
+// newer one the user agreed to replace) before this version is installed.
+// Its settings, trust list and firewall rules are kept.
+// Returns an empty string on success, otherwise the error shown by Setup.
+function UninstallPreviousVersion(): String;
+var
+  UninstallExe: String;
+  ResultCode: Integer;
+begin
+  Result := '';
+
+  if not RegQueryStringValue(HKLM, UninstallKey, 'UninstallString', UninstallExe) then
+  begin
+    Exit;
+  end;
+
+  UninstallExe := RemoveQuotes(UninstallExe);
+
+  if not FileExists(UninstallExe) then
+  begin
+    Log('Uninstaller ' + UninstallExe + ' is missing; installing over the previous version.');
+    Exit;
+  end;
+
+  Log('Uninstalling the previous version: ' + UninstallExe);
+  BackupUserData();
+
+  if not Exec(UninstallExe, '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART', '', SW_HIDE,
+              ewWaitUntilTerminated, ResultCode) or (ResultCode <> 0) then
+  begin
+    Result := 'The previous version of {#AppName} could not be uninstalled (error ' +
+              IntToStr(ResultCode) + ').';
+  end;
+
+  RestoreUserData();
+end;
+
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
   StopMund();
-  Result := '';
+  Result := UninstallPreviousVersion();
 end;
 
 function InitializeUninstall(): Boolean;

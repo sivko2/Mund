@@ -25,7 +25,7 @@ Pack it as a simple graphical Windows 11 installer that also install the applica
 
 Install window should appear above all other windows.
 
-Implementation: Inno Setup script (installer/Mund.iss, built by the CMake target "installer"). Because a real Windows service runs in session 0 and cannot show a tray icon, Mund is installed into C:\Program Files\Mund and started elevated at every user logon by the Task Scheduler task \Mund (template installer/MundTask.xml). Uninstall and upgrade stop a running Mund.
+Implementation: Inno Setup script (installer/Mund.iss, built by the CMake target "installer"). Because a real Windows service runs in session 0 and cannot show a tray icon, Mund is installed into C:\Program Files\Mund and started elevated at every user logon by the Task Scheduler task \Mund (template installer/MundTask.xml). Uninstall and upgrade stop a running Mund. When an older (or any) version is already installed, the installer uninstalls it first (silently, its settings, trust list and firewall rules are kept) and then installs the new version.
 
 Show option to run Mund: a "Run Mund" checkbox (checked by default) on the last wizard page starts Mund with the installer's administrator rights when Finish is pressed. Silent installs always start Mund.
 
