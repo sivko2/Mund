@@ -85,4 +85,4 @@ this policy would be updated before that version is released.
 ## Contact
 
 Pronic Apps, Roman Verhovšek s.p.
-E-mail: [contact e-mail address]
+E-mail: support@pronic.si
