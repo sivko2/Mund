@@ -2,9 +2,10 @@
 //
 // Renders the SVG logo into PNG files of the standard Windows icon sizes and
 // packs them into a single multi-resolution .ico file (PNG-compressed entries,
-// supported since Windows Vista).
+// supported since Windows Vista). With a third argument it also renders the
+// logo images of the MSIX package.
 //
-// Usage: mund_icongen <logo.svg> <output-dir>
+// Usage: mund_icongen <logo.svg> <output-dir> [<msix-assets-dir>]
 
 #include <QBuffer>
 #include <QByteArray>
@@ -14,6 +15,7 @@
 #include <QImage>
 #include <QList>
 #include <QPainter>
+#include <QRectF>
 #include <QSvgRenderer>
 #include <QtEndian>
 
@@ -25,6 +27,31 @@ namespace
 // Icon sizes in pixels that are generated as PNG files and packed into the .ico
 const QList<int> ICON_SIZES = {16, 20, 24, 32, 40, 48, 64, 128, 256};
 
+// One logo image of the MSIX package.
+struct MsixAsset
+{
+    // File name referenced by the package manifest
+    const char *name;
+
+    // Image width in pixels
+    int width;
+
+    // Image height in pixels
+    int height;
+
+    // Width and height of the logo drawn in the centre, in pixels
+    int logo_size;
+};
+
+// Logo images of the MSIX package (installer/AppxManifest.xml.in): app list
+// icon, Start tiles with the recommended margin, and Store logo
+const QList<MsixAsset> MSIX_ASSETS = {
+    {"Square44x44Logo.png", 44, 44, 44},
+    {"Square150x150Logo.png", 150, 150, 100},
+    {"Wide310x150Logo.png", 310, 150, 100},
+    {"StoreLogo.png", 50, 50, 50},
+};
+
 // Size of the .ico file header in bytes
 constexpr int ICO_HEADER_SIZE = 6;
 
@@ -32,7 +59,37 @@ constexpr int ICO_HEADER_SIZE = 6;
 constexpr int ICO_ENTRY_SIZE = 16;
 
 /*
- * Renders the SVG logo into a square PNG image.
+ * Renders the SVG logo centred into a transparent PNG image.
+ *
+ * Parameters:
+ * - renderer: SVG renderer holding the logo.
+ * - width: Image width in pixels.
+ * - height: Image height in pixels.
+ * - logo_size: Width and height of the logo in pixels.
+ *
+ * Returns: PNG-encoded image data.
+ */
+QByteArray renderPng(QSvgRenderer &renderer, int width, int height, int logo_size)
+{
+    QImage image(width, height, QImage::Format_ARGB32_Premultiplied);
+    image.fill(Qt::transparent);
+
+    QPainter painter(&image);
+    painter.setRenderHint(QPainter::Antialiasing);
+    painter.setRenderHint(QPainter::SmoothPixmapTransform);
+    renderer.render(&painter, QRectF((width - logo_size) / 2.0, (height - logo_size) / 2.0, logo_size, logo_size));
+    painter.end();
+
+    QByteArray png;
+    QBuffer buffer(&png);
+    buffer.open(QIODevice::WriteOnly);
+    image.save(&buffer, "PNG");
+
+    return png;
+}
+
+/*
+ * Renders the SVG logo into a square PNG image filled by the logo.
  *
  * Parameters:
  * - renderer: SVG renderer holding the logo.
@@ -42,21 +99,7 @@ constexpr int ICO_ENTRY_SIZE = 16;
  */
 QByteArray renderPng(QSvgRenderer &renderer, int size)
 {
-    QImage image(size, size, QImage::Format_ARGB32_Premultiplied);
-    image.fill(Qt::transparent);
-
-    QPainter painter(&image);
-    painter.setRenderHint(QPainter::Antialiasing);
-    painter.setRenderHint(QPainter::SmoothPixmapTransform);
-    renderer.render(&painter);
-    painter.end();
-
-    QByteArray png;
-    QBuffer buffer(&png);
-    buffer.open(QIODevice::WriteOnly);
-    image.save(&buffer, "PNG");
-
-    return png;
+    return renderPng(renderer, size, size, size);
 }
 
 /*
@@ -157,7 +200,8 @@ bool writeFile(const QString &path, const QByteArray &data)
  *
  * Parameters:
  * - argc: Number of command line arguments.
- * - argv_ptr_ptr: Command line arguments (logo SVG and output directory).
+ * - argv_ptr_ptr: Command line arguments (logo SVG, output directory and
+ *   optional MSIX assets directory).
  *
  * Returns: 0 on success, 1 on error.
  */
@@ -165,9 +209,9 @@ int main(int argc, char **argv_ptr_ptr)
 {
     QGuiApplication app(argc, argv_ptr_ptr);
 
-    if (argc != 3)
+    if (argc != 3 && argc != 4)
     {
-        std::fprintf(stderr, "Usage: mund_icongen <logo.svg> <output-dir>\n");
+        std::fprintf(stderr, "Usage: mund_icongen <logo.svg> <output-dir> [<msix-assets-dir>]\n");
 
         return 1;
     }
@@ -203,6 +247,24 @@ int main(int argc, char **argv_ptr_ptr)
 
     std::printf("Generated %lld icon sizes in %s\n",
                 static_cast<long long>(ICON_SIZES.size()), argv_ptr_ptr[2]);
+
+    if (argc == 4)
+    {
+        const QDir msix_dir(QString::fromLocal8Bit(argv_ptr_ptr[3]));
+
+        for (const MsixAsset &asset : MSIX_ASSETS)
+        {
+            const QByteArray png = renderPng(renderer, asset.width, asset.height, asset.logo_size);
+
+            if (!writeFile(msix_dir.filePath(QString::fromLatin1(asset.name)), png))
+            {
+                return 1;
+            }
+        }
+
+        std::printf("Generated %lld MSIX logo images in %s\n",
+                    static_cast<long long>(MSIX_ASSETS.size()), argv_ptr_ptr[3]);
+    }
 
     return 0;
 }

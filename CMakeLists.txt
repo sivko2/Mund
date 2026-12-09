@@ -6,12 +6,12 @@ cmake_minimum_required(VERSION 3.25)
 #   BUILDRUN starts at 1 and is increased by 1 on every build
 #   (stored in buildrun.txt next to this file, see cmake/BumpBuildRun.cmake).
 # ---------------------------------------------------------------------------
-set(MUND_VERSION_MAJOR 0)
-set(MUND_VERSION_MINOR 6)
+set(MUND_VERSION_MAJOR 1)
+set(MUND_VERSION_MINOR 0)
 
 project(Mund
     VERSION ${MUND_VERSION_MAJOR}.${MUND_VERSION_MINOR}
-    DESCRIPTION "Mund - System Protector"
+    DESCRIPTION "Mund - Windows Protector"
     LANGUAGES CXX RC)
 
 set(CMAKE_CXX_STANDARD 17)
@@ -40,6 +40,14 @@ message(STATUS "Mund execution level: ${MUND_EXECUTION_LEVEL}")
 
 configure_file(src/version.h.in "${MUND_GENERATED_DIR}/version.h" @ONLY)
 configure_file(src/mund.manifest.in "${MUND_GENERATED_DIR}/mund.manifest" @ONLY)
+
+# The MSIX-packaged Mund.exe runs without administrator rights: the Microsoft
+# Store does not grant the restricted capability allowElevation. MakeMsix.cmake
+# embeds this manifest into the packaged copy of Mund.exe.
+set(MUND_EXECUTION_LEVEL_INSTALLED "${MUND_EXECUTION_LEVEL}")
+set(MUND_EXECUTION_LEVEL asInvoker)
+configure_file(src/mund.manifest.in "${MUND_GENERATED_DIR}/mund-msix.manifest" @ONLY)
+set(MUND_EXECUTION_LEVEL "${MUND_EXECUTION_LEVEL_INSTALLED}")
 
 # Runs on every build and increments BUILDRUN.
 add_custom_target(mund_buildrun
@@ -171,6 +179,22 @@ find_program(MUND_ISCC ISCC
         "$ENV{ProgramFiles\(x86\)}/Inno Setup 6"
         "$ENV{ProgramFiles}/Inno Setup 6")
 
+# Optional Authenticode signing of the deployed programs and the installer.
+# MUND_SIGN_ARGS holds the signtool arguments without file names, e.g.
+#   -DMUND_SIGN_ARGS="sign /fd sha256 /tr http://timestamp.digicert.com /td sha256 /n \"Roman Verhovšek s.p.\""
+# Empty (default): nothing is signed.
+set(MUND_SIGN_ARGS "" CACHE STRING
+    "signtool arguments (without file names) used to sign Mund.exe and the installer; empty disables signing")
+file(GLOB mund_sdk_bins LIST_DIRECTORIES true
+    "$ENV{ProgramFiles\(x86\)}/Windows Kits/10/bin/10.*/x64")
+list(SORT mund_sdk_bins COMPARE NATURAL ORDER DESCENDING)
+find_program(MUND_SIGNTOOL signtool
+    HINTS ${mund_sdk_bins} "$ENV{ProgramFiles\(x86\)}/Windows Kits/10/App Certification Kit")
+
+if(MUND_SIGN_ARGS AND NOT MUND_SIGNTOOL)
+    message(WARNING "MUND_SIGN_ARGS is set but signtool was not found (install the Windows SDK or set MUND_SIGNTOOL)")
+endif()
+
 if(MUND_WINDEPLOYQT AND MUND_ISCC)
     add_custom_target(installer
         COMMAND "${CMAKE_COMMAND}"
@@ -187,10 +211,85 @@ if(MUND_WINDEPLOYQT AND MUND_ISCC)
                 -DVERSION_MINOR=${MUND_VERSION_MINOR}
                 -DQT_BIN_DIR=${QT6_INSTALL_PREFIX}/bin
                 -DTOOLCHAIN_BIN=${MUND_TOOLCHAIN_BIN}
+                -DSIGNTOOL=${MUND_SIGNTOOL}
+                -DSIGN_ARGS=${MUND_SIGN_ARGS}
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/MakeInstaller.cmake"
         DEPENDS appMund
         COMMENT "Building Mund installer"
         VERBATIM)
 else()
     message(STATUS "windeployqt or Inno Setup (ISCC) not found - 'installer' target disabled")
+endif()
+
+# ---------------------------------------------------------------------------
+# MSIX package (target "msix"): windeployqt + MakeAppx (Windows SDK)
+#   cmake --build <build-dir> --target msix
+# The package identity must match the signing certificate (sideloading) or the
+# values Partner Center shows under Product identity (Microsoft Store).
+# ---------------------------------------------------------------------------
+# Defines an MSIX identity cache value whose default is what Partner Center
+# shows. A value still holding an older, rejected default is replaced.
+# Parameters:
+# - var: name of the cache variable
+# - value: value Partner Center expects
+# - old_value: older default the Microsoft Store rejects
+# - doc: description of the cache variable
+function(mund_msix_value var value old_value doc)
+    set(${var} "${value}" CACHE STRING "${doc}")
+
+    if("${${var}}" STREQUAL "${old_value}")
+        set(${var} "${value}" CACHE STRING "${doc}" FORCE)
+    endif()
+endfunction()
+
+mund_msix_value(MUND_MSIX_IDENTITY_NAME
+    "PronicAppsRomanVerhoveks.Mund-WindowsProtector" "PronicApps.Mund"
+    "MSIX package identity name (Partner Center: Package/Identity/Name)")
+mund_msix_value(MUND_MSIX_PUBLISHER
+    "CN=2276B330-BEED-441B-ABE8-56BEB5E32EF6" "CN=Pronic Apps"
+    "MSIX publisher: Partner Center's Package/Identity/Publisher, or the signing certificate subject (sideloading)")
+mund_msix_value(MUND_MSIX_PUBLISHER_DISPLAY_NAME
+    "Pronic Apps, Roman Verhovšek s.p." "Pronic Apps"
+    "MSIX publisher display name (Partner Center: Package/Properties/PublisherDisplayName)")
+mund_msix_value(MUND_MSIX_DISPLAY_NAME
+    "Mund - Windows Protector" "Mund"
+    "MSIX display name: the app name reserved in Partner Center (Package/Properties/DisplayName)")
+
+# The identity is handed to MakeMsix.cmake in a UTF-8 file, because Ninja
+# passes command lines through the ANSI code page, which garbles non-ASCII
+# characters such as the š in the publisher display name.
+set(MUND_MSIX_IDENTITY_FILE "${CMAKE_CURRENT_BINARY_DIR}/MsixIdentity.cmake")
+file(CONFIGURE OUTPUT "${MUND_MSIX_IDENTITY_FILE}"
+    CONTENT "set(IDENTITY_NAME [==[@MUND_MSIX_IDENTITY_NAME@]==])\nset(PUBLISHER [==[@MUND_MSIX_PUBLISHER@]==])\nset(PUBLISHER_DISPLAY_NAME [==[@MUND_MSIX_PUBLISHER_DISPLAY_NAME@]==])\nset(DISPLAY_NAME [==[@MUND_MSIX_DISPLAY_NAME@]==])\n"
+    @ONLY)
+find_program(MUND_MAKEAPPX makeappx HINTS ${mund_sdk_bins})
+find_program(MUND_MT mt HINTS ${mund_sdk_bins})
+
+if(MUND_WINDEPLOYQT AND MUND_MAKEAPPX AND MUND_MT)
+    add_custom_target(msix
+        COMMAND "${CMAKE_COMMAND}"
+                -DAPP_EXE=$<TARGET_FILE:appMund>
+                -DDEPLOY_DIR=${CMAKE_CURRENT_BINARY_DIR}/deploy-msix
+                -DOUTPUT_DIR=${CMAKE_CURRENT_BINARY_DIR}/installer
+                -DWINDEPLOYQT=${MUND_WINDEPLOYQT}
+                -DMAKEAPPX=${MUND_MAKEAPPX}
+                -DMT=${MUND_MT}
+                -DEXE_MANIFEST=${MUND_GENERATED_DIR}/mund-msix.manifest
+                -DQML_DIR=${CMAKE_CURRENT_SOURCE_DIR}/qml
+                -DMANIFEST_TEMPLATE=${CMAKE_CURRENT_SOURCE_DIR}/installer/AppxManifest.xml.in
+                -DASSETS_DIR=${CMAKE_CURRENT_SOURCE_DIR}/resources/msix
+                -DIDENTITY_FILE=${MUND_MSIX_IDENTITY_FILE}
+                -DCOUNTER_FILE=${MUND_BUILDRUN_FILE}
+                -DVERSION_MAJOR=${MUND_VERSION_MAJOR}
+                -DVERSION_MINOR=${MUND_VERSION_MINOR}
+                -DQT_BIN_DIR=${QT6_INSTALL_PREFIX}/bin
+                -DTOOLCHAIN_BIN=${MUND_TOOLCHAIN_BIN}
+                -DSIGNTOOL=${MUND_SIGNTOOL}
+                -DSIGN_ARGS=${MUND_SIGN_ARGS}
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/MakeMsix.cmake"
+        DEPENDS appMund
+        COMMENT "Building Mund MSIX package"
+        VERBATIM)
+else()
+    message(STATUS "windeployqt, MakeAppx or mt (Windows SDK) not found - 'msix' target disabled")
 endif()

@@ -33,7 +33,7 @@ constexpr GUID FIREWALL_RULE_IID = {0xaf230d27, 0xbaba, 0x4e42,
 constexpr char RULE_GROUP[] = "Mund";
 
 // Description of all rules created by Mund
-constexpr char RULE_DESCRIPTION[] = "Network traffic blocked by Mund (system protector)";
+constexpr char RULE_DESCRIPTION[] = "Network traffic blocked by Mund (Windows protector)";
 
 // Separator between the executable path and the service name in a match key
 constexpr char KEY_SEPARATOR = '|';

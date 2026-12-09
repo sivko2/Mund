@@ -1,6 +1,7 @@
 ﻿; Mund - Inno Setup script.
 ; Built by the CMake "installer" target (cmake/MakeInstaller.cmake), which
-; passes AppVersion, AppVersionText, SourceDir, ResourceDir and OutputDir.
+; passes AppVersion, AppVersionText, SourceDir, ResourceDir and OutputDir, and
+; SignInstaller with the sign tool "mundsign" when signing is configured.
 
 #ifndef AppVersion
   #define AppVersion "0.2.0"
@@ -21,6 +22,9 @@
 #define AppName "Mund"
 #define AppExe  "Mund.exe"
 
+; Full product name shown in the wizard and in Settings > Apps
+#define AppFullName "Mund - Windows Protector"
+
 ; Application GUID: AppId without the brace that escapes it in [Setup]
 #define AppGuid "8C3B1F5E-7E1D-4C2A-9D0B-6A1F2E3D4C5B"
 
@@ -34,11 +38,13 @@
 AppId={{{#AppGuid}}
 AppName={#AppName}
 AppVersion={#AppVersion}
-AppVerName={#AppName} {#AppVersionText}
+AppVerName={#AppFullName} {#AppVersionText}
 AppPublisher=Pronic Apps
 AppCopyright=Copyright © 2026 Pronic Apps, Roman Verhovšek s.p.
 VersionInfoCompany=Pronic Apps
 VersionInfoVersion={#AppVersion}
+VersionInfoDescription={#AppFullName} Setup
+VersionInfoProductName={#AppFullName}
 DefaultDirName={autopf}\{#AppName}
 DisableProgramGroupPage=yes
 PrivilegesRequired=admin
@@ -49,10 +55,16 @@ OutputDir={#OutputDir}
 OutputBaseFilename=MundSetup-{#AppVersionText}
 SetupIconFile={#ResourceDir}\mund.ico
 UninstallDisplayIcon={app}\{#AppExe}
-UninstallDisplayName={#AppName}
+UninstallDisplayName={#AppFullName}
 WizardStyle=modern
 Compression=lzma2
 SolidCompression=yes
+#ifdef SignInstaller
+; Authenticode signing of setup and uninstaller; the sign tool "mundsign" is
+; passed by cmake/MakeInstaller.cmake (/S) when MUND_SIGN_ARGS is set.
+SignTool=mundsign
+SignedUninstaller=yes
+#endif
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"

@@ -1,7 +1,7 @@
 # MUND
 
 
-A name of this application is Mund (as a system protector).
+A name of this application is Mund - Windows Protector (as a Windows protector).
 
 The application is used for protecting operaring system (e.g., Windows 11) against different cyber-attackes (will be introduced through development).
 
@@ -26,6 +26,8 @@ Pack it as a simple graphical Windows 11 installer that also install the applica
 Install window should appear above all other windows.
 
 Implementation: Inno Setup script (installer/Mund.iss, built by the CMake target "installer"). Because a real Windows service runs in session 0 and cannot show a tray icon, Mund is installed into C:\Program Files\Mund and started elevated at every user logon by the Task Scheduler task \Mund (template installer/MundTask.xml). Uninstall and upgrade stop a running Mund. When an older (or any) version is already installed, the installer uninstalls it first (silently, its settings, trust list and firewall rules are kept) and then installs the new version.
+
+MSIX package: the CMake target "msix" (cmake/MakeMsix.cmake, manifest template installer/AppxManifest.xml.in, logos in resources/msix) packs the same deployment into Mund-v[MAJOR].[MINOR]-b[BUILDRUN].msix (version MAJOR.MINOR.BUILDRUN.0) for the Microsoft Store or for sideloading (signed with MUND_SIGN_ARGS; the publisher MUND_MSIX_PUBLISHER must match the certificate subject). The Microsoft Store denied the restricted capability allowElevation, so the packaged Mund runs WITHOUT administrator rights: the packaged copy of Mund.exe gets an asInvoker manifest (embedded with mt.exe from the Windows SDK) and the package declares only runFullTrust. It starts at sign-in through the package startup task (windows.startupTask, enabled after the first start, can be turned off in Task Manager). The Store version therefore shows the limited view: no firewall blocking or auto-blocking, no network traffic, fewer details about other users' and elevated processes.
 
 Show option to run Mund: a "Run Mund" checkbox (checked by default) on the last wizard page starts Mund with the installer's administrator rights when Finish is pressed. Silent installs always start Mund.
 
@@ -67,7 +69,7 @@ Create icon for application and window.
 
 ## ABOUT DIALOG
 
-About menu item shows modal dialog with a title bar that contains: Hunt v[MAJOR].[MINOR]-b[BUILDRUN]
+About menu item shows modal dialog with a title bar that contains: Mund - Windows Protector v[MAJOR].[MINOR]-b[BUILDRUN]
 
 It also shows copyright to: Pronic Apps, Roman Verhovšek s.p.
 
@@ -75,7 +77,7 @@ It also includes Mund icon and mentioning Qt.
 
 It also includes Pronic Apps logo icon. Make it small.
 
-MAJOR and MINOR are defined in makefile (CMakeLists.txt: MUND_VERSION_MAJOR, MUND_VERSION_MINOR). MAJOR is 0. MINOR is 6. BUILDRUN start from 1 and each time build is done it increases by 1 (stored in buildrun.txt, increased by cmake/BumpBuildRun.cmake).
+MAJOR and MINOR are defined in makefile (CMakeLists.txt: MUND_VERSION_MAJOR, MUND_VERSION_MINOR). MAJOR is 1. MINOR is 0. BUILDRUN start from 1 and each time build is done it increases by 1 (stored in buildrun.txt, increased by cmake/BumpBuildRun.cmake).
 
 ------------------
 
@@ -112,8 +114,8 @@ The window contains the following values in that order inside scroll pane (verti
 * Put a separator here
 * Start hidden as checkbox (default: on) - flag to show or not to show main app window on start up.
 * Don't show System Idle Process as checkbox (default: on) - flag to show (FALSE) or not to show (TRUE) an application called System Idle Process.
-* Don't show Windows processes as checkbox (default: on) - flag to show (FALSE) or not to show (TRUE) them.
-* Don't show processes without any traffic as checkbox (default: on) - flag to show (FALSE) or not to show (TRUE) them.
+* Don't show Windows processes as checkbox (default: off) - flag to show (FALSE) or not to show (TRUE) them.
+* Don't show processes without any traffic as checkbox (default: off) - flag to show (FALSE) or not to show (TRUE) them.
 
 Windows processes are applications and services that have trust NORMAL and where author is:
 - Microsoft, or

@@ -6,7 +6,7 @@
 <Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
   <RegistrationInfo>
     <Author>Pronic Apps</Author>
-    <Description>Starts Mund (system protector) with administrator rights in the system tray at sign-in.</Description>
+    <Description>Starts Mund (Windows protector) with administrator rights in the system tray at sign-in.</Description>
   </RegistrationInfo>
   <Triggers>
     <LogonTrigger>

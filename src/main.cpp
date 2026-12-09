@@ -1,4 +1,4 @@
-﻿// Mund - System Protector.
+﻿// Mund - Windows Protector.
 //
 // Entry point: enforces a single instance, sets up the Qt application so it
 // keeps running in the system tray when all windows are closed, starts the

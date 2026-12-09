@@ -1,5 +1,8 @@
-# Deploys the application with windeployqt and packs it with Inno Setup.
-# Invoked by the "installer" target in CMakeLists.txt.
+# Deploys the application with windeployqt (DeployMund.cmake) and packs it
+# with Inno Setup. Invoked by the "installer" target in CMakeLists.txt.
+# When SIGN_ARGS (MUND_SIGN_ARGS) is not empty, the unsigned programs and
+# libraries of the deployment, the installer and its uninstaller are signed
+# with SIGNTOOL (Authenticode).
 
 file(READ "${COUNTER_FILE}" buildrun)
 string(STRIP "${buildrun}" buildrun)
@@ -7,31 +10,23 @@ string(STRIP "${buildrun}" buildrun)
 set(version_text "v${VERSION_MAJOR}.${VERSION_MINOR}-b${buildrun}")
 set(version_numeric "${VERSION_MAJOR}.${VERSION_MINOR}.${buildrun}")
 
-# windeployqt / the compiler runtime must be reachable on PATH.
-set(ENV{PATH} "${QT_BIN_DIR};${TOOLCHAIN_BIN};$ENV{PATH}")
+include("${CMAKE_CURRENT_LIST_DIR}/DeployMund.cmake")
 
-file(REMOVE_RECURSE "${DEPLOY_DIR}")
-file(MAKE_DIRECTORY "${DEPLOY_DIR}" "${OUTPUT_DIR}")
-file(COPY "${APP_EXE}" DESTINATION "${DEPLOY_DIR}")
-get_filename_component(exe_name "${APP_EXE}" NAME)
+set(iscc_sign_options "")
 
-message(STATUS "Deploying Qt runtime into ${DEPLOY_DIR}")
-execute_process(
-    COMMAND "${WINDEPLOYQT}"
-            --qmldir "${QML_DIR}"
-            --compiler-runtime
-            --no-translations
-            --no-system-d3d-compiler
-            --no-opengl-sw
-            "${DEPLOY_DIR}/${exe_name}"
-    RESULT_VARIABLE rc)
-if(NOT rc EQUAL 0)
-    message(FATAL_ERROR "windeployqt failed (${rc})")
+if(SIGN_ARGS)
+    # Inno Setup sign tool command: $q is a quote, $f the file to sign.
+    file(TO_NATIVE_PATH "${SIGNTOOL}" signtool_native)
+    string(REPLACE "\"" "$q" iscc_sign_args "${SIGN_ARGS}")
+    set(iscc_sign_options
+        "/Smundsign=$q${signtool_native}$q ${iscc_sign_args} $f"
+        "/DSignInstaller")
 endif()
 
 message(STATUS "Packing installer ${version_text}")
 execute_process(
     COMMAND "${ISCC}" /Q
+            ${iscc_sign_options}
             "/DAppVersion=${version_numeric}"
             "/DAppVersionText=${version_text}"
             "/DSourceDir=${DEPLOY_DIR}"

@@ -1,4 +1,5 @@
-# Helper tool that renders resources/icons/mund.svg into PNGs + mund.ico.
+# Helper tool that renders resources/icons/mund.svg into PNGs + mund.ico and
+# the MSIX package logos (resources/msix).
 # Build and run the "icons" target after changing the logo:
 #   cmake --build <build-dir> --target icons
 
@@ -16,6 +17,7 @@ add_custom_target(icons
             "$<TARGET_FILE:mund_icongen>"
             "${PROJECT_SOURCE_DIR}/resources/icons/mund.svg"
             "${PROJECT_SOURCE_DIR}/resources/icons"
+            "${PROJECT_SOURCE_DIR}/resources/msix"
     DEPENDS mund_icongen
     COMMENT "Regenerating Mund icons from mund.svg"
     VERBATIM)
