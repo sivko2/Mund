@@ -1,8 +1,9 @@
-# Mund Privacy Policy
+# Mund - Windows Protector Privacy Policy
 
-**Effective date:** 2 December 2026
+**Effective date:** 3 December 2026
 **Publisher:** Pronic Apps, Roman Verhovšek s.p.
-**Application:** Mund - System Protector for Windows 11
+**Application:** Mund - Windows Protector ("Mund") for Windows 11, from the
+Microsoft Store or from the Mund installer
 
 ## Summary
 
@@ -39,9 +40,15 @@ Mund stores only the following, in the Windows registry of your user account
 - your trust list (the file paths and service names of programs you trust),
 - the first time each program and service was seen, used for the youth levels.
 
-When you choose **Block traffic**, Mund adds inbound and outbound blocking rules named
-"Mund - Block ..." to Windows Firewall. When you choose **Unblock traffic** or
-add the program to the trust list, Mund removes those rules.
+When you choose **Block traffic**, or when auto-blocking is on and Mund blocks
+a program it detected as dangerous, Mund adds inbound and outbound blocking
+rules named "Mund - Block ..." to Windows Firewall. When you choose **Unblock
+traffic** or add the program to the trust list, Mund removes those rules.
+If **Block notification** is on, a popup on your screen names the programs
+auto-blocking blocked; it is shown only locally and is not recorded.
+
+To start in the system tray when you sign in, Mund creates a Task Scheduler
+task named "Mund". It contains only the path of Mund and your account.
 
 ## Data sharing and transfer
 
@@ -52,13 +59,18 @@ stays on your computer.
 
 Mund does not communicate over the internet. Its user interface blocks every
 request to a non-local address. The installer does not download or send
-anything.
+anything. Microsoft may collect data when you get Mund from the Microsoft
+Store (for example, for downloads and updates); that is covered by
+Microsoft's privacy statement, not by this policy.
 
 ## Administrator rights
 
-Mund runs with administrator rights so it can read information about every
-process, measure network traffic per process and manage Windows Firewall rules.
-These rights are used only for the functions described above.
+The Mund installer version runs with administrator rights so it can read
+information about every process, measure network traffic per process, manage
+Windows Firewall rules and create its sign-in task. These rights are used only
+for the functions described above. The Microsoft Store version runs without
+administrator rights; it does not change Windows Firewall rules and does not
+measure network traffic.
 
 ## Children
 
@@ -69,12 +81,17 @@ Mund does not collect any data, including data from children.
 All data is under your control on your own computer:
 
 - You can change the settings and edit the trust list in Mund at any time.
-- Uninstalling Mund removes everything it stored: the registry key
-  `HKEY_CURRENT_USER\Software\Mund` (settings, trust list and first run
-  records) and all Windows Firewall rules Mund created ("Mund - Block ...").
-- The registry key is removed for the Windows account that runs the
-  uninstaller. If Mund was used by other accounts on the same computer, their
-  key can be deleted with Registry Editor.
+- **Mund installer version:** uninstalling Mund removes everything it stored:
+  the registry key `HKEY_CURRENT_USER\Software\Mund` (settings, trust list and
+  first run records), the sign-in task and all Windows Firewall rules Mund
+  created ("Mund - Block ..."). The registry key is removed for the Windows
+  account that runs the uninstaller. If Mund was used by other accounts on the
+  same computer, their key can be deleted with Registry Editor. When a new
+  version is installed over an older one, the settings, trust list and
+  firewall rules are kept.
+- **Microsoft Store version:** uninstalling Mund removes its settings, trust
+  list and first run records. It creates no Windows Firewall rules and no Task
+  Scheduler task, so nothing stays behind.
 
 ## Changes to this policy
 

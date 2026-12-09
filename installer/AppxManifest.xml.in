@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mund - MSIX package manifest.
+     Configured by cmake/MakeMsix.cmake (CMake target "msix"):
+     @MSIX_IDENTITY_NAME@, @MSIX_PUBLISHER@, @MSIX_PUBLISHER_DISPLAY_NAME@,
+     @MSIX_DISPLAY_NAME@ (the app name reserved in Partner Center) and
+     @MSIX_VERSION@ (MAJOR.MINOR.BUILDRUN.0) are filled in there.
+     The packaged Mund.exe runs without administrator rights (MakeMsix.cmake
+     gives it an asInvoker manifest), so the package needs no capability
+     besides runFullTrust. It starts at sign-in through the
+     package startup task below (users can turn it off in Task Manager or in
+     Settings > Apps > Startup). -->
+<Package
+    xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+    xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+    xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+    xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+    IgnorableNamespaces="uap desktop rescap">
+
+  <Identity
+      Name="@MSIX_IDENTITY_NAME@"
+      Publisher="@MSIX_PUBLISHER@"
+      Version="@MSIX_VERSION@"
+      ProcessorArchitecture="x64" />
+
+  <Properties>
+    <DisplayName>@MSIX_DISPLAY_NAME@</DisplayName>
+    <PublisherDisplayName>@MSIX_PUBLISHER_DISPLAY_NAME@</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+    <Description>Mund - Windows Protector</Description>
+  </Properties>
+
+  <Dependencies>
+    <!-- Windows 11 -->
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.22000.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="en-us" />
+  </Resources>
+
+  <Applications>
+    <Application Id="Mund" Executable="Mund.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+          DisplayName="@MSIX_DISPLAY_NAME@"
+          Description="Mund - Windows Protector"
+          BackgroundColor="transparent"
+          Square150x150Logo="Assets\Square150x150Logo.png"
+          Square44x44Logo="Assets\Square44x44Logo.png">
+        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" ShortName="Mund">
+          <uap:ShowNameOnTiles>
+            <uap:ShowOn Tile="square150x150Logo" />
+            <uap:ShowOn Tile="wide310x150Logo" />
+          </uap:ShowNameOnTiles>
+        </uap:DefaultTile>
+      </uap:VisualElements>
+      <Extensions>
+        <!-- Starts Mund in the system tray at sign-in, once it has been
+             started from the Start menu -->
+        <desktop:Extension Category="windows.startupTask" Executable="Mund.exe" EntryPoint="Windows.FullTrustApplication">
+          <desktop:StartupTask TaskId="MundStartup" Enabled="true" DisplayName="@MSIX_DISPLAY_NAME@" />
+        </desktop:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

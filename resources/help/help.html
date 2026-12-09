@@ -22,7 +22,7 @@
 
 <h2>Welcome</h2>
 
-<p style="font-size:16px;"><b>Mund</b> is a <b>system protector</b>. It runs
+<p style="font-size:16px;"><b>Mund - Windows Protector</b> protects your Windows computer. It runs
 quietly in the system tray and keeps checking every live process on your
 computer for abuse.</p>
 
@@ -54,6 +54,15 @@ show the main window, or <b>right-click</b> it for the menu:</p>
 
 <div class="callout tip" title="Tip">Closing the main window only hides it;
 protection keeps running in the tray.</div>
+
+<div class="callout note" title="Start at sign-in">Mund installed with the
+Mund installer starts with administrator rights every time you sign in. The
+Microsoft Store version starts at sign-in after you have opened it once from
+the Start menu; turn this off in Task Manager under <i>Startup apps</i>.</div>
+
+<div class="callout note" title="Block popup">When auto-blocking blocks a
+process, a small popup appears for 3 seconds just above the date and time.
+Click it to open the main window. See <i>Blocking &amp; trust list</i>.</div>
 
 <h2>Main window</h2>
 
@@ -182,10 +191,21 @@ and programs on the trust list are never blocked automatically. To unblock a
 marked process permanently, put it onto the trust list (this unblocks it),
 otherwise it is blocked again at the next scan.</div>
 
+<h3 style="color:{{accent}};">Block popup</h3>
+
 <p>Each time auto-blocking blocks processes, a small popup appears for 3
-seconds at the bottom right of the screen, just above the date and time. It
-names the blocked processes; click it to open the main window. Switch it off
-with <b>Block notification</b> in the settings.</p>
+seconds at the bottom right of the screen, just above the date and time:</p>
+
+<div class="defs">
+<div title="What it shows">The names of the blocked processes with their exclamation marks; up to three names, the rest as <i>and N more</i></div>
+<div title="Several blocks">Processes blocked in one scan share one popup; new blocks while it is shown are added to it</div>
+<div title="Click">Opens the main window, where you can unblock or trust the process</div>
+<div title="Switch off">Untick <b>Block notification</b> in the settings</div>
+</div>
+
+<div class="callout tip" title="Good to know">The popup never takes the focus,
+so it does not interrupt your typing. Blocking with <b>Block traffic</b> from
+the right-click menu shows no popup.</div>
 
 <h2>Settings</h2>
 
@@ -201,8 +221,8 @@ takes effect at once and is kept for the next start.</p>
 <div title="Runtime priority">Priority of the background scanner</div>
 <div title="Start hidden">Start with only the tray icon</div>
 <div title="Don't show System Idle Process">Hides the idle time row</div>
-<div title="Don't show Windows processes">Hides Microsoft programs with trust NORMAL</div>
-<div title="Don't show processes without any traffic">Shows only processes that use the network</div>
+<div title="Don't show Windows processes">Hides Microsoft programs with trust NORMAL (off by default)</div>
+<div title="Don't show processes without any traffic">Shows only processes that use the network (off by default)</div>
 </div>
 
 <div class="callout tip" title="Always visible">CRITICAL and SUSPICIOUS processes
@@ -222,6 +242,11 @@ are always shown, whatever the <i>Don't show</i> options say.</div>
 values show a dash and the main window shows <i>Limited view – not running as
 administrator</i>.</div>
 
+<div class="callout note" title="Microsoft Store version">The Microsoft Store
+version always runs without administrator rights: it shows and rates the
+processes, but it cannot block traffic and does not measure network traffic.
+For full protection use the Mund installer.</div>
+
 <h2>Privacy</h2>
 
 <ul>
@@ -231,9 +256,14 @@ administrator</i>.</div>
 <li>Settings, the trust list and first run times are stored only in your registry under <code>HKCU\Software\Mund\Mund</code>.</li>
 </ul>
 
-<div class="callout ok" title="Uninstalling leaves nothing behind">Uninstalling Mund
-deletes its registry key and removes every firewall rule it created, so no
-program stays blocked. Installing a new version first uninstalls the one already
-installed, but keeps your settings, trust list and firewall blocks.</div>
+<div class="callout ok" title="Uninstalling">Uninstalling Mund installed with
+the Mund installer deletes its registry key and removes every firewall rule it
+created, so no program stays blocked. Installing a new version first uninstalls
+the one already installed, but keeps your settings, trust list and firewall
+blocks.</div>
 
-<p style="color:{{muted}};">Mund {{version}} · Pronic Apps, Roman Verhovšek s.p.</p>
+<div class="callout note" title="Microsoft Store version">Uninstalling the
+Store version removes its settings, trust list and first run times. It creates
+no firewall rules and no sign-in task, so nothing stays behind.</div>
+
+<p style="color:{{muted}};">Mund - Windows Protector {{version}} · Pronic Apps, Roman Verhovšek s.p.</p>

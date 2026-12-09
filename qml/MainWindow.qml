@@ -177,7 +177,7 @@ ApplicationWindow {
                     font.bold: true
                 }
                 Label {
-                    text: qsTr("System Protector  ·  %1").arg(AppInfo.versionText)
+                    text: qsTr("Windows Protector  ·  %1").arg(AppInfo.versionText)
                     color: Theme.textMuted
                 }
             }

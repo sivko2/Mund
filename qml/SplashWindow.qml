@@ -55,7 +55,7 @@ Window {
                     font.bold: true
                 }
                 Label {
-                    text: qsTr("System Protector")
+                    text: qsTr("Windows Protector")
                     color: "#A9D4FF"
                     font.pixelSize: 16
                     font.bold: true

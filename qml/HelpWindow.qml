@@ -426,7 +426,7 @@ ApplicationWindow {
                         Layout.fillWidth: true
                     }
                     Label {
-                        text: qsTr("System Protector %1  ·  works fully offline").arg(AppInfo.versionText)
+                        text: qsTr("Windows Protector %1  ·  works fully offline").arg(AppInfo.versionText)
                         color: "#CFE4FF"
                         font.pixelSize: 13
                         Layout.fillWidth: true

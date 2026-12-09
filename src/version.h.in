@@ -2,7 +2,7 @@
 #pragma once
 
 #define MUND_APP_NAME          "Mund"
-#define MUND_APP_DESCRIPTION   "Mund - System Protector"
+#define MUND_APP_DESCRIPTION   "Mund - Windows Protector"
 
 // Company shown in the .exe file properties
 #define MUND_COMPANY_NAME      "Pronic Apps"

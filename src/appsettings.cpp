@@ -38,11 +38,11 @@ constexpr bool DEFAULT_START_HIDDEN = true;
 // Default of the Don't show System Idle Process setting (on)
 constexpr bool DEFAULT_HIDE_IDLE_PROCESS = true;
 
-// Default of the Don't show Windows applications and services setting (on)
-constexpr bool DEFAULT_HIDE_WINDOWS_PROCESSES = true;
+// Default of the Don't show Windows applications and services setting (off)
+constexpr bool DEFAULT_HIDE_WINDOWS_PROCESSES = false;
 
-// Default of the Don't show processes without any traffic setting (on)
-constexpr bool DEFAULT_HIDE_NO_TRAFFIC = true;
+// Default of the Don't show processes without any traffic setting (off)
+constexpr bool DEFAULT_HIDE_NO_TRAFFIC = false;
 
 // Refresh times in seconds, in the order shown in the Settings window
 constexpr int REFRESH_TIME_SECONDS[] = {1, 5, 10, 30, 60};

@@ -3,7 +3,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import Mund
 
-// About dialog. Title bar per CLAUDE.md: "Hunt v<MAJOR>.<MINOR>-b<BUILDRUN>".
+// About dialog. Title bar per CLAUDE.md: "Mund - Windows Protector v<MAJOR>.<MINOR>-b<BUILDRUN>".
 ApplicationWindow {
     id: dialog
 
@@ -15,7 +15,7 @@ ApplicationWindow {
     maximumHeight: height
     modality: Qt.ApplicationModal
     flags: Qt.Dialog | Qt.WindowTitleHint | Qt.WindowCloseButtonHint
-    title: "Hunt " + AppInfo.versionText
+    title: "Mund - Windows Protector " + AppInfo.versionText
     color: Theme.background
 
     ColumnLayout {

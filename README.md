@@ -1,6 +1,6 @@
 # Mund
 
-**Mund** (Old Germanic for *protection*) is a **system protector**: a background
+**Mund** (Old Germanic for *protection*) is a **Windows protector** (*Mund - Windows Protector*): a background
 application that protects the operating system - currently Windows 11 - against
 cyber-attacks. It lives in the system tray and continuously monitors all live
 processes (CPU usage, network traffic); further protection modules will be
@@ -11,13 +11,13 @@ Made by **Pronic Apps, Roman Verhovšek s.p.**
 The user interface uses the Qt Quick Controls **Material** style and follows the
 Windows light/dark setting.
 
-Current version: **v0.6** (full version text: `v<MAJOR>.<MINOR>-b<BUILDRUN>`, e.g. `v0.6-b17`).
+Current version: **v1.0** (full version text: `v<MAJOR>.<MINOR>-b<BUILDRUN>`, e.g. `v1.0-b17`).
 
 ---
 
 ## Using the application
 
-When Mund starts it shows a 2-second intro screen (Mund logo, "System Protector",
+When Mund starts it shows a 2-second intro screen (Mund logo, "Windows Protector",
 version and a small Pronic Apps logo), then hides itself in the **system tray**.
 If the *Start hidden* setting is off, the main window opens after the intro.
 
@@ -28,9 +28,10 @@ Tray icon:
 | Double-click / click the icon | Opens the main window |
 | Right-click → **Open Mund** | Opens the main window |
 | Right-click → **Settings...** | Modal settings window (see below) |
-| Right-click → **Help...** | Modal help window: header with logo and version, contents list on the left, help sections as cards on the right (welcome, tray icon, main window, trust levels, youth levels, blocking and trust list, settings, administrator rights, privacy). The text is HTML built into the application (`resources/help/help.html`); callouts, feature tiles, striped name/description lists and trust badges are drawn as styled components and follow the light/dark theme |
-| Right-click → **About...** | Modal about dialog, title `Hunt v0.6-b<BUILDRUN>`: Mund logo, version, Qt version, small Pronic Apps logo and copyright |
+| Right-click → **Help...** | Modal help window: header with logo, "Windows Protector" and version, contents list on the left, help sections as cards on the right (welcome, tray icon, main window, trust levels, youth levels, blocking and trust list, settings, administrator rights, privacy). The text is HTML built into the application (`resources/help/help.html`); callouts, feature tiles, striped name/description lists and trust badges are drawn as styled components and follow the light/dark theme |
+| Right-click → **About...** | Modal about dialog, title `Mund - Windows Protector v1.0-b<BUILDRUN>`: Mund logo, version, Qt version, small Pronic Apps logo and copyright |
 | Right-click → **Exit** | Modal YES/NO confirmation, then Mund quits |
+| Block popup | When auto-blocking blocks processes and *Block notification* is on, a 3-second popup appears above the taskbar date/time naming the blocked processes; clicking it opens the main window |
 
 - Settings, Help, About and Exit are **application-modal**: while one is open, the main
   window cannot be used until it is closed. They always stay above the main
@@ -62,8 +63,8 @@ Tray icon:
 | *separator* | | |
 | Start hidden | On: only the tray icon after the intro / Off: the main window opens after the intro | On |
 | Don't show System Idle Process | On: the System Idle Process row is hidden in the process table / Off: it is shown. Takes effect at once | On |
-| Don't show Windows processes | On: Windows applications and services are hidden in the process table unless important (*Hidden (unless important)*) / Off: they are shown. Takes effect at once | On |
-| Don't show processes without any traffic | On: only processes with network traffic, and important ones, are shown in the process table (*With network traffic only (and important ones)*) / Off: all are shown. Takes effect at once | On |
+| Don't show Windows processes | On: Windows applications and services are hidden in the process table unless important (*Hidden (unless important)*) / Off: they are shown. Takes effect at once | Off |
+| Don't show processes without any traffic | On: only processes with network traffic, and important ones, are shown in the process table (*With network traffic only (and important ones)*) / Off: all are shown. Takes effect at once | Off |
 
 The settings are shown in this order inside a scroll pane whose vertical scroll
 bar is always shown and never covers the drop boxes; the **Close** button sits at
@@ -108,7 +109,7 @@ scanning and the table keeps the last results.
 
 The main window shows:
 
-- a header with the Mund logo, "System Protector", the version and the protection
+- a header with the Mund logo, "Windows Protector", the version and the protection
   status (*Protection active* in green or *Protection paused* in orange),
 - a toolbar with the number of shown and live processes, the number of CRITICAL
   and SUSPICIOUS processes (red and yellow exclamation marks), the number of
@@ -327,6 +328,7 @@ in step with what Mund reads and stores.
 | CMake | 3.25+ | `C:\Qt\Tools\CMake_64` |
 | Ninja | any | `C:\Qt\Tools\Ninja` |
 | Inno Setup 6 | 6.x | only for the installer |
+| Windows 11 SDK | 10.0.22000+ (`makeappx`, `signtool`) | only for the MSIX package and signing |
 
 Qt modules: Quick, QuickControls2, Widgets, Network (only to block network access, see Privacy), Svg (Svg is only used by the icon tool).
 Windows libraries (part of MinGW): `version` (executable version resources),
@@ -365,13 +367,82 @@ Output: `build\Release\Mund.exe`.
 | Target | What it does |
 |---|---|
 | `appMund` (default) | Builds `Mund.exe` |
-| `installer` | Builds the app, deploys the Qt runtime and creates `build\Release\installer\MundSetup-v0.6-b<N>.exe` |
-| `icons` | Regenerates the PNG icons and `mund.ico` from `resources/icons/mund.svg` |
+| `installer` | Builds the app, deploys the Qt runtime and creates `build\Release\installer\MundSetup-v1.0-b<N>.exe` |
+| `msix` | Builds the app, deploys the Qt runtime and creates the MSIX package `build\Release\installer\Mund-v1.0-b<N>.msix` (see [MSIX package](#msix-package)) |
+| `icons` | Regenerates the PNG icons and `mund.ico` from `resources/icons/mund.svg`, and the MSIX logos in `resources/msix` |
 
 ```powershell
 cmake --build build\Release --target installer
+cmake --build build\Release --target msix
 cmake --build build\Release --target icons
 ```
+
+### Code signing (optional)
+
+Without a signature the UAC prompt of the installer shows *Unknown publisher*.
+With an Authenticode code-signing certificate (installed in the certificate
+store or on its hardware token) set `MUND_SIGN_ARGS` to the `signtool`
+arguments without file names:
+
+```bash
+cmake -S . -B build/Release '-DMUND_SIGN_ARGS=sign /fd sha256 /tr http://timestamp.digicert.com /td sha256 /n "Roman Verhovšek s.p."'
+```
+
+The `installer` target then signs every deployed `.exe`/`.dll` without a valid
+signature (`Mund.exe`, the MinGW runtime; Qt's own signed DLLs are kept), the
+installer and its uninstaller. `signtool` is found in the Windows 10/11 SDK
+(`MUND_SIGNTOOL` overrides it). An empty `MUND_SIGN_ARGS` (default) signs
+nothing. The UAC prompt shows the certificate's subject name. In Windows
+PowerShell 5.1 inner quotes get lost; use cmd or Bash, or a name without spaces.
+
+### MSIX package
+
+The `msix` target packs the same deployment as the Inno Setup installer into
+`Mund-v1.0-b<N>.msix` with `makeappx` from the Windows SDK. The package version is
+`MAJOR.MINOR.BUILDRUN.0`; the manifest template is `installer/AppxManifest.xml.in`
+and the logos come from `resources/msix` (generated by the `icons` target).
+
+The package identity is set with CMake cache variables:
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `MUND_MSIX_IDENTITY_NAME` | `PronicAppsRomanVerhoveks.Mund-WindowsProtector` | Package name (Partner Center: *Package/Identity/Name*) |
+| `MUND_MSIX_PUBLISHER` | `CN=2276B330-BEED-441B-ABE8-56BEB5E32EF6` | Publisher (Partner Center: *Package/Identity/Publisher*); for sideloading it must equal the signing certificate's subject exactly |
+| `MUND_MSIX_PUBLISHER_DISPLAY_NAME` | `Pronic Apps, Roman Verhovšek s.p.` | Publisher name shown to users (Partner Center: *Package/Properties/PublisherDisplayName*) |
+| `MUND_MSIX_DISPLAY_NAME` | `Mund - Windows Protector` | App name shown to users; must be a name reserved in Partner Center |
+
+- **Microsoft Store:** the defaults are the values from Partner Center →
+  *Product identity*; upload the unsigned package; the Store signs it. The
+  package declares only the restricted capability `runFullTrust`. The Store
+  denied `allowElevation`, so the packaged Mund runs **without administrator
+  rights** (see below).
+- **Sideloading:** set `MUND_SIGN_ARGS` (see [Code signing](#code-signing-optional))
+  and `MUND_MSIX_PUBLISHER` to the certificate subject; the target signs the
+  deployed binaries and the package. Install it by double-clicking it (App
+  Installer) or with `Add-AppxPackage Mund-v1.0-b<N>.msix`. The certificate must
+  be trusted on the computer: a certificate that is not from a public CA must be
+  in *Local Machine → Trusted People*. An unsigned package cannot be installed.
+
+Differences from the Inno Setup installer:
+
+- Windows installs the package into `C:\Program Files\WindowsApps` and updates it
+  in place; there is no wizard and no *Run Mund* checkbox (start Mund from the
+  Start menu).
+- The packaged Mund runs without administrator rights: the `msix` target embeds
+  an `asInvoker` manifest (`generated/mund-msix.manifest`) into the packaged copy
+  of `Mund.exe` with `mt.exe` from the Windows SDK (which also drops the MinGW
+  symbol table; the build's own `Mund.exe` keeps `requireAdministrator`). The
+  main window shows *Limited view - not running as administrator*: Block
+  traffic, Unblock traffic and auto-blocking report that the firewall needs
+  administrator rights, network traffic is unknown (—), and accounts,
+  integrity levels and signatures of other users' and elevated processes are
+  partly unknown.
+- It starts at sign-in through the package startup task (`windows.startupTask`
+  in the manifest) instead of the logon task `\Mund`. Windows enables it after
+  Mund has been started once from the Start menu; users can turn it off in Task
+  Manager → *Startup apps*.
+- Removing the package removes Mund's files and its settings (Windows keeps a
+  packaged app's `HKCU` writes in a private per-package registry).
 
 ### Version and build number
 
@@ -413,11 +484,13 @@ Start-Process .\build\Release\Mund.exe -RedirectStandardError mund.log
 
 ### Installed
 
-Run `MundSetup-v0.6-b<N>.exe` (administrator rights and Windows 11 required). The
+Run `MundSetup-v1.0-b<N>.exe` (administrator rights and Windows 11 required). The
 installer:
 
 - installs Mund into `C:\Program Files\Mund` with the Qt runtime,
 - adds Start-menu shortcuts (Mund, Uninstall Mund),
+- is listed in *Settings → Apps* as **Mund - Windows Protector** (also the
+  wizard title and the setup file's product name),
 - optionally (checked by default) starts Mund **with administrator rights** in the
   tray whenever a user signs in, through the Task Scheduler task `\Mund`
   (template `installer/MundTask.xml`: logon trigger, group *Users*, "run with highest
@@ -469,7 +542,9 @@ Mund/
 ├── qtquickcontrols2.conf     Qt Quick Controls style: Material, theme, accent
 ├── cmake/
 │   ├── BumpBuildRun.cmake    Increments BUILDRUN, writes generated/buildrun.h
-│   └── MakeInstaller.cmake   windeployqt + Inno Setup packaging
+│   ├── DeployMund.cmake      windeployqt + optional signing (shared by both packages)
+│   ├── MakeInstaller.cmake   Inno Setup packaging
+│   └── MakeMsix.cmake        MSIX packaging (makeappx, optional signing)
 ├── src/
 │   ├── main.cpp              Entry point: QApplication, single instance, QML engine
 │   ├── appinfo.h/.cpp        AppInfo QML singleton (name, version, activation and block signals)
@@ -502,7 +577,7 @@ Mund/
 │   ├── SplashWindow.qml      2-second start-up intro screen (Mund + small Pronic logo)
 │   ├── MainWindow.qml        Main window: live process table with Trust column
 │   │                         (hides instead of closing)
-│   ├── AboutDialog.qml       Modal about dialog ("Hunt v0.6-b<N>", Pronic logo)
+│   ├── AboutDialog.qml       Modal about dialog ("Mund - Windows Protector v1.0-b<N>")
 │   ├── ExitDialog.qml        Modal YES/NO exit confirmation
 │   ├── HelpWindow.qml        Modal help window: splits help.html at <h2> headings
 │   │                         into contents list + section cards; draws the
@@ -529,9 +604,11 @@ Mund/
 │   └── help.html             Help text (HTML, built into the executable; edit it
 │                             and rebuild to change the Help window - the block
 │                             syntax is described in its header comment)
-├── tools/icongen/            Tool that renders mund.svg into PNGs + .ico
+├── resources/msix/           Generated MSIX logos (tiles, app list, Store logo)
+├── tools/icongen/            Tool that renders mund.svg into PNGs + .ico + MSIX logos
 └── installer/
     ├── Mund.iss              Inno Setup installer script
+    ├── AppxManifest.xml.in   MSIX package manifest template
     └── MundTask.xml          Logon task template (elevated autostart)
 ```
 
