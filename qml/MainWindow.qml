@@ -82,13 +82,21 @@ ApplicationWindow {
         // Why changing the trust list is not allowed (empty when allowed)
         property string trustRestriction: ""
 
-        function openFor(pid, name, blocked, trusted, x, y) {
+        // True when the process hosts Windows services
+        property bool isService: false
+
+        // Why killing the process is not allowed (empty when allowed)
+        property string killRestriction: ""
+
+        function openFor(pid, name, blocked, trusted, isService, x, y) {
             rowMenu.pid = pid;
             rowMenu.processName = name;
             rowMenu.blocked = blocked;
             rowMenu.trusted = trusted;
+            rowMenu.isService = isService;
             rowMenu.restriction = ProcessModel.blockRestriction(pid);
             rowMenu.trustRestriction = ProcessModel.trustRestriction(pid);
+            rowMenu.killRestriction = ProcessModel.killRestriction(pid);
             rowMenu.popup(window.contentItem, x, y);
         }
 
@@ -150,6 +158,66 @@ ApplicationWindow {
             enabled: false
             font.pixelSize: 11
         }
+        MenuSeparator {}
+        MenuItem {
+            text: qsTr("Kill process")
+            enabled: rowMenu.killRestriction.length === 0
+            onTriggered: killDialog.openFor(rowMenu.pid, rowMenu.processName, rowMenu.isService)
+        }
+        MenuItem {
+            text: rowMenu.killRestriction
+            visible: rowMenu.killRestriction.length > 0
+                     && rowMenu.killRestriction !== rowMenu.restriction
+                     && rowMenu.killRestriction !== rowMenu.trustRestriction
+            height: visible ? implicitHeight : 0
+            enabled: false
+            font.pixelSize: 11
+        }
+    }
+
+    // YES/NO confirmation before a process is killed
+    Dialog {
+        id: killDialog
+
+        // Process to kill
+        property int pid: 0
+        property string processName: ""
+        property bool isService: false
+
+        function openFor(pid, name, isService) {
+            killDialog.pid = pid;
+            killDialog.processName = name;
+            killDialog.isService = isService;
+            killDialog.open();
+        }
+
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        width: Math.min(460, window.width - 40)
+        modal: true
+        title: qsTr("Kill process")
+        standardButtons: Dialog.Yes | Dialog.No
+
+        Label {
+            width: parent.width
+            wrapMode: Text.WordWrap
+            color: Theme.text
+            text: qsTr("Do you really want to kill %1 (PID %2)?\nUnsaved data of the process is lost.")
+                    .arg(killDialog.processName).arg(killDialog.pid)
+                  + (killDialog.isService
+                     ? "\n" + qsTr("All Windows services hosted by this process are stopped too.")
+                     : "")
+        }
+
+        // No is the default, so Enter does not kill by accident.
+        onOpened: {
+            const noButton = killDialog.standardButton(Dialog.No);
+
+            if (noButton) {
+                noButton.forceActiveFocus();
+            }
+        }
+        onAccepted: window.showActionResult(ProcessModel.killProcess(killDialog.pid))
     }
 
     ColumnLayout {
@@ -672,7 +740,7 @@ ApplicationWindow {
                             onTapped: function (eventPoint) {
                                 const position = cell.mapToItem(window.contentItem, eventPoint.position);
                                 rowMenu.openFor(Number(cell.pid), cell.processName, cell.firewallBlocked,
-                                                cell.trusted, position.x, position.y);
+                                                cell.trusted, cell.isService, position.x, position.y);
                             }
                         }
 

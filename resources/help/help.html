@@ -169,12 +169,17 @@ findings; trust it if you know it.</div>
 <div title="Unblock traffic">Removes it from the blocked list again</div>
 <div title="Add to trust list">Gives the program trust TRUSTED, so it is never blocked, and unblocks it if it is blocked</div>
 <div title="Remove from trust list">Gives it back the trust Mund detected</div>
+<div title="Kill process">Ends the process at once, after you confirm it (unsaved data is lost)</div>
 </div>
 
 <p>Programs on the trust list are not blocked by <b>Block traffic</b> or by
 auto-blocking. Adding a program that is already blocked also unblocks it
 (this needs administrator rights). The trust list is stored and restored at
 the next start-up.</p>
+
+<p><b>Kill process</b> never ends Mund itself or a critical Windows process.
+Killing a service host stops all the services it hosts. Processes of other
+users need administrator rights; protected processes cannot be killed.</p>
 
 <h3 style="color:{{accent}};">Auto-blocking</h3>
 
