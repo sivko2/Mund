@@ -164,6 +164,8 @@ public:
     Q_INVOKABLE QVariantMap setTrafficBlocked(quint32 pid, bool blocked);
     Q_INVOKABLE QString trustRestriction(quint32 pid) const;
     Q_INVOKABLE QVariantMap setTrusted(quint32 pid, bool trusted);
+    Q_INVOKABLE QString killRestriction(quint32 pid) const;
+    Q_INVOKABLE QVariantMap killProcess(quint32 pid);
     Q_INVOKABLE void refresh();
 
 public slots:

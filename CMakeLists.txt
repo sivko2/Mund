@@ -7,7 +7,7 @@ cmake_minimum_required(VERSION 3.25)
 #   (stored in buildrun.txt next to this file, see cmake/BumpBuildRun.cmake).
 # ---------------------------------------------------------------------------
 set(MUND_VERSION_MAJOR 1)
-set(MUND_VERSION_MINOR 0)
+set(MUND_VERSION_MINOR 1)
 
 project(Mund
     VERSION ${MUND_VERSION_MAJOR}.${MUND_VERSION_MINOR}
@@ -77,6 +77,8 @@ qt_add_executable(appMund
     src/processmonitor.cpp
     src/processsecurity.h
     src/processsecurity.cpp
+    src/processkill.h
+    src/processkill.cpp
     src/processmodel.h
     src/processmodel.cpp
     src/scanner.h

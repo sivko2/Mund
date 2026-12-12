@@ -2,6 +2,7 @@
 
 #include "appsettings.h"
 #include "firewall.h"
+#include "processkill.h"
 #include "processsecurity.h"
 #include "trustlist.h"
 
@@ -1322,6 +1323,77 @@ QVariantMap ProcessModel::setTrusted(quint32 pid, bool trusted)
 
     result.insert(QStringLiteral("ok"), !unblock_failed);
     result.insert(QStringLiteral("message"), message);
+
+    return result;
+}
+
+/*
+ * Tells why a process cannot be killed.
+ *
+ * Parameters:
+ * - pid: Process identifier.
+ *
+ * Returns: Reason for the user, or an empty string when it is allowed.
+ */
+QString ProcessModel::killRestriction(quint32 pid) const
+{
+    ProcessInfo info;
+
+    if (!m_source.processByPid(pid, info))
+    {
+        return tr("The process has ended");
+    }
+
+    if (pid == static_cast<quint32>(QCoreApplication::applicationPid()))
+    {
+        return tr("Mund does not kill itself - use Exit in the tray menu");
+    }
+
+    if (info.path.isEmpty())
+    {
+        return tr("Windows does not reveal the executable of this process");
+    }
+
+    if (Firewall::isCriticalExecutable(info.exeName) || isCriticalProcess(pid))
+    {
+        return tr("Critical Windows process - killing it would stop Windows");
+    }
+
+    return QString();
+}
+
+/*
+ * Kills (ends at once) a process. Unsaved data of the process is lost and a
+ * service host ends all the services it hosts.
+ *
+ * Parameters:
+ * - pid: Process identifier.
+ *
+ * Returns: Map with "ok" (bool) and "message" (text for the user).
+ */
+QVariantMap ProcessModel::killProcess(quint32 pid)
+{
+    QVariantMap result;
+    const QString restriction = killRestriction(pid);
+
+    if (!restriction.isEmpty())
+    {
+        result.insert(QStringLiteral("ok"), false);
+        result.insert(QStringLiteral("message"), restriction);
+
+        return result;
+    }
+
+    ProcessInfo info;
+    m_source.processByPid(pid, info);
+    const QString name = info.name.isEmpty() ? info.exeName : info.name;
+    QString message;
+    const bool ok = ::killProcess(pid, info.path, message);
+
+    // The next scan removes the ended process from the table.
+    emit refreshRequested();
+    result.insert(QStringLiteral("ok"), ok);
+    result.insert(QStringLiteral("message"), QStringLiteral("%1: %2").arg(name, message));
 
     return result;
 }
