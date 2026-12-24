@@ -113,6 +113,9 @@ const
   WIN_ICONWARNING  = $0030;
   WIN_TOPMOST      = $00040000;
 
+  // Height of the wizard window in percent of its original (default) height
+  WizardHeightPercent = 75;
+
 var
   // True once the wizard has been raised to the top on its first page
   WizardRaised: Boolean;
@@ -187,6 +190,13 @@ begin
                            MB_SETFOREGROUND or WIN_TOPMOST) = IDYES;
     end;
   end;
+end;
+
+// Reduces the height of the wizard window to WizardHeightPercent of its
+// original height. Setup centers the window itself.
+procedure InitializeWizard();
+begin
+  WizardForm.Height := WizardForm.Height * WizardHeightPercent div 100;
 end;
 
 // Brings the wizard above all other windows when its first page appears

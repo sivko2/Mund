@@ -143,8 +143,8 @@ Each scan checks all live processes; the table shows:
   reverse. ▼/▲ marks the sort column. Unknown values (—) are always last;
   equal values are ordered by name. The order is updated after every scan.
 - Rows are updated in place after a scan, so the scroll position is kept.
-- The System Idle Process, Windows processes and processes
-  without network traffic are hidden by default (see Settings); important
+- The System Idle Process is hidden by default; Windows processes and processes
+  without network traffic can be hidden too (see Settings). Important
   processes (trust CRITICAL or SUSPICIOUS) are always shown.
 - The search box filters by any column and by the threat findings; hover a name
   to see the `.exe`, PID, path and findings.
@@ -461,7 +461,7 @@ Differences from the Inno Setup installer:
 - The version is shown in the About dialog and stored in the `.exe` file
   properties and the installer name.
 - Released installers are kept in `installables/` (current:
-  `installables/MundSetup-v1.1-b205.exe`).
+  `installables/MundSetup-v1.1-b210.exe`).
 
 ---
 
@@ -505,6 +505,9 @@ installer:
   (template `installer/MundTask.xml`: logon trigger, group *Users*, "run with highest
   privileges", no time limit). Windows does not start elevated programs from the
   `Run` registry key; an older `Run` entry is removed on upgrade.
+
+The wizard window is 75 % as high as Inno Setup's default (`WizardHeightPercent`
+in `installer/Mund.iss`).
 
 The last wizard page shows a **Run Mund** checkbox (checked by default); when it
 is left checked, Finish starts Mund (2-second intro, then the tray) with the
