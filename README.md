@@ -6,6 +6,8 @@ cyber-attacks. It lives in the system tray and continuously monitors all live
 processes (CPU usage, network traffic); further protection modules will be
 added in upcoming versions.
 
+![Mund screenshot](screen.png)
+
 Made by **Pronic Apps, Roman Verhovšek s.p.**
 
 The user interface uses the Qt Quick Controls **Material** style and follows the
