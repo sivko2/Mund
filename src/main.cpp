@@ -65,6 +65,10 @@ int main(int argc, char **argv_ptr_ptr)
     // Background application: closing windows must not quit it.
     QApplication::setQuitOnLastWindowClosed(false);
 
+    // Loads the settings and installs the stored language (on the first run the
+    // language of Windows), before any text is shown.
+    AppSettings::instance();
+
     // Only one instance of Mund can run on the computer.
     SingleInstance single_instance;
 
@@ -122,6 +126,12 @@ int main(int argc, char **argv_ptr_ptr)
             QCoreApplication::exit(-1);
         },
         Qt::QueuedConnection);
+
+    // A language selected in the Settings window takes effect at once
+    QObject::connect(AppSettings::instance(), &AppSettings::languageIndexChanged,
+                     &engine, &QQmlEngine::retranslate);
+    QObject::connect(AppSettings::instance(), &AppSettings::languageIndexChanged,
+                     ProcessModel::instance(), &ProcessModel::retranslate);
     engine.loadFromModule("Mund", "Main");
 
     const int exit_code = QApplication::exec();

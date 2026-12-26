@@ -1,0 +1,194 @@
+<!--
+  Mund help text, language "da". Translation of help.html, which also describes
+  the structure of this file. Keep the headings and blocks of both in step.
+-->
+<h2>Velkommen</h2>
+
+<p style="font-size:16px;"><b>Mund - Windows Protector</b> beskytter din Windows-computer. Det kører stille i meddelelsesområdet og kontrollerer løbende alle aktive processer for misbrug.</p>
+
+<div class="cards">
+<div title="Stalkerware og keyloggere">Programmer, der hemmeligt registrerer, hvad du skriver, ser og gør.</div>
+<div title="Kriminelle værktøjer">Fjernadgangstrojanere, banktrojanere og adgangskodetyve.</div>
+<div title="Efterligning">Falske fjernsupportværktøjer og falske Windows-processer.</div>
+<div title="Overvågning og kontrol">Apps til medarbejderovervågning, interne trusler samt skole- og forældrekontrol.</div>
+</div>
+
+<p>Det advarer også om programmer, hvis <b>udgiver</b> eller <b>brugerkonto</b> ikke er legitim.</p>
+
+<div class="callout ok" title="Privat fra starten">Alt kontrolleres lokalt på din computer. Mund kontakter aldrig andre servere.</div>
+
+<h2>Ikon i meddelelsesområdet</h2>
+
+<p>Mund findes i meddelelsesområdet på proceslinjen. <b>Klik</b> på ikonet for at vise hovedvinduet, eller <b>højreklik</b> på det for at åbne menuen:</p>
+
+<div class="defs">
+<div title="Åbn Mund">Viser hovedvinduet</div>
+<div title="Indstillinger">Ændrer, hvordan Mund fungerer</div>
+<div title="Hjælp">Åbner dette vindue</div>
+<div title="Om">Viser version og ophavsret</div>
+<div title="Afslut">Stopper Mund, når du har bekræftet</div>
+</div>
+
+<div class="callout tip" title="Tip">Når hovedvinduet lukkes, skjules det kun; beskyttelsen kører videre i meddelelsesområdet.</div>
+
+<div class="callout note" title="Start ved logon">Mund installeret med installationsprogrammet starter med administratorrettigheder, hver gang du logger på. Microsoft Store-versionen starter ved logon, når du har åbnet den én gang fra menuen Start; slå det fra i Jobliste under <i>Startprogrammer</i>.</div>
+
+<div class="callout note" title="Pop op om blokering">Når automatisk blokering blokerer en proces, vises en lille pop op i 3 sekunder lige over dato og klokkeslæt. Klik på den for at åbne hovedvinduet. Se <i>Blokering og tillidsliste</i>.</div>
+
+<h2>Hovedvindue</h2>
+
+<p>Tabellen viser de aktive processer med disse kolonner:</p>
+
+<div class="defs">
+<div title="Tjeneste eller program">Navn med udråbstegn for tilliden, et ur for en ung tjeneste, mærket <i>tjeneste</i> for Windows-tjenester, <i>start</i> for programmer, der starter ved opstart eller logon, og <i>blokeret</i>, når firewallen blokerer det</div>
+<div title="Tillid">KRITISK, MISTÆNKELIG, NORMAL, BETROET</div>
+<div title="Udgiver">Firmaet, der har lavet programmet</div>
+<div title="Bruger">Kontoen, som processen kører under</div>
+<div title="Integritet">Windows-integritetsniveau (Lav, Mellem, Høj, System, ...)</div>
+<div title="Forhøjet">Om den kører med administratorrettigheder</div>
+<div title="Bekræftet">OK, når kodesignatur og konto består kontrollen</div>
+<div title="CPU">Processorforbrug siden forrige scanning</div>
+<div title="Netværkstrafik">Data sendt og modtaget, siden Mund startede</div>
+</div>
+
+<h3 style="color:{{accent}};">Tip</h3>
+<ul>
+<li><b>Klik på en kolonneoverskrift</b> for at sortere efter den; klik igen for at vende rækkefølgen.</li>
+<li><b>Skriv i søgefeltet</b> for at filtrere efter enhver kolonne eller ethvert fund.</li>
+<li>Markér <b>Kun vigtige</b> for kun at se processer med udråbstegn (KRITISK eller MISTÆNKELIG) eller ur (ung tjeneste).</li>
+<li>Ved siden af antallet af aktive processer tæller værktøjslinjen processer med KRITISK og MISTÆNKELIG (røde og gule udråbstegn), unge tjenester efter urfarve (rød, gul, grøn), processer med mærket <i>tjeneste</i> og programmer med mærket <i>start</i>. En tæller er skjult, mens den er 0; peg på den for at se dens betydning.</li>
+<li><b>Peg på et navn</b> for at se fil, PID, sti, alder, første kørsel, hvad der starter det automatisk, og alle fund.</li>
+<li><b>Højreklik på en række</b> for at blokere den, fjerne blokeringen eller sætte den på tillidslisten.</li>
+<li>En streg (<b>—</b>) betyder, at Windows ikke oplyser værdien.</li>
+</ul>
+
+<h3 style="color:{{accent}};">Startprogrammer</h3>
+<p>Et program, der ikke er en tjeneste, får mærket <i>start</i>, når Windows starter det ved opstart eller logon via:</p>
+<ul>
+<li>en <b>Run</b>-, <b>RunOnce</b>- eller politik-Run-nøgle i registreringsdatabasen (pr. computer eller bruger),</li>
+<li>en genvej eller fil i en <b>Start-mappe</b> (aktuel bruger eller alle brugere),</li>
+<li>en aktiveret <b>planlagt opgave</b> med en udløser ved opstart eller logon.</li>
+</ul>
+<p>Poster, der er slået fra på siden <i>Startprogrammer</i> i Jobliste, tæller ikke. Generelle startprogrammer som cmd.exe, PowerShell eller rundll32.exe får aldrig mærket, fordi mange urelaterede processer bruger dem.</p>
+
+<div class="callout note" title="Derfor er det vigtigt">Skjulte værktøjer installeres sjældent som tjenester; de gemmer sig i Run-nøgler og planlagte opgaver. Mærket <i>start</i> på et program, du ikke genkender, fortjener et nærmere blik.</div>
+
+<h2>Tillidsniveauer</h2>
+
+<p>Hver proces får et af fire tillidsniveauer:</p>
+
+<div class="trust" level="critical" title="KRITISK"><b>Rødt udråbstegn.</b> Stalkerware, kriminelle værktøjer, efterligning, medarbejderovervågning eller forældrekontrol.</div>
+
+<div class="trust" level="suspicious" title="MISTÆNKELIG"><b>Gult udråbstegn.</b> Udgiveren eller brugeren er ikke legitim, f.eks. et usigneret program med administratorrettigheder eller et, der hævder at være fra Microsoft uden Microsofts signatur.</div>
+
+<div class="trust" level="normal" title="NORMAL"><b>Intet mærke.</b> Der blev ikke fundet noget mistænkeligt.</div>
+
+<div class="trust" level="trusted" title="BETROET"><b>På din tillidsliste.</b> Går forud for alle andre niveauer: intet mærke, tælles ikke som vigtig og blokeres aldrig.</div>
+
+<div class="callout tip" title="Godt at vide">Fund er hints, ikke beviser. Software, som din it-afdeling har installeret og oplyst om i en brugspolitik, kan være legitim - sæt den på tillidslisten.</div>
+
+<h2>Aldersniveauer</h2>
+
+<p>Mund kontrollerer også, <b>hvornår hver proces blev kørt første gang</b>. Ny software fortjener et nærmere blik: malware og skjulte værktøjer installeres ofte som en ny tjeneste, kort før de begynder at gøre skade.</p>
+
+<div class="defs">
+<div title="BABY">Første kørsel inden for 24 timer - <b style="color:#C62828;">rødt ur</b> til højre for tjenestens navn</div>
+<div title="BARN">Første kørsel inden for 72 timer - <b style="color:#E6A800;">gult ur</b></div>
+<div title="TEENAGER">Første kørsel inden for 168 timer (en uge) - <b style="color:#2E7D32;">grønt ur</b></div>
+<div title="VOKSEN">Første kørsel tidligere - intet ur</div>
+</div>
+
+<p>Ure vises kun for <b>tjenester</b>; hver process alder vises, når du peger på dens navn. En tjeneste er lige så ung som sin yngste del: dens program eller en tjeneste, den er vært for.</p>
+
+<div class="callout note" title="Sådan findes første kørsel">Mund husker, hvornår det første gang så hvert program og hver tjeneste køre (gemt i registreringsdatabasen under <code>HKCU\Software\Mund\Mund\FirstRun</code>). Med administratorrettigheder læser det også oprettelsestidspunktet for programmets Windows Prefetch-fil, som Windows skriver ved første kørsel. Programmer og tjenester, der allerede fandtes, da Mund begyndte at registrere, tæller som VOKSEN, medmindre deres Prefetch-fil er nyere.</div>
+
+<div class="callout tip" title="Godt at vide">En ung tjeneste er ikke dårlig i sig selv - måske har du lige installeret den. Kontrollér dens udgiver, signatur og fund; hav tillid til den, hvis du kender den.</div>
+
+<h2>Blokering og tillidsliste</h2>
+
+<p><b>Højreklik på en række</b> i tabellen:</p>
+
+<div class="defs">
+<div title="Bloker trafik">Føjer programmet til Windows-firewallens blokeringsliste</div>
+<div title="Fjern blokering">Fjerner det fra blokeringslisten igen</div>
+<div title="Føj til tillidslisten">Giver programmet tilliden BETROET, så det aldrig blokeres, og fjerner en eventuel blokering</div>
+<div title="Fjern fra tillidslisten">Giver det den tillid tilbage, som Mund fandt</div>
+<div title="Tving proces til at lukke">Lukker processen med det samme, når du har bekræftet (ikke-gemte data går tabt)</div>
+</div>
+
+<p>Programmer på tillidslisten blokeres hverken af <b>Bloker trafik</b> eller af automatisk blokering. Hvis du tilføjer et program, der allerede er blokeret, fjernes blokeringen også (det kræver administratorrettigheder). Tillidslisten gemmes og gendannes ved næste start.</p>
+
+<p><b>Tving proces til at lukke</b> lukker aldrig Mund selv eller en kritisk Windows-proces. Når en tjenestevært lukkes, stopper alle dens tjenester. Andre brugeres processer kræver administratorrettigheder; beskyttede processer kan ikke lukkes.</p>
+
+<h3 style="color:{{accent}};">Automatisk blokering</h3>
+
+<p>Når <b>Automatisk blokering</b> er slået til, blokerer Mund automatisk processer efter hver scanning afhængigt af <b>Niveau for automatisk blokering</b>:</p>
+
+<div class="defs">
+<div title="Kun kritiske">Processer med KRITISK blokeres (standard)</div>
+<div title="Kritiske og mistænkelige">Processer med KRITISK og MISTÆNKELIG blokeres</div>
+</div>
+
+<div class="callout note" title="Bemærk">Mund selv, kritiske Windows-processer og programmer på tillidslisten blokeres aldrig automatisk. Sæt en markeret proces på tillidslisten for at fjerne blokeringen permanent, ellers blokeres den igen ved næste scanning.</div>
+
+<h3 style="color:{{accent}};">Pop op om blokering</h3>
+
+<p>Hver gang processer blokeres automatisk, vises en lille pop op i 3 sekunder nederst til højre på skærmen, lige over dato og klokkeslæt:</p>
+
+<div class="defs">
+<div title="Hvad den viser">Navnene på de blokerede processer med deres udråbstegn; højst tre navne, resten som <i>og N mere</i></div>
+<div title="Flere blokeringer">Processer blokeret i samme scanning deler én pop op; nye blokeringer føjes til, mens den vises</div>
+<div title="Klik">Åbner hovedvinduet, hvor du kan fjerne blokeringen eller have tillid til processen</div>
+<div title="Slå fra">Fjern markeringen af <b>Besked om blokering</b> i indstillingerne</div>
+</div>
+
+<div class="callout tip" title="Godt at vide">Pop op-vinduet tager aldrig fokus, så det afbryder ikke din indtastning. Blokering med <b>Bloker trafik</b> i højrekliksmenuen viser ingen pop op.</div>
+
+<h2>Indstillinger</h2>
+
+<p>Åbn <b>Indstillinger</b> fra ikonmenuen eller hovedvinduet. Hver ændring træder i kraft med det samme og huskes til næste start.</p>
+
+<div class="defs">
+<div title="Sprog">Munds sprog; ved første start bruges sproget i Windows</div>
+<div title="Beskyttelse">Når den er slået fra, er registrering af misbrug på pause</div>
+<div title="Automatisk blokering">Blokerer markerede processer automatisk</div>
+<div title="Niveau for automatisk blokering">Kun kritiske eller Kritiske og mistænkelige</div>
+<div title="Besked om blokering">Viser en pop op i 3 sekunder, når en proces blokeres</div>
+<div title="Opdateringsinterval">Pause mellem to scanninger (1 sekund til 1 minut)</div>
+<div title="Kørselsprioritet">Baggrundsscannerens prioritet</div>
+<div title="Start skjult">Starter kun med ikonet i meddelelsesområdet</div>
+<div title="Vis ikke systemets inaktive proces">Skjuler rækken med inaktiv tid</div>
+<div title="Vis ikke Windows-processer">Skjuler Microsoft-programmer med tilliden NORMAL (slået fra som standard)</div>
+<div title="Vis ikke processer uden trafik">Viser kun processer, der bruger netværket (slået fra som standard)</div>
+</div>
+
+<div class="callout tip" title="Altid synlige">Processer med KRITISK og MISTÆNKELIG vises altid, uanset hvad <i>Vis ikke</i>-indstillingerne siger.</div>
+
+<h2>Administratorrettigheder</h2>
+
+<p>Mund kører med administratorrettigheder for at kunne:</p>
+<ul>
+<li>læse konto, integritetsniveau og fil for hver proces,</li>
+<li>se alle planlagte opgaver, der starter programmer ved opstart eller logon,</li>
+<li>måle netværkstrafik pr. proces,</li>
+<li>tilføje og fjerne regler i Windows-firewallen.</li>
+</ul>
+
+<div class="callout note" title="Begrænset visning">Uden administratorrettigheder viser nogle værdier en streg, og hovedvinduet viser <i>Begrænset visning - uden administratorrettigheder</i>.</div>
+
+<div class="callout note" title="Microsoft Store-versionen">Microsoft Store-versionen kører altid uden administratorrettigheder: den viser og vurderer processerne, men kan ikke blokere trafik og måler ikke netværkstrafik. Brug Munds installationsprogram for fuld beskyttelse.</div>
+
+<h2>Beskyttelse af personlige oplysninger</h2>
+
+<ul>
+<li>Mund sender <b>intet</b> nogen steder hen og indlæser intet fra internettet.</li>
+<li>Signaturer kontrolleres mod certifikaterne på din computer.</li>
+<li>Netværkstrafik måles med en privat, lokal Windows-sporingssession.</li>
+<li>Indstillinger, tillidslisten og tidspunkter for første kørsel gemmes kun i din registreringsdatabase under <code>HKCU\Software\Mund\Mund</code>.</li>
+</ul>
+
+<div class="callout ok" title="Afinstallation">Når Mund installeret med installationsprogrammet afinstalleres, slettes dets registreringsnøgle og alle firewallregler, det har oprettet, så intet program forbliver blokeret. Når en ny version installeres, afinstalleres den eksisterende først, men indstillinger, tillidsliste og firewallblokeringer bevares.</div>
+
+<div class="callout note" title="Microsoft Store-versionen">Når Store-versionen afinstalleres, fjernes dens indstillinger, tillidsliste og tidspunkter for første kørsel. Den opretter ingen firewallregler og ingen logonopgave, så intet efterlades.</div>
+
+<p style="color:{{muted}};">Mund - Windows Protector {{version}} · Pronic Apps, Roman Verhovšek s.p.</p>

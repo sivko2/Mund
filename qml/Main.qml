@@ -87,7 +87,7 @@ QtObject {
         visible: true
         icon.source: Theme.trayIcon
         tooltip: AppInfo.name + " " + AppInfo.versionText
-                 + (AppSettings.protectionEnabled ? " - protection active" : " - protection paused")
+                 + " - " + (AppSettings.protectionEnabled ? qsTr("Protection active") : qsTr("Protection paused"))
 
         menu: Platform.Menu {
             Platform.MenuItem {

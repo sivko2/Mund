@@ -134,6 +134,10 @@ struct ProcessInfo
     // Explanation of the verification result
     QString verifyDetail;
 
+    // True when the account of the process token does not match the account
+    // Windows reports for the session
+    bool accountMismatch = false;
+
     // Trust error (HRESULT) of a failed signature check, or 0 when the
     // executable is validly signed or could not be checked
     quint32 trustError = 0;

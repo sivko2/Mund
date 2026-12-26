@@ -1,0 +1,194 @@
+<!--
+  Mund help text, language "hu". Translation of help.html, which also describes
+  the structure of this file. Keep the headings and blocks of both in step.
+-->
+<h2>Üdvözöljük</h2>
+
+<p style="font-size:16px;">A <b>Mund - Windows Protector</b> megvédi Windows rendszerű számítógépét. Csendben fut az értesítési területen, és folyamatosan ellenőrzi az összes futó folyamatot, hogy nem jelent-e visszaélést.</p>
+
+<div class="cards">
+<div title="Kémprogramok és billentyűzetfigyelők">Programok, amelyek titokban rögzítik, mit gépel, lát és csinál.</div>
+<div title="Bűnözői eszközök">Távelérési trójaiak, banki trójaiak és jelszólopók.</div>
+<div title="Megszemélyesítés">Hamis távsegítségi eszközök és hamis Windows-folyamatok.</div>
+<div title="Megfigyelés és felügyelet">Munkavállalói megfigyelésre, belső fenyegetésekre, iskolai és szülői felügyeletre szolgáló alkalmazások.</div>
+</div>
+
+<p>Figyelmeztet azokra a programokra is, amelyek <b>szerzője</b> vagy <b>felhasználói fiókja</b> nem hiteles.</p>
+
+<div class="callout ok" title="Tervezetten privát">Minden ellenőrzés helyben, a számítógépen történik. A Mund soha nem lép kapcsolatba más kiszolgálókkal.</div>
+
+<h2>Tálcaikon</h2>
+
+<p>A Mund a tálca értesítési területén található. A főablak megjelenítéséhez <b>kattintson</b> az ikonra, a menühöz pedig kattintson rá a <b>jobb gombbal</b>:</p>
+
+<div class="defs">
+<div title="Mund megnyitása">Megjeleníti a főablakot</div>
+<div title="Beállítások">Módosítja a Mund működését</div>
+<div title="Súgó">Megnyitja ezt az ablakot</div>
+<div title="Névjegy">Megjeleníti a verziót és a szerzői jogot</div>
+<div title="Kilépés">Megerősítés után leállítja a Mundot</div>
+</div>
+
+<div class="callout tip" title="Tipp">A főablak bezárása csak elrejti azt; a védelem a tálcán tovább fut.</div>
+
+<div class="callout note" title="Indítás bejelentkezéskor">A telepítőprogrammal telepített Mund minden bejelentkezéskor rendszergazdai jogokkal indul. A Microsoft Store-verzió azután indul bejelentkezéskor, hogy egyszer megnyitotta a Start menüből; ezt a Feladatkezelőben, az <i>Indítási alkalmazások</i> lapon kapcsolhatja ki.</div>
+
+<div class="callout note" title="Blokkolási felugró ablak">Amikor az automatikus blokkolás blokkol egy folyamatot, 3 másodpercre egy kis felugró ablak jelenik meg közvetlenül a dátum és az idő fölött. Kattintson rá a főablak megnyitásához. Lásd: <i>Blokkolás és megbízhatók listája</i>.</div>
+
+<h2>Főablak</h2>
+
+<p>A táblázat a futó folyamatokat sorolja fel a következő oszlopokkal:</p>
+
+<div class="defs">
+<div title="Szolgáltatás vagy alkalmazás">Név a bizalmat jelző felkiáltójellel, fiatal szolgáltatásnál órával, Windows-szolgáltatásoknál <i>szolgáltatás</i>, rendszerindításkor vagy bejelentkezéskor induló alkalmazásoknál <i>indítás</i>, a tűzfal által blokkoltaknál <i>blokkolva</i> címkével</div>
+<div title="Bizalom">KRITIKUS, GYANÚS, NORMÁL, MEGBÍZHATÓ</div>
+<div title="Szerző">A programot készítő cég</div>
+<div title="Felhasználó">A fiók, amellyel a folyamat fut</div>
+<div title="Integritás">Windows integritási szint (Alacsony, Közepes, Magas, Rendszer, ...)</div>
+<div title="Emelt szintű">Rendszergazdai jogokkal fut-e</div>
+<div title="Ellenőrzött">OK, ha a kódaláírás és a fiók átmegy az ellenőrzésen</div>
+<div title="CPU">Processzorhasználat az előző vizsgálat óta</div>
+<div title="Hálózati forgalom">A Mund indítása óta küldött és fogadott adatok</div>
+</div>
+
+<h3 style="color:{{accent}};">Tippek</h3>
+<ul>
+<li><b>Kattintson egy oszlopfejlécre</b> a rendezéshez; az újabb kattintás megfordítja a sorrendet.</li>
+<li><b>Írjon a keresőmezőbe</b>, ha bármely oszlop vagy találat szerint szeretne szűrni.</li>
+<li>Jelölje be a <b>Csak fontosak</b> lehetőséget, ha csak a felkiáltójeles (KRITIKUS vagy GYANÚS) vagy órás (fiatal szolgáltatás) folyamatokat szeretné látni.</li>
+<li>A futó folyamatok száma mellett az eszköztár megszámolja a KRITIKUS és GYANÚS folyamatokat (piros és sárga felkiáltójelek), a fiatal szolgáltatásokat az óra színe szerint (piros, sárga, zöld), a <i>szolgáltatás</i> címkéjű folyamatokat és a <i>indítás</i> címkéjű alkalmazásokat. A számláló rejtve van, amíg 0; jelentéséhez vigye fölé az egérmutatót.</li>
+<li><b>Vigye az egérmutatót egy név fölé</b>, hogy lássa a fájlt, a PID-et, az elérési utat, a kort, az első futtatást, az automatikus indítás módját és az összes találatot.</li>
+<li><b>Kattintson a jobb gombbal egy sorra</b> a blokkoláshoz, a feloldáshoz vagy a megbízhatók listájához adáshoz.</li>
+<li>A kötőjel (<b>—</b>) azt jelenti, hogy a Windows nem fedi fel az értéket.</li>
+</ul>
+
+<h3 style="color:{{accent}};">Indítási alkalmazások</h3>
+<p>Az az alkalmazás, amely nem szolgáltatás, akkor kap <i>indítás</i> címkét, ha a Windows rendszerindításkor vagy bejelentkezéskor elindítja a következők egyikével:</p>
+<ul>
+<li><b>Run</b>, <b>RunOnce</b> vagy házirendi Run beállításkulcs (gépenként vagy felhasználónként),</li>
+<li>parancsikon vagy fájl egy <b>Indítópult mappában</b> (aktuális felhasználó vagy minden felhasználó),</li>
+<li>engedélyezett <b>ütemezett feladat</b> rendszerindítási vagy bejelentkezési eseményindítóval.</li>
+</ul>
+<p>A Feladatkezelő <i>Indítási alkalmazások</i> lapján kikapcsolt bejegyzések nem számítanak. Az általános indítóprogramok, például a cmd.exe, a PowerShell vagy a rundll32.exe soha nem kapják meg a címkét, mert sok egymástól független folyamat használja őket.</p>
+
+<div class="callout note" title="Miért fontos">A rejtett eszközök ritkán települnek szolgáltatásként; inkább Run kulcsokban és ütemezett feladatokban bújnak meg. Egy ismeretlen program <i>indítás</i> címkéje alaposabb figyelmet érdemel.</div>
+
+<h2>Bizalmi szintek</h2>
+
+<p>Minden folyamat négy bizalmi szint egyikét kapja:</p>
+
+<div class="trust" level="critical" title="KRITIKUS"><b>Piros felkiáltójel.</b> Kémprogram, bűnözői eszköz, megszemélyesítés, munkavállalói megfigyelés vagy szülői felügyelet.</div>
+
+<div class="trust" level="suspicious" title="GYANÚS"><b>Sárga felkiáltójel.</b> A szerző vagy a felhasználó nem hiteles, például egy rendszergazdai jogokkal futó aláíratlan program, vagy olyan, amely Microsoft-aláírás nélkül állítja, hogy a Microsofttól származik.</div>
+
+<div class="trust" level="normal" title="NORMÁL"><b>Nincs jel.</b> Semmi gyanús nem található.</div>
+
+<div class="trust" level="trusted" title="MEGBÍZHATÓ"><b>A megbízhatók listáján.</b> Minden más szintet felülbírál: nincs jel, nem számít fontosnak, és soha nincs blokkolva.</div>
+
+<div class="callout tip" title="Jó tudni">A találatok jelzések, nem bizonyítékok. Az informatikai osztály által telepített és a használati szabályzatban közölt szoftver lehet jogszerű - adja hozzá a megbízhatók listájához.</div>
+
+<h2>Korszintek</h2>
+
+<p>A Mund azt is ellenőrzi, <b>mikor futott először az egyes folyamat</b>. Az új szoftver alaposabb figyelmet érdemel: a kártevőket és a rejtett eszközöket gyakran új szolgáltatásként telepítik röviddel azelőtt, hogy kárt okoznának.</p>
+
+<div class="defs">
+<div title="BABA">Első futtatás 24 órán belül - <b style="color:#C62828;">piros óra</b> a szolgáltatás nevétől jobbra</div>
+<div title="GYEREK">Első futtatás 72 órán belül - <b style="color:#E6A800;">sárga óra</b></div>
+<div title="TINÉDZSER">Első futtatás 168 órán (egy héten) belül - <b style="color:#2E7D32;">zöld óra</b></div>
+<div title="FELNŐTT">Korábbi első futtatás - nincs óra</div>
+</div>
+
+<p>Óra csak <b>szolgáltatásoknál</b> jelenik meg; az egyes folyamatok kora akkor látható, ha a nevük fölé viszi az egérmutatót. Egy szolgáltatás olyan fiatal, mint a legfiatalabb része: a programja vagy bármely általa futtatott szolgáltatás.</p>
+
+<div class="callout note" title="Az első futtatás megállapítása">A Mund megjegyzi, mikor látta először futni az egyes programokat és szolgáltatásokat (a beállításjegyzékben itt tárolva: <code>HKCU\Software\Mund\Mund\FirstRun</code>). Rendszergazdai jogokkal a program Windows Prefetch-fájljának létrehozási idejét is beolvassa, amelyet a Windows az első futtatáskor ír. A figyelés kezdetekor már meglévő programok és szolgáltatások FELNŐTT szintűnek számítanak, kivéve, ha a Prefetch-fájljuk újabb.</div>
+
+<div class="callout tip" title="Jó tudni">Egy fiatal szolgáltatás önmagában nem rossz - lehet, hogy éppen most telepítette. Ellenőrizze a szerzőjét, az aláírását és a találatokat; ha ismeri, bízzon benne.</div>
+
+<h2>Blokkolás és megbízhatók listája</h2>
+
+<p><b>Kattintson a jobb gombbal egy sorra</b> a táblázatban:</p>
+
+<div class="defs">
+<div title="Forgalom blokkolása">Hozzáadja a programot a Windows tűzfal blokkolási listájához</div>
+<div title="Forgalom blokkolásának feloldása">Újra eltávolítja a blokkolási listáról</div>
+<div title="Hozzáadás a megbízhatók listájához">MEGBÍZHATÓ bizalmat ad a programnak, így soha nem blokkolódik, és feloldja, ha blokkolva van</div>
+<div title="Eltávolítás a megbízhatók listájáról">Visszaadja a Mund által észlelt bizalmat</div>
+<div title="Folyamat kényszerített leállítása">Megerősítés után azonnal leállítja a folyamatot (a nem mentett adatok elvesznek)</div>
+</div>
+
+<p>A megbízhatók listáján lévő programokat sem a <b>Forgalom blokkolása</b>, sem az automatikus blokkolás nem blokkolja. Egy már blokkolt program hozzáadása fel is oldja a blokkolást (ehhez rendszergazdai jogok szükségesek). A lista mentésre kerül, és a következő indításkor visszaáll.</p>
+
+<p>A <b>Folyamat kényszerített leállítása</b> soha nem állítja le magát a Mundot vagy kritikus Windows-folyamatot. Egy szolgáltatásgazda leállítása az összes általa futtatott szolgáltatást leállítja. Más felhasználók folyamataihoz rendszergazdai jogok szükségesek; a védett folyamatok nem állíthatók le.</p>
+
+<h3 style="color:{{accent}};">Automatikus blokkolás</h3>
+
+<p>Ha az <b>Automatikus blokkolás</b> be van kapcsolva, a Mund minden vizsgálat után automatikusan blokkol folyamatokat a következő beállítás szerint: <b>Automatikus blokkolás szintje</b>.</p>
+
+<div class="defs">
+<div title="Csak kritikus">A KRITIKUS folyamatok blokkolódnak (alapértelmezett)</div>
+<div title="Kritikus és gyanús">A KRITIKUS és GYANÚS folyamatok blokkolódnak</div>
+</div>
+
+<div class="callout note" title="Megjegyzés">Maga a Mund, a kritikus Windows-folyamatok és a megbízhatók listáján lévő programok soha nem blokkolódnak automatikusan. Egy megjelölt folyamat végleges feloldásához adja hozzá a megbízhatók listájához (ez feloldja), különben a következő vizsgálatkor ismét blokkolódik.</div>
+
+<h3 style="color:{{accent}};">Blokkolási felugró ablak</h3>
+
+<p>Amikor folyamatok automatikusan blokkolódnak, 3 másodpercre egy kis felugró ablak jelenik meg a képernyő jobb alsó sarkában, közvetlenül a dátum és az idő fölött:</p>
+
+<div class="defs">
+<div title="Mit mutat">A blokkolt folyamatok nevei a felkiáltójelükkel; legfeljebb három név, a többi így: <i>és még N</i></div>
+<div title="Több blokkolás">Az egy vizsgálatban blokkolt folyamatok közös felugró ablakban jelennek meg; az új blokkolások hozzáadódnak, amíg látható</div>
+<div title="Kattintás">Megnyitja a főablakot, ahol feloldhatja a folyamatot, vagy megbízhatónak jelölheti</div>
+<div title="Kikapcsolás">Törölje a <b>Blokkolási értesítés</b> jelölését a beállításokban</div>
+</div>
+
+<div class="callout tip" title="Jó tudni">A felugró ablak soha nem veszi át a fókuszt, így nem szakítja meg a gépelést. A helyi menü <b>Forgalom blokkolása</b> parancsával végzett blokkolás nem jelenít meg felugró ablakot.</div>
+
+<h2>Beállítások</h2>
+
+<p>Nyissa meg a <b>Beállítások</b> ablakot a tálcamenüből vagy a főablakból. Minden módosítás azonnal érvénybe lép, és a következő indításra is megmarad.</p>
+
+<div class="defs">
+<div title="Nyelv">A Mund nyelve; az első indítás a Windows nyelvét használja</div>
+<div title="Védelem">Kikapcsolva a visszaélések észlelése szünetel</div>
+<div title="Automatikus blokkolás">Automatikusan blokkolja a megjelölt folyamatokat</div>
+<div title="Automatikus blokkolás szintje">Csak kritikus vagy Kritikus és gyanús</div>
+<div title="Blokkolási értesítés">3 másodperces felugró ablakot jelenít meg folyamat blokkolásakor</div>
+<div title="Frissítési időköz">Szünet két vizsgálat között (1 másodperctől 1 percig)</div>
+<div title="Futási prioritás">A háttérvizsgálat prioritása</div>
+<div title="Indítás rejtve">Csak a tálcaikonnal indul</div>
+<div title="Rendszer üresjárati folyamatának elrejtése">Elrejti az üresjárati idő sorát</div>
+<div title="Windows-folyamatok elrejtése">Elrejti a NORMÁL bizalmú Microsoft-programokat (alapértelmezés szerint kikapcsolva)</div>
+<div title="Forgalom nélküli folyamatok elrejtése">Csak a hálózatot használó folyamatokat mutatja (alapértelmezés szerint kikapcsolva)</div>
+</div>
+
+<div class="callout tip" title="Mindig látható">A KRITIKUS és GYANÚS folyamatok mindig láthatók, függetlenül az elrejtési beállításoktól.</div>
+
+<h2>Rendszergazdai jogok</h2>
+
+<p>A Mund rendszergazdai jogokkal fut, hogy képes legyen:</p>
+<ul>
+<li>minden folyamat fiókjának, integritási szintjének és fájljának olvasására,</li>
+<li>az összes olyan ütemezett feladat megtekintésére, amely rendszerindításkor vagy bejelentkezéskor programot indít,</li>
+<li>a hálózati forgalom folyamatonkénti mérésére,</li>
+<li>Windows tűzfalszabályok hozzáadására és eltávolítására.</li>
+</ul>
+
+<div class="callout note" title="Korlátozott nézet">Rendszergazdai jogok nélkül egyes értékek helyén kötőjel látható, és a főablakban ez jelenik meg: <i>Korlátozott nézet - rendszergazdai jogok nélkül</i>.</div>
+
+<div class="callout note" title="Microsoft Store-verzió">A Microsoft Store-verzió mindig rendszergazdai jogok nélkül fut: megjeleníti és értékeli a folyamatokat, de nem tud forgalmat blokkolni, és nem méri a hálózati forgalmat. A teljes védelemhez használja a Mund telepítőprogramját.</div>
+
+<h2>Adatvédelem</h2>
+
+<ul>
+<li>A Mund <b>semmit</b> sem küld sehova, és semmit sem tölt be az internetről.</li>
+<li>Az aláírások ellenőrzése a számítógépen tárolt tanúsítványokkal történik.</li>
+<li>A hálózati forgalom mérése privát, helyi Windows-nyomkövetési munkamenettel történik.</li>
+<li>A beállítások, a megbízhatók listája és az első futtatások ideje csak a beállításjegyzékben tárolódik itt: <code>HKCU\Software\Mund\Mund</code>.</li>
+</ul>
+
+<div class="callout ok" title="Eltávolítás">A telepítőprogrammal telepített Mund eltávolítása törli a beállításkulcsát és az összes általa létrehozott tűzfalszabályt, így egyetlen program sem marad blokkolva. Új verzió telepítésekor először a meglévő verzió törlődik, de a beállítások, a megbízhatók listája és a tűzfalblokkolások megmaradnak.</div>
+
+<div class="callout note" title="Microsoft Store-verzió">A Store-verzió eltávolítása törli a beállításait, a megbízhatók listáját és az első futtatások idejét. Nem hoz létre tűzfalszabályt vagy bejelentkezési feladatot, így semmi sem marad utána.</div>
+
+<p style="color:{{muted}};">Mund - Windows Protector {{version}} · Pronic Apps, Roman Verhovšek s.p.</p>

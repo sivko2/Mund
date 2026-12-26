@@ -1,0 +1,194 @@
+<!--
+  Mund help text, language "fi". Translation of help.html, which also describes
+  the structure of this file. Keep the headings and blocks of both in step.
+-->
+<h2>Tervetuloa</h2>
+
+<p style="font-size:16px;"><b>Mund - Windows Protector</b> suojaa Windows-tietokonettasi. Se toimii huomaamattomasti ilmaisinalueella ja tarkistaa jatkuvasti jokaisen käynnissä olevan prosessin väärinkäytösten varalta.</p>
+
+<div class="cards">
+<div title="Vakoiluohjelmat ja näppäilyntallentimet">Ohjelmat, jotka salaa tallentavat, mitä kirjoitat, näet ja teet.</div>
+<div title="Rikolliset työkalut">Etäkäyttötroijalaiset, pankkitroijalaiset ja salasanavarkaat.</div>
+<div title="Tekeytyminen">Väärennetyt etätukityökalut ja väärennetyt Windows-prosessit.</div>
+<div title="Seuranta ja valvonta">Sovellukset työntekijöiden valvontaan, sisäpiiriuhkiin sekä koulu- ja käyttäjävalvontaan.</div>
+</div>
+
+<p>Se varoittaa myös ohjelmista, joiden <b>tekijä</b> tai <b>käyttäjätili</b> ei ole laillinen.</p>
+
+<div class="callout ok" title="Yksityinen lähtökohtaisesti">Kaikki tarkistetaan paikallisesti tietokoneellasi. Mund ei koskaan ota yhteyttä muihin palvelimiin.</div>
+
+<h2>Ilmaisinalueen kuvake</h2>
+
+<p>Mund on tehtäväpalkin ilmaisinalueella. <b>Napsauta</b> kuvaketta, niin pääikkuna avautuu, tai napsauta sitä <b>hiiren kakkospainikkeella</b>, niin valikko avautuu:</p>
+
+<div class="defs">
+<div title="Avaa Mund">Näyttää pääikkunan</div>
+<div title="Asetukset">Muuttaa Mundin toimintaa</div>
+<div title="Ohje">Avaa tämän ikkunan</div>
+<div title="Tietoja">Näyttää version ja tekijänoikeudet</div>
+<div title="Lopeta">Lopettaa Mundin vahvistuksen jälkeen</div>
+</div>
+
+<div class="callout tip" title="Vihje">Pääikkunan sulkeminen vain piilottaa sen; suojaus jatkuu ilmaisinalueella.</div>
+
+<div class="callout note" title="Käynnistys kirjauduttaessa">Asennusohjelmalla asennettu Mund käynnistyy järjestelmänvalvojan oikeuksin aina, kun kirjaudut sisään. Microsoft Store -versio käynnistyy kirjauduttaessa, kun olet kerran avannut sen Käynnistä-valikosta; poista tämä käytöstä Tehtävienhallinnan kohdassa <i>Käynnistyssovellukset</i>.</div>
+
+<div class="callout note" title="Eston ponnahdusikkuna">Kun automaattinen esto estää prosessin, juuri päivämäärän ja kellonajan yläpuolella näkyy 3 sekunnin ajan pieni ponnahdusikkuna. Avaa pääikkuna napsauttamalla sitä. Katso <i>Estäminen ja luotettujen luettelo</i>.</div>
+
+<h2>Pääikkuna</h2>
+
+<p>Taulukossa näkyvät käynnissä olevat prosessit seuraavin sarakkein:</p>
+
+<div class="defs">
+<div title="Palvelu tai sovellus">Nimi sekä luottamusta kuvaava huutomerkki, nuoren palvelun kello, merkki <i>palvelu</i> Windows-palveluille, <i>käynnistys</i> käynnistyksen tai kirjautumisen yhteydessä alkaville sovelluksille ja <i>estetty</i>, kun palomuuri estää sen</div>
+<div title="Luottamus">KRIITTINEN, EPÄILYTTÄVÄ, NORMAALI, LUOTETTU</div>
+<div title="Tekijä">Ohjelman tehnyt yritys</div>
+<div title="Käyttäjä">Tili, jolla prosessi toimii</div>
+<div title="Eheystaso">Windowsin eheystaso (Matala, Keskitaso, Korkea, Järjestelmä, ...)</div>
+<div title="Korotettu">Toimiiko se järjestelmänvalvojan oikeuksin</div>
+<div title="Tarkistettu">OK, kun koodin allekirjoitus ja tili läpäisevät tarkistukset</div>
+<div title="CPU">Suorittimen käyttö edellisen tarkistuksen jälkeen</div>
+<div title="Verkkoliikenne">Mundin käynnistyksen jälkeen lähetetyt ja vastaanotetut tiedot</div>
+</div>
+
+<h3 style="color:{{accent}};">Vihjeitä</h3>
+<ul>
+<li><b>Napsauta sarakeotsikkoa</b>, niin taulukko lajitellaan sen mukaan; uusi napsautus kääntää järjestyksen.</li>
+<li><b>Kirjoita hakukenttään</b>, niin voit suodattaa minkä tahansa sarakkeen tai löydöksen mukaan.</li>
+<li>Valitse <b>Vain tärkeät</b>, niin näet vain prosessit, joilla on huutomerkki (KRIITTINEN tai EPÄILYTTÄVÄ) tai kello (nuori palvelu).</li>
+<li>Käynnissä olevien prosessien määrän vieressä työkalurivi laskee KRIITTINEN- ja EPÄILYTTÄVÄ-prosessit (punaiset ja keltaiset huutomerkit), nuoret palvelut kellon värin mukaan (punainen, keltainen, vihreä), <i>palvelu</i>-prosessit ja <i>käynnistys</i>-sovellukset. Laskuri on piilossa, kun se on 0; vie osoitin sen päälle, niin näet merkityksen.</li>
+<li><b>Vie osoitin nimen päälle</b>, niin näet tiedoston, PID:n, polun, iän, ensimmäisen suorituksen, automaattisen käynnistystavan ja kaikki löydökset.</li>
+<li><b>Napsauta riviä hiiren kakkospainikkeella</b>, niin voit estää sen, poistaa eston tai lisätä sen luotettujen luetteloon.</li>
+<li>Viiva (<b>—</b>) tarkoittaa, ettei Windows paljasta arvoa.</li>
+</ul>
+
+<h3 style="color:{{accent}};">Käynnistyssovellukset</h3>
+<p>Sovellus, joka ei ole palvelu, saa merkin <i>käynnistys</i>, kun Windows käynnistää sen käynnistyksen tai kirjautumisen yhteydessä jollakin näistä:</p>
+<ul>
+<li>rekisteriavain <b>Run</b>, <b>RunOnce</b> tai käytännön Run (tietokone- tai käyttäjäkohtainen),</li>
+<li>pikakuvake tai tiedosto <b>Käynnistys-kansiossa</b> (nykyinen käyttäjä tai kaikki käyttäjät),</li>
+<li>käytössä oleva <b>ajoitettu tehtävä</b>, jonka käynnistin on käynnistys tai kirjautuminen.</li>
+</ul>
+<p>Tehtävienhallinnan <i>Käynnistyssovellukset</i>-sivulla poistettuja kohtia ei lasketa. Yleiset käynnistimet, kuten cmd.exe, PowerShell tai rundll32.exe, eivät koskaan saa merkkiä, koska monet toisiinsa liittymättömät prosessit käyttävät niitä.</p>
+
+<div class="callout note" title="Miksi sillä on väliä">Piilotetut työkalut asentuvat harvoin palveluiksi; ne piiloutuvat Run-avaimiin ja ajoitettuihin tehtäviin. Merkki <i>käynnistys</i> tuntemattomassa ohjelmassa ansaitsee tarkemman katseen.</div>
+
+<h2>Luottamustasot</h2>
+
+<p>Jokainen prosessi saa yhden neljästä luottamustasosta:</p>
+
+<div class="trust" level="critical" title="KRIITTINEN"><b>Punainen huutomerkki.</b> Vakoiluohjelma, rikolliset työkalut, tekeytyminen, työntekijöiden valvonta tai käyttäjävalvonta.</div>
+
+<div class="trust" level="suspicious" title="EPÄILYTTÄVÄ"><b>Keltainen huutomerkki.</b> Tekijä tai käyttäjä ei ole laillinen, esim. allekirjoittamaton ohjelma järjestelmänvalvojan oikeuksin tai ohjelma, joka väittää olevansa Microsoftilta ilman Microsoftin allekirjoitusta.</div>
+
+<div class="trust" level="normal" title="NORMAALI"><b>Ei merkkiä.</b> Mitään epäilyttävää ei löytynyt.</div>
+
+<div class="trust" level="trusted" title="LUOTETTU"><b>Luotettujen luettelossasi.</b> Ohittaa kaikki muut tasot: ei merkkiä, ei lasketa tärkeäksi eikä koskaan estetä.</div>
+
+<div class="callout tip" title="Hyvä tietää">Löydökset ovat vihjeitä, eivät todisteita. IT-osastosi asentama ja käyttöehdoissa ilmoitettu ohjelmisto voi olla laillinen - lisää se luotettujen luetteloon.</div>
+
+<h2>Ikätasot</h2>
+
+<p>Mund tarkistaa myös, <b>milloin kukin prosessi suoritettiin ensimmäisen kerran</b>. Uusi ohjelmisto ansaitsee tarkemman katseen: haittaohjelmat ja piilotetut työkalut asennetaan usein uutena palveluna juuri ennen kuin ne alkavat tehdä vahinkoa.</p>
+
+<div class="defs">
+<div title="VAUVA">Ensimmäinen suoritus 24 tunnin sisällä - <b style="color:#C62828;">punainen kello</b> palvelun nimen oikealla puolella</div>
+<div title="LAPSI">Ensimmäinen suoritus 72 tunnin sisällä - <b style="color:#E6A800;">keltainen kello</b></div>
+<div title="TEINI">Ensimmäinen suoritus 168 tunnin (viikon) sisällä - <b style="color:#2E7D32;">vihreä kello</b></div>
+<div title="AIKUINEN">Ensimmäinen suoritus aiemmin - ei kelloa</div>
+</div>
+
+<p>Kellot näytetään vain <b>palveluille</b>; jokaisen prosessin ikä näkyy, kun viet osoittimen sen nimen päälle. Palvelu on yhtä nuori kuin sen nuorin osa: sen ohjelma tai mikä tahansa sen isännöimä palvelu.</p>
+
+<div class="callout note" title="Miten ensimmäinen suoritus selvitetään">Mund muistaa, milloin se ensimmäisen kerran näki kunkin ohjelman ja palvelun käynnissä (tallennettu rekisteriin kohtaan <code>HKCU\Software\Mund\Mund\FirstRun</code>). Järjestelmänvalvojan oikeuksin se lukee myös ohjelman Windows Prefetch -tiedoston luontiajan; Windows kirjoittaa tiedoston ensimmäisellä suorituskerralla. Ohjelmat ja palvelut, jotka olivat olemassa jo seurannan alkaessa, lasketaan tasoon AIKUINEN, ellei niiden Prefetch-tiedosto ole uudempi.</div>
+
+<div class="callout tip" title="Hyvä tietää">Nuori palvelu ei itsessään ole paha - olet ehkä juuri asentanut sen. Tarkista sen tekijä, allekirjoitus ja löydökset; luota siihen, jos tunnet sen.</div>
+
+<h2>Estäminen ja luotettujen luettelo</h2>
+
+<p><b>Napsauta taulukon riviä hiiren kakkospainikkeella</b>:</p>
+
+<div class="defs">
+<div title="Estä liikenne">Lisää ohjelman Windowsin palomuurin estoluetteloon</div>
+<div title="Poista liikenteen esto">Poistaa sen taas estoluettelosta</div>
+<div title="Lisää luotettujen luetteloon">Antaa ohjelmalle luottamuksen LUOTETTU, joten sitä ei koskaan estetä, ja poistaa mahdollisen eston</div>
+<div title="Poista luotettujen luettelosta">Palauttaa sille Mundin tunnistaman luottamuksen</div>
+<div title="Pakota prosessi loppumaan">Lopettaa prosessin heti vahvistuksen jälkeen (tallentamattomat tiedot menetetään)</div>
+</div>
+
+<p>Luotettujen luettelossa olevia ohjelmia ei estä <b>Estä liikenne</b> eikä automaattinen esto. Jo estetyn ohjelman lisääminen myös poistaa sen eston (edellyttää järjestelmänvalvojan oikeuksia). Luettelo tallennetaan ja palautetaan seuraavassa käynnistyksessä.</p>
+
+<p><b>Pakota prosessi loppumaan</b> ei koskaan lopeta Mundia tai kriittistä Windows-prosessia. Palveluisännän lopettaminen pysäyttää kaikki sen isännöimät palvelut. Muiden käyttäjien prosessit edellyttävät järjestelmänvalvojan oikeuksia; suojattuja prosesseja ei voi lopettaa.</p>
+
+<h3 style="color:{{accent}};">Automaattinen esto</h3>
+
+<p>Kun <b>Automaattinen esto</b> on käytössä, Mund estää prosesseja automaattisesti jokaisen tarkistuksen jälkeen asetuksen <b>Automaattisen eston taso</b> mukaan:</p>
+
+<div class="defs">
+<div title="Vain kriittiset">KRIITTINEN-prosessit estetään (oletus)</div>
+<div title="Kriittiset ja epäilyttävät">KRIITTINEN- ja EPÄILYTTÄVÄ-prosessit estetään</div>
+</div>
+
+<div class="callout note" title="Huomautus">Mundia, kriittisiä Windows-prosesseja ja luotettujen luettelon ohjelmia ei koskaan estetä automaattisesti. Jos haluat poistaa merkityn prosessin eston pysyvästi, lisää se luotettujen luetteloon (tämä poistaa eston), muuten se estetään uudelleen seuraavassa tarkistuksessa.</div>
+
+<h3 style="color:{{accent}};">Eston ponnahdusikkuna</h3>
+
+<p>Aina kun prosesseja estetään automaattisesti, näytön oikeassa alakulmassa, juuri päivämäärän ja kellonajan yläpuolella, näkyy 3 sekunnin ajan pieni ponnahdusikkuna:</p>
+
+<div class="defs">
+<div title="Mitä se näyttää">Estettyjen prosessien nimet huutomerkkeineen; enintään kolme nimeä, loput muodossa <i>ja vielä N</i></div>
+<div title="Useita estoja">Samassa tarkistuksessa estetyt prosessit näkyvät yhdessä ponnahdusikkunassa; uudet estot lisätään siihen, kun se on näkyvissä</div>
+<div title="Napsautus">Avaa pääikkunan, jossa voit poistaa eston tai luottaa prosessiin</div>
+<div title="Poistaminen käytöstä">Poista asetuksista valinta <b>Estoilmoitus</b></div>
+</div>
+
+<div class="callout tip" title="Hyvä tietää">Ponnahdusikkuna ei koskaan vie kohdistusta, joten se ei keskeytä kirjoittamista. Estäminen pikavalikon komennolla <b>Estä liikenne</b> ei näytä ponnahdusikkunaa.</div>
+
+<h2>Asetukset</h2>
+
+<p>Avaa <b>Asetukset</b> kuvakkeen valikosta tai pääikkunasta. Jokainen muutos tulee heti voimaan ja säilyy seuraavaan käynnistykseen.</p>
+
+<div class="defs">
+<div title="Kieli">Mundin kieli; ensimmäinen käynnistys käyttää Windowsin kieltä</div>
+<div title="Suojaus">Kun suojaus on pois, väärinkäytösten tunnistus on keskeytetty</div>
+<div title="Automaattinen esto">Estää merkityt prosessit automaattisesti</div>
+<div title="Automaattisen eston taso">Vain kriittiset tai Kriittiset ja epäilyttävät</div>
+<div title="Estoilmoitus">Näyttää ponnahdusikkunan 3 sekuntia, kun prosessi estetään</div>
+<div title="Päivitysväli">Tauko kahden tarkistuksen välillä (1 sekunti – 1 minuutti)</div>
+<div title="Suoritusprioriteetti">Taustatarkistuksen prioriteetti</div>
+<div title="Käynnistä piilotettuna">Käynnistyy vain ilmaisinalueen kuvakkeena</div>
+<div title="Älä näytä järjestelmän vapaaprosessia">Piilottaa vapaa-ajan rivin</div>
+<div title="Älä näytä Windows-prosesseja">Piilottaa Microsoftin ohjelmat, joiden luottamus on NORMAALI (oletuksena pois)</div>
+<div title="Älä näytä prosesseja, joilla ei ole liikennettä">Näyttää vain verkkoa käyttävät prosessit (oletuksena pois)</div>
+</div>
+
+<div class="callout tip" title="Aina näkyvissä">KRIITTINEN- ja EPÄILYTTÄVÄ-prosessit näytetään aina <i>Älä näytä</i> -asetuksista riippumatta.</div>
+
+<h2>Järjestelmänvalvojan oikeudet</h2>
+
+<p>Mund toimii järjestelmänvalvojan oikeuksin, jotta se voi:</p>
+<ul>
+<li>lukea jokaisen prosessin tilin, eheystason ja tiedoston,</li>
+<li>nähdä kaikki ajoitetut tehtävät, jotka käynnistävät ohjelmia käynnistyksen tai kirjautumisen yhteydessä,</li>
+<li>mitata verkkoliikennettä prosesseittain,</li>
+<li>lisätä ja poistaa Windowsin palomuurin sääntöjä.</li>
+</ul>
+
+<div class="callout note" title="Rajoitettu näkymä">Ilman järjestelmänvalvojan oikeuksia joissakin arvoissa on viiva ja pääikkunassa näkyy <i>Rajoitettu näkymä - ilman järjestelmänvalvojan oikeuksia</i>.</div>
+
+<div class="callout note" title="Microsoft Store -versio">Microsoft Store -versio toimii aina ilman järjestelmänvalvojan oikeuksia: se näyttää ja arvioi prosessit, mutta ei voi estää liikennettä eikä mittaa verkkoliikennettä. Täyden suojauksen saat Mundin asennusohjelmalla.</div>
+
+<h2>Tietosuoja</h2>
+
+<ul>
+<li>Mund <b>ei lähetä mitään</b> minnekään eikä lataa mitään internetistä.</li>
+<li>Allekirjoitukset tarkistetaan tietokoneelle tallennettujen varmenteiden avulla.</li>
+<li>Verkkoliikenne mitataan yksityisellä, paikallisella Windowsin jäljitysistunnolla.</li>
+<li>Asetukset, luotettujen luettelo ja ensimmäisten suoritusten ajat tallennetaan vain omaan rekisteriisi kohtaan <code>HKCU\Software\Mund\Mund</code>.</li>
+</ul>
+
+<div class="callout ok" title="Asennuksen poistaminen">Asennusohjelmalla asennetun Mundin poistaminen poistaa sen rekisteriavaimen ja kaikki sen luomat palomuurisäännöt, joten mikään ohjelma ei jää estetyksi. Uuden version asennus poistaa ensin aiemman version, mutta säilyttää asetukset, luotettujen luettelon ja palomuuriestot.</div>
+
+<div class="callout note" title="Microsoft Store -versio">Store-version poistaminen poistaa sen asetukset, luotettujen luettelon ja ensimmäisten suoritusten ajat. Se ei luo palomuurisääntöjä eikä kirjautumistehtävää, joten mitään ei jää jäljelle.</div>
+
+<p style="color:{{muted}};">Mund - Windows Protector {{version}} · Pronic Apps, Roman Verhovšek s.p.</p>

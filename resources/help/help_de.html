@@ -1,0 +1,194 @@
+<!--
+  Mund help text, language "de". Translation of help.html, which also describes
+  the structure of this file. Keep the headings and blocks of both in step.
+-->
+<h2>Willkommen</h2>
+
+<p style="font-size:16px;"><b>Mund - Windows Protector</b> schützt Ihren Windows-Computer. Es läuft unauffällig im Infobereich und prüft laufend jeden aktiven Prozess auf Ihrem Computer auf Missbrauch.</p>
+
+<div class="cards">
+<div title="Stalkerware &amp; Keylogger">Programme, die heimlich aufzeichnen, was Sie tippen, sehen und tun.</div>
+<div title="Kriminelle Werkzeuge">Fernzugriffs- und Banking-Trojaner sowie Passwortdiebe.</div>
+<div title="Identitätstäuschung">Gefälschte Fernwartungstools und gefälschte Windows-Prozesse.</div>
+<div title="Überwachung &amp; Kontrolle">Apps zur Mitarbeiterüberwachung, gegen Insider-Bedrohungen sowie Schul- und Kindersicherungs-Apps.</div>
+</div>
+
+<p>Es warnt auch vor Programmen, deren <b>Autor</b> oder <b>Benutzerkonto</b> nicht legitim ist.</p>
+
+<div class="callout ok" title="Privat von Grund auf">Alles wird lokal auf Ihrem Computer geprüft. Mund kontaktiert niemals andere Server.</div>
+
+<h2>Symbol im Infobereich</h2>
+
+<p>Mund befindet sich im Infobereich der Taskleiste. <b>Klicken</b> Sie auf das Symbol, um das Hauptfenster zu öffnen, oder klicken Sie mit der <b>rechten Maustaste</b> darauf, um das Menü zu öffnen:</p>
+
+<div class="defs">
+<div title="Mund öffnen">Zeigt das Hauptfenster</div>
+<div title="Einstellungen">Ändert, wie Mund arbeitet</div>
+<div title="Hilfe">Öffnet dieses Fenster</div>
+<div title="Info">Zeigt Version und Copyright</div>
+<div title="Beenden">Beendet Mund nach Ihrer Bestätigung</div>
+</div>
+
+<div class="callout tip" title="Tipp">Beim Schließen wird das Hauptfenster nur ausgeblendet; der Schutz läuft im Infobereich weiter.</div>
+
+<div class="callout note" title="Start bei der Anmeldung">Mit dem Mund-Installationsprogramm installiert, startet Mund bei jeder Anmeldung mit Administratorrechten. Die Microsoft Store-Version startet bei der Anmeldung, nachdem Sie sie einmal über das Startmenü geöffnet haben; ausschalten können Sie das im Task-Manager unter <i>Autostart von Apps</i>.</div>
+
+<div class="callout note" title="Blockier-Popup">Wenn ein Prozess automatisch blockiert wird, erscheint für 3 Sekunden ein kleines Popup direkt über Datum und Uhrzeit. Klicken Sie darauf, um das Hauptfenster zu öffnen. Siehe <i>Blockieren &amp; Vertrauensliste</i>.</div>
+
+<h2>Hauptfenster</h2>
+
+<p>Die Tabelle listet die laufenden Prozesse mit diesen Spalten auf:</p>
+
+<div class="defs">
+<div title="Dienst oder Anwendung">Name, mit Ausrufezeichen für das Vertrauen, einer Uhr für einen jungen Dienst, der Markierung <i>Dienst</i> für Windows-Dienste, <i>Autostart</i> für Anwendungen, die beim Hochfahren oder Anmelden starten, und <i>blockiert</i>, wenn die Firewall ihn blockiert</div>
+<div title="Vertrauen">KRITISCH, VERDÄCHTIG, NORMAL, VERTRAUT</div>
+<div title="Autor">Firma, die das Programm hergestellt hat</div>
+<div title="Benutzer">Konto, unter dem der Prozess läuft</div>
+<div title="Integrität">Windows-Integritätsstufe (Niedrig, Mittel, Hoch, System, ...)</div>
+<div title="Erhöht">Ob er mit Administratorrechten läuft</div>
+<div title="Geprüft">OK, wenn Codesignatur und Konto die Prüfung bestehen</div>
+<div title="CPU">Prozessorauslastung seit dem letzten Scan</div>
+<div title="Netzwerkverkehr">Seit dem Start von Mund gesendete und empfangene Daten</div>
+</div>
+
+<h3 style="color:{{accent}};">Tipps</h3>
+<ul>
+<li><b>Klicken Sie auf eine Spaltenüberschrift</b>, um danach zu sortieren; ein weiterer Klick kehrt die Reihenfolge um.</li>
+<li><b>Tippen Sie in das Suchfeld</b>, um nach beliebigen Spalten oder Befunden zu filtern.</li>
+<li>Aktivieren Sie <b>Nur wichtige</b>, um nur Prozesse mit Ausrufezeichen (KRITISCH oder VERDÄCHTIG) oder Uhr (junger Dienst) zu sehen.</li>
+<li>Neben der Anzahl der laufenden Prozesse zählt die Symbolleiste die Prozesse mit KRITISCH und VERDÄCHTIG (rote und gelbe Ausrufezeichen), die jungen Dienste je Uhrfarbe (rot, gelb, grün), die Prozesse mit <i>Dienst</i> und die Anwendungen mit <i>Autostart</i>. Ein Zähler ist ausgeblendet, solange er 0 ist; zeigen Sie darauf, um seine Bedeutung zu sehen.</li>
+<li><b>Zeigen Sie auf einen Namen</b>, um Datei, PID, Pfad, Alter, erste Ausführung, Autostart-Quelle und alle Befunde zu sehen.</li>
+<li><b>Klicken Sie mit der rechten Maustaste auf eine Zeile</b>, um sie zu blockieren, die Blockierung aufzuheben oder sie auf die Vertrauensliste zu setzen.</li>
+<li>Ein Strich (<b>—</b>) bedeutet, dass Windows den Wert nicht preisgibt.</li>
+</ul>
+
+<h3 style="color:{{accent}};">Autostart-Anwendungen</h3>
+<p>Eine Anwendung, die kein Dienst ist, erhält die Markierung <i>Autostart</i>, wenn Windows sie beim Hochfahren oder Anmelden startet durch:</p>
+<ul>
+<li>einen Registrierungsschlüssel <b>Run</b>, <b>RunOnce</b> oder Richtlinien-Run (pro Computer oder Benutzer),</li>
+<li>eine Verknüpfung oder Datei in einem <b>Autostart-Ordner</b> (aktueller Benutzer oder alle Benutzer),</li>
+<li>eine aktivierte <b>geplante Aufgabe</b> mit einem Trigger beim Hochfahren oder Anmelden.</li>
+</ul>
+<p>Einträge, die im Task-Manager unter <i>Autostart von Apps</i> deaktiviert sind, zählen nicht. Allgemeine Startprogramme wie cmd.exe, PowerShell oder rundll32.exe erhalten die Markierung nie, weil viele unabhängige Prozesse sie verwenden.</p>
+
+<div class="callout note" title="Warum das wichtig ist">Verdeckte Werkzeuge installieren sich selten als Dienst; sie verstecken sich stattdessen in Run-Schlüsseln und geplanten Aufgaben. Eine Markierung <i>Autostart</i> bei einem unbekannten Programm verdient einen genaueren Blick.</div>
+
+<h2>Vertrauensstufen</h2>
+
+<p>Jeder Prozess erhält eine von vier Vertrauensstufen:</p>
+
+<div class="trust" level="critical" title="KRITISCH"><b>Rotes Ausrufezeichen.</b> Stalkerware, kriminelle Werkzeuge, Identitätstäuschung, Mitarbeiterüberwachung oder Kindersicherung.</div>
+
+<div class="trust" level="suspicious" title="VERDÄCHTIG"><b>Gelbes Ausrufezeichen.</b> Autor oder Benutzer ist nicht legitim, z. B. ein nicht signiertes Programm mit Administratorrechten oder eines, das ohne Microsoft-Signatur vorgibt, von Microsoft zu stammen.</div>
+
+<div class="trust" level="normal" title="NORMAL"><b>Keine Markierung.</b> Es wurde nichts Verdächtiges gefunden.</div>
+
+<div class="trust" level="trusted" title="VERTRAUT"><b>Auf Ihrer Vertrauensliste.</b> Hebt alle anderen Stufen auf: keine Markierung, zählt nicht als wichtig und wird nie blockiert.</div>
+
+<div class="callout tip" title="Gut zu wissen">Befunde sind Hinweise, keine Beweise. Software, die Ihre IT-Abteilung installiert und in einer Nutzungsrichtlinie offengelegt hat, kann legitim sein - setzen Sie sie auf die Vertrauensliste.</div>
+
+<h2>Altersstufen</h2>
+
+<p>Mund prüft auch, <b>wann jeder Prozess zum ersten Mal ausgeführt wurde</b>. Neue Software verdient einen genaueren Blick: Schadsoftware und verdeckte Werkzeuge werden oft als neuer Dienst installiert, kurz bevor sie Schaden anrichten.</p>
+
+<div class="defs">
+<div title="BABY">Erste Ausführung innerhalb von 24 Stunden - <b style="color:#C62828;">rote Uhr</b> rechts neben dem Namen eines Dienstes</div>
+<div title="KIND">Erste Ausführung innerhalb von 72 Stunden - <b style="color:#E6A800;">gelbe Uhr</b></div>
+<div title="TEENAGER">Erste Ausführung innerhalb von 168 Stunden (eine Woche) - <b style="color:#2E7D32;">grüne Uhr</b></div>
+<div title="ERWACHSEN">Erste Ausführung früher - keine Uhr</div>
+</div>
+
+<p>Uhren werden nur für <b>Dienste</b> angezeigt; die Altersstufe jedes Prozesses sehen Sie, wenn Sie auf seinen Namen zeigen. Ein Dienst ist so jung wie sein jüngster Teil: sein Programm oder ein von ihm gehosteter Dienst.</p>
+
+<div class="callout note" title="So wird die erste Ausführung ermittelt">Mund merkt sich, wann es jedes Programm und jeden Dienst zum ersten Mal laufen sah (gespeichert in der Registrierung unter <code>HKCU\Software\Mund\Mund\FirstRun</code>). Mit Administratorrechten liest es auch die Erstellungszeit der Windows-Prefetch-Datei des Programms, die Windows bei der ersten Ausführung schreibt. Programme und Dienste, die bei Beginn der Aufzeichnung schon vorhanden waren, gelten als ERWACHSEN, sofern ihre Prefetch-Datei nicht jünger ist.</div>
+
+<div class="callout tip" title="Gut zu wissen">Ein junger Dienst ist nicht an sich schlecht - vielleicht haben Sie ihn gerade installiert. Prüfen Sie Autor, Signatur und Befunde; vertrauen Sie ihm, wenn Sie ihn kennen.</div>
+
+<h2>Blockieren &amp; Vertrauensliste</h2>
+
+<p><b>Klicken Sie mit der rechten Maustaste auf eine Zeile</b> der Tabelle:</p>
+
+<div class="defs">
+<div title="Datenverkehr blockieren">Fügt das Programm zur Blockierliste der Windows-Firewall hinzu</div>
+<div title="Blockierung aufheben">Entfernt es wieder von der Blockierliste</div>
+<div title="Zur Vertrauensliste hinzufügen">Gibt dem Programm das Vertrauen VERTRAUT, sodass es nie blockiert wird, und hebt eine bestehende Blockierung auf</div>
+<div title="Von der Vertrauensliste entfernen">Gibt ihm das von Mund ermittelte Vertrauen zurück</div>
+<div title="Prozess beenden">Beendet den Prozess nach Ihrer Bestätigung sofort (nicht gespeicherte Daten gehen verloren)</div>
+</div>
+
+<p>Programme auf der Vertrauensliste werden weder durch <b>Datenverkehr blockieren</b> noch automatisch blockiert. Wird ein bereits blockiertes Programm hinzugefügt, wird seine Blockierung aufgehoben (dafür sind Administratorrechte nötig). Die Vertrauensliste wird gespeichert und beim nächsten Start wiederhergestellt.</p>
+
+<p><b>Prozess beenden</b> beendet niemals Mund selbst oder einen kritischen Windows-Prozess. Das Beenden eines Diensthosts beendet alle darin gehosteten Dienste. Für Prozesse anderer Benutzer sind Administratorrechte nötig; geschützte Prozesse können nicht beendet werden.</p>
+
+<h3 style="color:{{accent}};">Automatisch blockieren</h3>
+
+<p>Ist <b>Automatisch blockieren</b> eingeschaltet, blockiert Mund nach jedem Scan Prozesse automatisch, abhängig von der <b>Blockierstufe</b>:</p>
+
+<div class="defs">
+<div title="Nur kritisch">Prozesse mit KRITISCH werden blockiert (Standard)</div>
+<div title="Kritisch und verdächtig">Prozesse mit KRITISCH und VERDÄCHTIG werden blockiert</div>
+</div>
+
+<div class="callout note" title="Hinweis">Mund selbst, kritische Windows-Prozesse und Programme auf der Vertrauensliste werden nie automatisch blockiert. Um einen markierten Prozess dauerhaft freizugeben, setzen Sie ihn auf die Vertrauensliste (das hebt die Blockierung auf), sonst wird er beim nächsten Scan erneut blockiert.</div>
+
+<h3 style="color:{{accent}};">Blockier-Popup</h3>
+
+<p>Jedes Mal, wenn Prozesse automatisch blockiert werden, erscheint für 3 Sekunden ein kleines Popup unten rechts auf dem Bildschirm, direkt über Datum und Uhrzeit:</p>
+
+<div class="defs">
+<div title="Was es zeigt">Die Namen der blockierten Prozesse mit ihren Ausrufezeichen; bis zu drei Namen, der Rest als <i>und N weitere</i></div>
+<div title="Mehrere Blockierungen">In einem Scan blockierte Prozesse teilen sich ein Popup; neue Blockierungen werden dem angezeigten Popup hinzugefügt</div>
+<div title="Klicken">Öffnet das Hauptfenster, wo Sie den Prozess freigeben oder ihm vertrauen können</div>
+<div title="Ausschalten">Deaktivieren Sie <b>Blockierhinweis</b> in den Einstellungen</div>
+</div>
+
+<div class="callout tip" title="Gut zu wissen">Das Popup übernimmt nie den Fokus und unterbricht daher nicht Ihre Eingabe. Beim Blockieren über <b>Datenverkehr blockieren</b> im Kontextmenü erscheint kein Popup.</div>
+
+<h2>Einstellungen</h2>
+
+<p>Öffnen Sie <b>Einstellungen</b> im Infobereich-Menü oder im Hauptfenster. Jede Änderung wirkt sofort und bleibt für den nächsten Start erhalten.</p>
+
+<div class="defs">
+<div title="Sprache">Sprache von Mund; beim ersten Start wird die Sprache von Windows verwendet</div>
+<div title="Schutz">Wenn ausgeschaltet, ist die Missbrauchserkennung angehalten</div>
+<div title="Automatisch blockieren">Blockiert markierte Prozesse automatisch</div>
+<div title="Blockierstufe">Nur kritisch oder Kritisch und verdächtig</div>
+<div title="Blockierhinweis">Zeigt 3 Sekunden lang ein Popup, wenn ein Prozess blockiert wird</div>
+<div title="Aktualisierungsintervall">Pause zwischen zwei Scans (1 Sekunde bis 1 Minute)</div>
+<div title="Laufzeitpriorität">Priorität des Hintergrundscanners</div>
+<div title="Versteckt starten">Startet nur mit dem Symbol im Infobereich</div>
+<div title="Leerlaufprozess nicht anzeigen">Blendet die Zeile der Leerlaufzeit aus</div>
+<div title="Windows-Prozesse nicht anzeigen">Blendet Microsoft-Programme mit Vertrauen NORMAL aus (standardmäßig aus)</div>
+<div title="Prozesse ohne Datenverkehr nicht anzeigen">Zeigt nur Prozesse, die das Netzwerk nutzen (standardmäßig aus)</div>
+</div>
+
+<div class="callout tip" title="Immer sichtbar">Prozesse mit KRITISCH und VERDÄCHTIG werden immer angezeigt, unabhängig von den Optionen zum Ausblenden.</div>
+
+<h2>Administratorrechte</h2>
+
+<p>Mund läuft mit Administratorrechten, damit es:</p>
+<ul>
+<li>Konto, Integritätsstufe und Datei jedes Prozesses lesen kann,</li>
+<li>alle geplanten Aufgaben sehen kann, die Programme beim Hochfahren oder Anmelden starten,</li>
+<li>den Netzwerkverkehr pro Prozess messen kann,</li>
+<li>Windows-Firewallregeln hinzufügen und entfernen kann.</li>
+</ul>
+
+<div class="callout note" title="Eingeschränkte Ansicht">Ohne Administratorrechte zeigen manche Werte einen Strich und das Hauptfenster zeigt <i>Eingeschränkte Ansicht - ohne Administratorrechte</i>.</div>
+
+<div class="callout note" title="Microsoft Store-Version">Die Microsoft Store-Version läuft immer ohne Administratorrechte: Sie zeigt und bewertet die Prozesse, kann aber keinen Datenverkehr blockieren und misst keinen Netzwerkverkehr. Für vollen Schutz verwenden Sie das Mund-Installationsprogramm.</div>
+
+<h2>Datenschutz</h2>
+
+<ul>
+<li>Mund sendet <b>nichts</b> und lädt nichts aus dem Internet.</li>
+<li>Signaturen werden anhand der auf Ihrem Computer gespeicherten Zertifikate geprüft.</li>
+<li>Der Netzwerkverkehr wird mit einer privaten, lokalen Windows-Ablaufverfolgung gemessen.</li>
+<li>Einstellungen, Vertrauensliste und Zeiten der ersten Ausführung werden nur in Ihrer Registrierung unter <code>HKCU\Software\Mund\Mund</code> gespeichert.</li>
+</ul>
+
+<div class="callout ok" title="Deinstallation">Beim Deinstallieren des mit dem Installationsprogramm installierten Mund werden sein Registrierungsschlüssel und alle von ihm erstellten Firewallregeln gelöscht, sodass kein Programm blockiert bleibt. Die Installation einer neuen Version deinstalliert zuerst die vorhandene, behält aber Einstellungen, Vertrauensliste und Firewall-Blockierungen bei.</div>
+
+<div class="callout note" title="Microsoft Store-Version">Beim Deinstallieren der Store-Version werden Einstellungen, Vertrauensliste und Zeiten der ersten Ausführung entfernt. Sie erstellt keine Firewallregeln und keine Anmeldeaufgabe, es bleibt also nichts zurück.</div>
+
+<p style="color:{{muted}};">Mund - Windows Protector {{version}} · Pronic Apps, Roman Verhovšek s.p.</p>

@@ -1,0 +1,194 @@
+<!--
+  Mund help text, language "et". Translation of help.html, which also describes
+  the structure of this file. Keep the headings and blocks of both in step.
+-->
+<h2>Tere tulemast</h2>
+
+<p style="font-size:16px;"><b>Mund - Windows Protector</b> kaitseb teie Windowsi arvutit. See töötab märkamatult teavitusalal ja kontrollib pidevalt iga töötavat protsessi väärkasutuse suhtes.</p>
+
+<div class="cards">
+<div title="Jälitustarkvara ja klahvinuhid">Programmid, mis salvestavad salaja, mida te tipite, näete ja teete.</div>
+<div title="Kuritegelikud tööriistad">Kaugjuurdepääsu troojalased, pangatroojalased ja paroolivargad.</div>
+<div title="Teesklus">Võltsitud kaugtoe tööriistad ja võltsitud Windowsi protsessid.</div>
+<div title="Jälgimine ja kontroll">Rakendused töötajate jälgimiseks, siseohtude tuvastamiseks ning kooli- ja vanemlikuks järelevalveks.</div>
+</div>
+
+<p>Samuti hoiatab see programmide eest, mille <b>autor</b> või <b>kasutajakonto</b> pole õiguspärane.</p>
+
+<div class="callout ok" title="Loodud privaatseks">Kõike kontrollitakse kohapeal teie arvutis. Mund ei võta kunagi ühendust teiste serveritega.</div>
+
+<h2>Teavitusala ikoon</h2>
+
+<p>Mund asub tegumiriba teavitusalal. Põhiakna kuvamiseks <b>klõpsake</b> ikooni, menüü avamiseks <b>paremklõpsake</b> seda:</p>
+
+<div class="defs">
+<div title="Ava Mund">Kuvab põhiakna</div>
+<div title="Sätted">Muudab Mundi tööd</div>
+<div title="Abi">Avab selle akna</div>
+<div title="Teave">Kuvab versiooni ja autoriõiguse</div>
+<div title="Välju">Peatab Mundi pärast teie kinnitust</div>
+</div>
+
+<div class="callout tip" title="Nõuanne">Põhiakna sulgemine ainult peidab selle; kaitse töötab teavitusalal edasi.</div>
+
+<div class="callout note" title="Käivitumine sisselogimisel">Installiprogrammiga installitud Mund käivitub administraatoriõigustega iga kord, kui sisse logite. Microsoft Store'i versioon käivitub sisselogimisel pärast seda, kui olete selle korra Start-menüüst avanud; selle saab välja lülitada Tegumihalduris jaotises <i>Käivitusrakendused</i>.</div>
+
+<div class="callout note" title="Blokeerimise hüpikaken">Kui automaatne blokeerimine blokeerib protsessi, ilmub otse kuupäeva ja kellaaja kohale 3 sekundiks väike hüpikaken. Põhiakna avamiseks klõpsake seda. Vt <i>Blokeerimine ja usaldusloend</i>.</div>
+
+<h2>Põhiaken</h2>
+
+<p>Tabelis on loetletud töötavad protsessid järgmiste veergudega:</p>
+
+<div class="defs">
+<div title="Teenus või rakendus">Nimi koos usaldust näitava hüüumärgiga, noore teenuse kellaga, sildiga <i>teenus</i> Windowsi teenustel, sildiga <i>käivitus</i> arvuti käivitamisel või sisselogimisel käivituvatel rakendustel ja sildiga <i>blokeeritud</i>, kui tulemüür selle blokeerib</div>
+<div title="Usaldus">KRIITILINE, KAHTLANE, TAVALINE, USALDATUD</div>
+<div title="Autor">Programmi loonud ettevõte</div>
+<div title="Kasutaja">Konto, millega protsess töötab</div>
+<div title="Terviklus">Windowsi terviklustase (Madal, Keskmine, Kõrge, Süsteem, ...)</div>
+<div title="Kõrgendatud">Kas see töötab administraatoriõigustega</div>
+<div title="Kontrollitud">OK, kui koodi allkiri ja konto läbivad kontrolli</div>
+<div title="CPU">Protsessori kasutus alates eelmisest kontrollist</div>
+<div title="Võrguliiklus">Alates Mundi käivitamisest saadetud ja vastu võetud andmed</div>
+</div>
+
+<h3 style="color:{{accent}};">Nõuanded</h3>
+<ul>
+<li><b>Klõpsake veerupäist</b>, et selle järgi sortida; uus klõps pöörab järjestuse ümber.</li>
+<li><b>Tippige otsingukasti</b>, et filtreerida mis tahes veeru või leiu järgi.</li>
+<li>Märkige <b>Ainult olulised</b>, et näha ainult hüüumärgiga (KRIITILINE või KAHTLANE) või kellaga (noor teenus) protsesse.</li>
+<li>Töötavate protsesside arvu kõrval loendab tööriistariba protsesse KRIITILINE ja KAHTLANE (punased ja kollased hüüumärgid), noori teenuseid kella värvi järgi (punane, kollane, roheline), protsesse sildiga <i>teenus</i> ja rakendusi sildiga <i>käivitus</i>. Loendur on peidetud, kuni see on 0; tähenduse nägemiseks osutage sellele.</li>
+<li><b>Osutage nimele</b>, et näha faili, PID-d, teed, vanust, esmakäivitust, automaatse käivitumise viisi ja kõiki leide.</li>
+<li><b>Paremklõpsake rida</b>, et see blokeerida, blokeering eemaldada või see usaldusloendisse lisada.</li>
+<li>Kriips (<b>—</b>) tähendab, et Windows ei avalda väärtust.</li>
+</ul>
+
+<h3 style="color:{{accent}};">Käivitusrakendused</h3>
+<p>Rakendus, mis pole teenus, saab sildi <i>käivitus</i>, kui Windows käivitab selle arvuti käivitamisel või sisselogimisel ühe järgmise kaudu:</p>
+<ul>
+<li>registrivõti <b>Run</b>, <b>RunOnce</b> või poliitika Run (arvuti- või kasutajapõhine),</li>
+<li>otsetee või fail <b>käivituskaustas</b> (praegune kasutaja või kõik kasutajad),</li>
+<li>lubatud <b>ajastatud toiming</b>, mille päästik on arvuti käivitamine või sisselogimine.</li>
+</ul>
+<p>Tegumihalduri lehel <i>Käivitusrakendused</i> välja lülitatud kirjed ei lähe arvesse. Üldised käivitajad, nagu cmd.exe, PowerShell või rundll32.exe, ei saa silti kunagi, sest neid kasutavad paljud omavahel mitteseotud protsessid.</p>
+
+<div class="callout note" title="Miks see on oluline">Varjatud tööriistad installivad end harva teenusena; selle asemel peituvad need Run-võtmetes ja ajastatud toimingutes. Silt <i>käivitus</i> tundmatul programmil väärib lähemat pilku.</div>
+
+<h2>Usaldustasemed</h2>
+
+<p>Iga protsess saab ühe neljast usaldustasemest:</p>
+
+<div class="trust" level="critical" title="KRIITILINE"><b>Punane hüüumärk.</b> Jälitustarkvara, kuritegelikud tööriistad, teesklus, töötajate jälgimine või vanemlik järelevalve.</div>
+
+<div class="trust" level="suspicious" title="KAHTLANE"><b>Kollane hüüumärk.</b> Autor või kasutaja pole õiguspärane, nt administraatoriõigustega allkirjastamata programm või programm, mis väidab end olevat Microsoftilt ilma Microsofti allkirjata.</div>
+
+<div class="trust" level="normal" title="TAVALINE"><b>Märgita.</b> Midagi kahtlast ei leitud.</div>
+
+<div class="trust" level="trusted" title="USALDATUD"><b>Teie usaldusloendis.</b> Alistab kõik muud tasemed: märgita, ei loeta oluliseks ja ei blokeerita kunagi.</div>
+
+<div class="callout tip" title="Hea teada">Leiud on vihjed, mitte tõendid. Teie IT-osakonna installitud ja kasutustingimustes avaldatud tarkvara võib olla õiguspärane - lisage see usaldusloendisse.</div>
+
+<h2>Vanusetasemed</h2>
+
+<p>Mund kontrollib ka, <b>millal iga protsess esimest korda käivitati</b>. Uus tarkvara väärib lähemat pilku: pahavara ja varjatud tööriistad installitakse sageli uue teenusena vahetult enne kahju tekitamist.</p>
+
+<div class="defs">
+<div title="BEEBI">Esmakäivitus 24 tunni jooksul - <b style="color:#C62828;">punane kell</b> teenuse nimest paremal</div>
+<div title="LAPS">Esmakäivitus 72 tunni jooksul - <b style="color:#E6A800;">kollane kell</b></div>
+<div title="TEISMELINE">Esmakäivitus 168 tunni (ühe nädala) jooksul - <b style="color:#2E7D32;">roheline kell</b></div>
+<div title="TÄISKASVANU">Varasem esmakäivitus - kella pole</div>
+</div>
+
+<p>Kellasid kuvatakse ainult <b>teenustel</b>; iga protsessi vanust näete selle nimele osutades. Teenus on sama noor kui selle noorim osa: selle programm või mõni majutatav teenus.</p>
+
+<div class="callout note" title="Kuidas esmakäivitus määratakse">Mund jätab meelde, millal ta iga programmi ja teenust esimest korda töötamas nägi (salvestatud registrisse asukohta <code>HKCU\Software\Mund\Mund\FirstRun</code>). Administraatoriõigustega loeb see ka programmi Windows Prefetchi faili loomisaega; Windows kirjutab selle faili esmakäivitusel. Programme ja teenuseid, mis olid jälgimise alguses juba olemas, loetakse tasemeks TÄISKASVANU, kui nende Prefetchi fail pole uuem.</div>
+
+<div class="callout tip" title="Hea teada">Noor teenus pole iseenesest halb - võib-olla installisite selle just. Kontrollige selle autorit, allkirja ja leide; usaldage seda, kui tunnete seda.</div>
+
+<h2>Blokeerimine ja usaldusloend</h2>
+
+<p><b>Paremklõpsake tabeli rida</b>:</p>
+
+<div class="defs">
+<div title="Blokeeri liiklus">Lisab programmi Windowsi tulemüüri blokeerimisloendisse</div>
+<div title="Eemalda liikluse blokeering">Eemaldab selle taas blokeerimisloendist</div>
+<div title="Lisa usaldusloendisse">Annab programmile usalduse USALDATUD, nii et seda ei blokeerita kunagi, ja eemaldab olemasoleva blokeeringu</div>
+<div title="Eemalda usaldusloendist">Annab sellele tagasi Mundi tuvastatud usalduse</div>
+<div title="Sulge protsess sunniviisiliselt">Sulgeb protsessi kohe pärast teie kinnitust (salvestamata andmed lähevad kaotsi)</div>
+</div>
+
+<p>Usaldusloendi programme ei blokeeri ei <b>Blokeeri liiklus</b> ega automaatne blokeerimine. Juba blokeeritud programmi lisamine eemaldab ka selle blokeeringu (vajab administraatoriõigusi). Usaldusloend salvestatakse ja taastatakse järgmisel käivitamisel.</p>
+
+<p><b>Sulge protsess sunniviisiliselt</b> ei sulge kunagi Mundi ennast ega kriitilist Windowsi protsessi. Teenusehosti sulgemine peatab kõik selle majutatavad teenused. Teiste kasutajate protsesside jaoks on vaja administraatoriõigusi; kaitstud protsesse ei saa sulgeda.</p>
+
+<h3 style="color:{{accent}};">Automaatne blokeerimine</h3>
+
+<p>Kui <b>Automaatne blokeerimine</b> on sees, blokeerib Mund pärast iga kontrolli protsesse automaatselt, olenevalt sättest <b>Automaatse blokeerimise tase</b>:</p>
+
+<div class="defs">
+<div title="Ainult kriitilised">Blokeeritakse protsessid KRIITILINE (vaikimisi)</div>
+<div title="Kriitilised ja kahtlased">Blokeeritakse protsessid KRIITILINE ja KAHTLANE</div>
+</div>
+
+<div class="callout note" title="Märkus">Mundi ennast, kriitilisi Windowsi protsesse ja usaldusloendi programme ei blokeerita kunagi automaatselt. Märgitud protsessi püsivaks lubamiseks lisage see usaldusloendisse (see eemaldab blokeeringu), muidu blokeeritakse see järgmisel kontrollil uuesti.</div>
+
+<h3 style="color:{{accent}};">Blokeerimise hüpikaken</h3>
+
+<p>Iga kord, kui protsesse automaatselt blokeeritakse, ilmub ekraani paremasse alanurka otse kuupäeva ja kellaaja kohale 3 sekundiks väike hüpikaken:</p>
+
+<div class="defs">
+<div title="Mida see näitab">Blokeeritud protsesside nimed koos hüüumärkidega; kuni kolm nime, ülejäänud kujul <i>ja veel N</i></div>
+<div title="Mitu blokeerimist">Ühe kontrolli käigus blokeeritud protsessid jagavad üht hüpikakent; uued blokeerimised lisatakse sinna, kuni see on nähtav</div>
+<div title="Klõps">Avab põhiakna, kus saate blokeeringu eemaldada või protsessi usaldada</div>
+<div title="Väljalülitamine">Tühjendage sätetes märkeruut <b>Blokeerimisteade</b></div>
+</div>
+
+<div class="callout tip" title="Hea teada">Hüpikaken ei võta kunagi fookust, seega ei katkesta see tippimist. Blokeerimine kontekstimenüü käsuga <b>Blokeeri liiklus</b> hüpikakent ei kuva.</div>
+
+<h2>Sätted</h2>
+
+<p>Avage <b>Sätted</b> ikooni menüüst või põhiaknast. Iga muudatus jõustub kohe ja säilib järgmiseks käivituseks.</p>
+
+<div class="defs">
+<div title="Keel">Mundi keel; esmakäivitusel kasutatakse Windowsi keelt</div>
+<div title="Kaitse">Kui see on väljas, on väärkasutuse tuvastamine peatatud</div>
+<div title="Automaatne blokeerimine">Blokeerib märgitud protsessid automaatselt</div>
+<div title="Automaatse blokeerimise tase">Ainult kriitilised või Kriitilised ja kahtlased</div>
+<div title="Blokeerimisteade">Kuvab protsessi blokeerimisel 3 sekundiks hüpikakna</div>
+<div title="Värskendusvälp">Paus kahe kontrolli vahel (1 sekund kuni 1 minut)</div>
+<div title="Töö prioriteet">Taustakontrolli prioriteet</div>
+<div title="Käivita peidetult">Käivitub ainult teavitusala ikooniga</div>
+<div title="Ära kuva süsteemi jõudeprotsessi">Peidab jõudeaja rea</div>
+<div title="Ära kuva Windowsi protsesse">Peidab Microsofti programmid, mille usaldus on TAVALINE (vaikimisi väljas)</div>
+<div title="Ära kuva liikluseta protsesse">Kuvab ainult võrku kasutavad protsessid (vaikimisi väljas)</div>
+</div>
+
+<div class="callout tip" title="Alati nähtavad">Protsesse KRIITILINE ja KAHTLANE kuvatakse alati, olenemata valikutest <i>Ära kuva</i>.</div>
+
+<h2>Administraatoriõigused</h2>
+
+<p>Mund töötab administraatoriõigustega, et see saaks:</p>
+<ul>
+<li>lugeda iga protsessi kontot, terviklustaset ja faili,</li>
+<li>näha kõiki ajastatud toiminguid, mis käivitavad programme arvuti käivitamisel või sisselogimisel,</li>
+<li>mõõta võrguliiklust protsesside kaupa,</li>
+<li>lisada ja eemaldada Windowsi tulemüüri reegleid.</li>
+</ul>
+
+<div class="callout note" title="Piiratud vaade">Administraatoriõigusteta on mõne väärtuse asemel kriips ja põhiaknas kuvatakse <i>Piiratud vaade - administraatoriõigusteta</i>.</div>
+
+<div class="callout note" title="Microsoft Store'i versioon">Microsoft Store'i versioon töötab alati administraatoriõigusteta: see kuvab ja hindab protsesse, kuid ei saa liiklust blokeerida ega mõõda võrguliiklust. Täieliku kaitse jaoks kasutage Mundi installiprogrammi.</div>
+
+<h2>Privaatsus</h2>
+
+<ul>
+<li>Mund <b>ei saada midagi</b> kuhugi ega laadi midagi internetist.</li>
+<li>Allkirju kontrollitakse teie arvutisse salvestatud sertifikaatide abil.</li>
+<li>Võrguliiklust mõõdetakse privaatse kohaliku Windowsi jälitusseansiga.</li>
+<li>Sätted, usaldusloend ja esmakäivituste ajad salvestatakse ainult teie registrisse asukohta <code>HKCU\Software\Mund\Mund</code>.</li>
+</ul>
+
+<div class="callout ok" title="Desinstallimine">Installiprogrammiga installitud Mundi desinstallimine kustutab selle registrivõtme ja kõik selle loodud tulemüürireeglid, nii et ükski programm ei jää blokeerituks. Uue versiooni installimine desinstallib esmalt olemasoleva, kuid säilitab sätted, usaldusloendi ja tulemüüri blokeeringud.</div>
+
+<div class="callout note" title="Microsoft Store'i versioon">Store'i versiooni desinstallimine eemaldab selle sätted, usaldusloendi ja esmakäivituste ajad. See ei loo tulemüürireegleid ega sisselogimistoimingut, seega ei jää midagi maha.</div>
+
+<p style="color:{{muted}};">Mund - Windows Protector {{version}} · Pronic Apps, Roman Verhovšek s.p.</p>

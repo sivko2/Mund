@@ -7,8 +7,8 @@ import Mund
 ApplicationWindow {
     id: dialog
 
-    width: 380
-    height: 170
+    width: 440
+    height: 190
     minimumWidth: width
     maximumWidth: width
     minimumHeight: height

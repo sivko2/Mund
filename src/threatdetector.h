@@ -34,8 +34,9 @@ private:
         // Category shown with the finding
         ThreatLevel level = ThreatLevel::None;
 
-        // Category name, e.g. "Stalkerware"
-        QString category;
+        // Category name in English, e.g. "Stalkerware" (translated when a
+        // finding is made)
+        const char *category_ptr = nullptr;
 
         // Product name, e.g. "Spyrix"
         QString product;
@@ -73,7 +74,7 @@ private:
     // List of findings for one process
     using FindingList = QList<Finding>;
 
-    void addSignature(ThreatLevel level, const QString &category, const QStringList &names);
+    void addSignature(ThreatLevel level, const char *category_ptr, const QStringList &names);
     void addRemoteTool(const QString &product, const QStringList &names, const QStringList &vendors,
                        const QStringList &exe_names);
 
@@ -97,7 +98,7 @@ private:
     // Remote access tools checked for impersonation
     QList<RemoteTool> m_remote_tools;
 
-    // Catalog findings keyed by the matched text of a process
+    // Catalog findings keyed by the language and the matched text of a process
     QHash<QString, FindingList> m_catalog_cache;
 
     // Windows folder in lower case with a trailing backslash

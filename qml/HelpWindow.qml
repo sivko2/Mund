@@ -5,7 +5,8 @@ import Mund
 
 // Modal help window opened from the tray menu "Help..." item and the Help...
 // button of the main window. The help text is an HTML file built into the
-// application (resources/help/help.html, never loaded from the web).
+// application (resources/help/help.html, or help_<language>.html for a
+// translation; never loaded from the web).
 //
 // The file is split at its <h2> headings into sections: a contents list on the
 // left jumps to a section, and each section is a card on the right. Inside a
@@ -26,8 +27,7 @@ ApplicationWindow {
     })
 
     // Help text sections: [{ title, blocks }] parsed from the HTML file
-    readonly property var sections: parseSections(fillPlaceholders(
-        AppInfo.readTextResource(Qt.resolvedUrl("../resources/help/help.html"))))
+    readonly property var sections: parseSections(fillPlaceholders(helpText(AppSettings.languageCode)))
 
     width: 960
     height: 700
@@ -37,6 +37,13 @@ ApplicationWindow {
     flags: Qt.Dialog | Qt.WindowTitleHint | Qt.WindowCloseButtonHint
     title: qsTr("%1 Help").arg(AppInfo.name)
     color: Theme.background
+
+    // Reads the help text in a language (English when it is not translated).
+    function helpText(code) {
+        var text = AppInfo.readTextResource(Qt.resolvedUrl("../resources/help/help_" + code + ".html"));
+        return text.length > 0
+               ? text : AppInfo.readTextResource(Qt.resolvedUrl("../resources/help/help.html"));
+    }
 
     // Replaces every {{name}} in the text with the theme value of that name.
     function fillPlaceholders(html) {
@@ -219,6 +226,8 @@ ApplicationWindow {
                 color: window.variantColor(callout.block.variant)
                 font.pixelSize: 14
                 font.bold: true
+                wrapMode: Text.WordWrap
+                Layout.fillWidth: true
             }
             RichBlock {
                 text: callout.block.html
@@ -276,6 +285,8 @@ ApplicationWindow {
                             color: Theme.text
                             font.pixelSize: 15
                             font.bold: true
+                            wrapMode: Text.WordWrap
+                            Layout.fillWidth: true
                         }
                     }
                     RichBlock {
@@ -365,13 +376,15 @@ ApplicationWindow {
         spacing: 14
 
         Rectangle {
-            Layout.preferredWidth: 112
+            Layout.preferredWidth: Math.max(112, badgeLabel.implicitWidth + 24)
             Layout.alignment: Qt.AlignTop
             implicitHeight: 28
             radius: 14
             color: window.variantColor(trust.block.variant)
 
             Label {
+                id: badgeLabel
+
                 anchors.centerIn: parent
                 text: trust.block.title
                 color: Theme.surface
@@ -485,6 +498,16 @@ ApplicationWindow {
                             font.bold: highlighted
                             onClicked: sectionList.positionViewAtIndex(entry.index, ListView.Beginning)
 
+                            // Long (translated) titles wrap; a Label also
+                            // shows "&" as it is, not as a mnemonic
+                            contentItem: Label {
+                                text: entry.text
+                                font: entry.font
+                                color: Theme.text
+                                wrapMode: Text.WordWrap
+                                verticalAlignment: Text.AlignVCenter
+                            }
+
                             // Accent bar of the current section
                             Rectangle {
                                 visible: entry.highlighted
@@ -580,6 +603,8 @@ ApplicationWindow {
                                 color: Theme.text
                                 font.pixelSize: 21
                                 font.bold: true
+                                wrapMode: Text.WordWrap
+                                Layout.fillWidth: true
                             }
                         }
 

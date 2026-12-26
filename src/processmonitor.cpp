@@ -1,11 +1,15 @@
 #include "processmonitor.h"
 
+#include "translation.h"
+
 #include <windows.h>
 #include <tlhelp32.h>
 
 #include <iterator>
 #include <utility>
 #include <vector>
+
+#include <QCoreApplication>
 
 namespace
 {
@@ -151,8 +155,11 @@ ProcessInfoList ProcessMonitor::collect()
     }
 
     // Startup entries change rarely; reading the scheduled tasks takes a moment.
-    if (!m_startup_timer.isValid() || m_startup_timer.elapsed() >= STARTUP_REFRESH_MS)
+    // Their descriptions are translated, so a language change reads them too.
+    if (!m_startup_timer.isValid() || m_startup_timer.elapsed() >= STARTUP_REFRESH_MS
+        || m_startup_language != Translation::currentIndex())
     {
+        m_startup_language = Translation::currentIndex();
         m_startup_entries.refresh();
         m_startup_timer.start();
     }
@@ -327,8 +334,9 @@ ProcessInfoList ProcessMonitor::collect()
         {
             info.verifyStatus = VerifyStatus::Ok;
             info.trustError = 0;
-            info.verifyDetail = QStringLiteral("Mund - this application (the running Mund process "
-                                               "itself; this build is not code-signed)");
+            info.verifyDetail = QCoreApplication::translate("ProcessMonitor",
+                        "Mund - this application (the running Mund process "
+                        "itself; this build is not code-signed)");
         }
 
         if (m_firewall_readable && !info.path.isEmpty())

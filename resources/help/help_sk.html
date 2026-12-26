@@ -1,0 +1,194 @@
+<!--
+  Mund help text, language "sk". Translation of help.html, which also describes
+  the structure of this file. Keep the headings and blocks of both in step.
+-->
+<h2>Vitajte</h2>
+
+<p style="font-size:16px;"><b>Mund - Windows Protector</b> chráni váš počítač so systémom Windows. Beží nenápadne na systémovej lište a neustále kontroluje, či niektorý z bežiacich procesov neznamená zneužitie počítača.</p>
+
+<div class="cards">
+<div title="Stalkerware a keyloggery">Programy, ktoré tajne zaznamenávajú, čo píšete, vidíte a robíte.</div>
+<div title="Kriminálne nástroje">Trójske kone na vzdialený prístup, bankové trójske kone a zlodeji hesiel.</div>
+<div title="Vydávanie sa za iného">Falošné nástroje vzdialenej podpory a falošné procesy Windows.</div>
+<div title="Sledovanie a kontrola">Aplikácie na sledovanie zamestnancov, vnútorné hrozby, školskú a rodičovskú kontrolu.</div>
+</div>
+
+<p>Varuje aj pred programami, ktorých <b>autor</b> alebo <b>používateľské konto</b> nie je legitímne.</p>
+
+<div class="callout ok" title="Navrhnuté pre súkromie">Všetko sa kontroluje lokálne vo vašom počítači. Mund nikdy nekontaktuje iné servery.</div>
+
+<h2>Ikona na lište</h2>
+
+<p>Mund nájdete v oblasti oznámení na paneli úloh. <b>Kliknutím</b> na ikonu zobrazíte hlavné okno, kliknutím <b>pravým tlačidlom</b> ponuku:</p>
+
+<div class="defs">
+<div title="Otvoriť Mund">Zobrazí hlavné okno</div>
+<div title="Nastavenia">Mení fungovanie aplikácie Mund</div>
+<div title="Pomocník">Otvorí toto okno</div>
+<div title="O aplikácii">Zobrazí verziu a autorské práva</div>
+<div title="Koniec">Po potvrdení ukončí Mund</div>
+</div>
+
+<div class="callout tip" title="Tip">Zatvorením sa hlavné okno iba skryje; ochrana beží ďalej na lište.</div>
+
+<div class="callout note" title="Spustenie pri prihlásení">Mund nainštalovaný inštalačným programom sa spúšťa s oprávneniami správcu pri každom prihlásení. Verzia z Microsoft Store sa spúšťa pri prihlásení po tom, čo ju raz otvoríte z ponuky Štart; vypnete to v Správcovi úloh v časti <i>Aplikácie po spustení</i>.</div>
+
+<div class="callout note" title="Okno o blokovaní">Keď automatické blokovanie zablokuje proces, zobrazí sa na 3 sekundy malé okno tesne nad dátumom a časom. Kliknutím naň otvoríte hlavné okno. Pozrite si <i>Blokovanie a zoznam dôveryhodných</i>.</div>
+
+<h2>Hlavné okno</h2>
+
+<p>Tabuľka uvádza bežiace procesy s týmito stĺpcami:</p>
+
+<div class="defs">
+<div title="Služba alebo aplikácia">Názov s výkričníkom podľa dôvery, hodinami pri mladej službe, štítkom <i>služba</i> pri službách Windows, štítkom <i>po spustení</i> pri aplikáciách spúšťaných pri štarte alebo prihlásení a štítkom <i>blokované</i>, keď ho blokuje brána firewall</div>
+<div title="Dôvera">KRITICKÝ, PODOZRIVÝ, NORMÁLNY, DÔVERYHODNÝ</div>
+<div title="Autor">Spoločnosť, ktorá program vytvorila</div>
+<div title="Používateľ">Konto, pod ktorým proces beží</div>
+<div title="Integrita">Úroveň integrity Windows (Nízka, Stredná, Vysoká, Systémová, ...)</div>
+<div title="Zvýšené">Či beží s oprávneniami správcu</div>
+<div title="Overené">OK, ak podpis kódu a konto prejdú kontrolou</div>
+<div title="CPU">Využitie procesora od predchádzajúcej kontroly</div>
+<div title="Sieťová prevádzka">Údaje odoslané a prijaté od spustenia aplikácie Mund</div>
+</div>
+
+<h3 style="color:{{accent}};">Tipy</h3>
+<ul>
+<li><b>Kliknutím na hlavičku stĺpca</b> podľa neho zoradíte; ďalším kliknutím poradie obrátite.</li>
+<li><b>Písaním do vyhľadávacieho poľa</b> filtrujete podľa ľubovoľného stĺpca alebo nálezu.</li>
+<li>Začiarknite <b>Iba dôležité</b>, ak chcete vidieť iba procesy s výkričníkom (KRITICKÝ alebo PODOZRIVÝ) alebo hodinami (mladá služba).</li>
+<li>Vedľa počtu bežiacich procesov panel nástrojov počíta procesy KRITICKÝ a PODOZRIVÝ (červené a žlté výkričníky), mladé služby podľa farby hodín (červená, žltá, zelená), procesy so štítkom <i>služba</i> a aplikácie so štítkom <i>po spustení</i>. Počítadlo je skryté, kým je 0; jeho význam zobrazíte ukázaním myšou.</li>
+<li><b>Ukázaním na názov</b> zobrazíte súbor, PID, cestu, vek, prvé spustenie, spôsob automatického spúšťania a všetky nálezy.</li>
+<li><b>Kliknutím pravým tlačidlom na riadok</b> proces zablokujete, odblokujete alebo pridáte na zoznam dôveryhodných.</li>
+<li>Pomlčka (<b>—</b>) znamená, že Windows hodnotu neprezrádza.</li>
+</ul>
+
+<h3 style="color:{{accent}};">Aplikácie po spustení</h3>
+<p>Aplikácia, ktorá nie je službou, dostane štítok <i>po spustení</i>, ak ju Windows pri štarte alebo prihlásení spúšťa pomocou:</p>
+<ul>
+<li>kľúča databázy Registry <b>Run</b>, <b>RunOnce</b> alebo Run v politikách (pre počítač alebo používateľa),</li>
+<li>odkazu alebo súboru v <b>priečinku Po spustení</b> (aktuálny používateľ alebo všetci používatelia),</li>
+<li>povolenej <b>naplánovanej úlohy</b> so spúšťačom pri štarte alebo prihlásení.</li>
+</ul>
+<p>Položky vypnuté na stránke <i>Aplikácie po spustení</i> v Správcovi úloh sa nepočítajú. Všeobecné spúšťače, ako cmd.exe, PowerShell alebo rundll32.exe, štítok nikdy nedostanú, pretože ich používa veľa nesúvisiacich procesov.</p>
+
+<div class="callout note" title="Prečo je to dôležité">Skryté nástroje sa zriedka inštalujú ako služby; radšej sa skrývajú v kľúčoch Run a naplánovaných úlohách. Štítok <i>po spustení</i> pri programe, ktorý nepoznáte, stojí za bližší pohľad.</div>
+
+<h2>Úrovne dôvery</h2>
+
+<p>Každý proces má jednu zo štyroch úrovní dôvery:</p>
+
+<div class="trust" level="critical" title="KRITICKÝ"><b>Červený výkričník.</b> Stalkerware, kriminálne nástroje, vydávanie sa za iného, sledovanie zamestnancov alebo rodičovská kontrola.</div>
+
+<div class="trust" level="suspicious" title="PODOZRIVÝ"><b>Žltý výkričník.</b> Autor alebo používateľ nie je legitímny, napr. nepodpísaný program s oprávneniami správcu alebo program, ktorý sa vydáva za produkt Microsoftu bez jeho podpisu.</div>
+
+<div class="trust" level="normal" title="NORMÁLNY"><b>Bez značky.</b> Nenašlo sa nič podozrivé.</div>
+
+<div class="trust" level="trusted" title="DÔVERYHODNÝ"><b>Na vašom zozname dôveryhodných.</b> Má prednosť pred všetkými ostatnými úrovňami: bez značky, nepočíta sa ako dôležitý a nikdy sa neblokuje.</div>
+
+<div class="callout tip" title="Dobré vedieť">Nálezy sú náznaky, nie dôkazy. Softvér nainštalovaný vaším IT oddelením a uvedený v zásadách používania môže byť legitímny - pridajte ho na zoznam dôveryhodných.</div>
+
+<h2>Úrovne veku</h2>
+
+<p>Mund tiež kontroluje, <b>kedy bol každý proces prvýkrát spustený</b>. Nový softvér si zaslúži bližší pohľad: malvér a skryté nástroje sa často inštalujú ako nová služba krátko predtým, než začnú škodiť.</p>
+
+<div class="defs">
+<div title="BÁBÄTKO">Prvé spustenie počas 24 hodín - <b style="color:#C62828;">červené hodiny</b> vpravo od názvu služby</div>
+<div title="DIEŤA">Prvé spustenie počas 72 hodín - <b style="color:#E6A800;">žlté hodiny</b></div>
+<div title="TÍNEDŽER">Prvé spustenie počas 168 hodín (jeden týždeň) - <b style="color:#2E7D32;">zelené hodiny</b></div>
+<div title="DOSPELÝ">Prvé spustenie skôr - bez hodín</div>
+</div>
+
+<p>Hodiny sa zobrazujú iba pri <b>službách</b>; vek každého procesu uvidíte po ukázaní na jeho názov. Služba je taká mladá ako jej najmladšia časť: jej program alebo ktorákoľvek služba, ktorú hosťuje.</p>
+
+<div class="callout note" title="Ako sa zisťuje prvé spustenie">Mund si pamätá, kedy prvýkrát videl bežať každý program a službu (uložené v databáze Registry pod <code>HKCU\Software\Mund\Mund\FirstRun</code>). S oprávneniami správcu číta aj čas vytvorenia súboru Windows Prefetch, ktorý Windows zapíše pri prvom spustení programu. Programy a služby, ktoré existovali už na začiatku sledovania, sa počítajú ako DOSPELÝ, ak ich súbor Prefetch nie je novší.</div>
+
+<div class="callout tip" title="Dobré vedieť">Mladá služba nie je sama osebe zlá - možno ste ju práve nainštalovali. Skontrolujte jej autora, podpis a nálezy; ak ju poznáte, dôverujte jej.</div>
+
+<h2>Blokovanie a zoznam dôveryhodných</h2>
+
+<p><b>Kliknite pravým tlačidlom na riadok</b> v tabuľke:</p>
+
+<div class="defs">
+<div title="Blokovať prevádzku">Pridá program na zoznam blokovaných v bráne Windows Firewall</div>
+<div title="Odblokovať prevádzku">Opäť ho zo zoznamu blokovaných odstráni</div>
+<div title="Pridať na zoznam dôveryhodných">Pridelí programu dôveru DÔVERYHODNÝ, takže sa nikdy neblokuje, a ak je zablokovaný, odblokuje ho</div>
+<div title="Odstrániť zo zoznamu dôveryhodných">Vráti mu dôveru, ktorú Mund zistil</div>
+<div title="Vynútiť ukončenie procesu">Po potvrdení proces okamžite ukončí (neuložené údaje sa stratia)</div>
+</div>
+
+<p>Programy na zozname dôveryhodných neblokuje ani <b>Blokovať prevádzku</b>, ani automatické blokovanie. Pridaním už zablokovaného programu ho aj odblokujete (na to sú potrebné oprávnenia správcu). Zoznam dôveryhodných sa ukladá a pri ďalšom spustení obnoví.</p>
+
+<p><b>Vynútiť ukončenie procesu</b> nikdy neukončí samotný Mund ani kritický proces Windows. Ukončenie hostiteľa služieb zastaví všetky služby, ktoré hosťuje. Procesy iných používateľov vyžadujú oprávnenia správcu; chránené procesy nemožno ukončiť.</p>
+
+<h3 style="color:{{accent}};">Automatické blokovanie</h3>
+
+<p>Ak je zapnuté <b>Automatické blokovanie</b>, Mund po každej kontrole automaticky blokuje procesy podľa nastavenia <b>Úroveň automatického blokovania</b>:</p>
+
+<div class="defs">
+<div title="Iba kritické">Blokujú sa procesy KRITICKÝ (predvolené)</div>
+<div title="Kritické a podozrivé">Blokujú sa procesy KRITICKÝ a PODOZRIVÝ</div>
+</div>
+
+<div class="callout note" title="Poznámka">Samotný Mund, kritické procesy Windows a programy na zozname dôveryhodných sa nikdy neblokujú automaticky. Ak chcete označený proces odblokovať natrvalo, pridajte ho na zoznam dôveryhodných (tým sa odblokuje), inak sa pri ďalšej kontrole znova zablokuje.</div>
+
+<h3 style="color:{{accent}};">Okno o blokovaní</h3>
+
+<p>Vždy, keď sa procesy automaticky zablokujú, zobrazí sa na 3 sekundy malé okno vpravo dole na obrazovke, tesne nad dátumom a časom:</p>
+
+<div class="defs">
+<div title="Čo zobrazuje">Názvy zablokovaných procesov s výkričníkmi; najviac tri názvy, zvyšok ako <i>a ďalšie: N</i></div>
+<div title="Viac blokovaní">Procesy zablokované pri jednej kontrole zdieľajú jedno okno; nové blokovania sa doň pridávajú, kým je zobrazené</div>
+<div title="Kliknutie">Otvorí hlavné okno, kde môžete proces odblokovať alebo mu dôverovať</div>
+<div title="Vypnutie">Zrušte začiarknutie <b>Oznámenie o blokovaní</b> v nastaveniach</div>
+</div>
+
+<div class="callout tip" title="Dobré vedieť">Okno nikdy nepreberá fokus, takže nepreruší vaše písanie. Blokovanie príkazom <b>Blokovať prevádzku</b> z kontextovej ponuky okno nezobrazí.</div>
+
+<h2>Nastavenia</h2>
+
+<p>Otvorte <b>Nastavenia</b> z ponuky na lište alebo z hlavného okna. Každá zmena sa prejaví okamžite a zostane zachovaná pre ďalšie spustenie.</p>
+
+<div class="defs">
+<div title="Jazyk">Jazyk aplikácie Mund; pri prvom spustení sa použije jazyk systému Windows</div>
+<div title="Ochrana">Ak je vypnutá, detekcia zneužitia je pozastavená</div>
+<div title="Automatické blokovanie">Automaticky blokuje označené procesy</div>
+<div title="Úroveň automatického blokovania">Iba kritické alebo Kritické a podozrivé</div>
+<div title="Oznámenie o blokovaní">Pri zablokovaní procesu zobrazí na 3 sekundy okno</div>
+<div title="Interval obnovovania">Pauza medzi dvoma kontrolami (1 sekunda až 1 minúta)</div>
+<div title="Priorita behu">Priorita kontroly na pozadí</div>
+<div title="Spustiť skryto">Spustí sa iba s ikonou na lište</div>
+<div title="Nezobrazovať nečinný proces systému">Skryje riadok s časom nečinnosti</div>
+<div title="Nezobrazovať procesy Windows">Skryje programy spoločnosti Microsoft s dôverou NORMÁLNY (predvolene vypnuté)</div>
+<div title="Nezobrazovať procesy bez prevádzky">Zobrazí iba procesy, ktoré používajú sieť (predvolene vypnuté)</div>
+</div>
+
+<div class="callout tip" title="Vždy viditeľné">Procesy KRITICKÝ a PODOZRIVÝ sa zobrazujú vždy, bez ohľadu na možnosti <i>Nezobrazovať</i>.</div>
+
+<h2>Oprávnenia správcu</h2>
+
+<p>Mund beží s oprávneniami správcu, aby mohol:</p>
+<ul>
+<li>čítať konto, úroveň integrity a súbor každého procesu,</li>
+<li>vidieť všetky naplánované úlohy, ktoré spúšťajú programy pri štarte alebo prihlásení,</li>
+<li>merať sieťovú prevádzku jednotlivých procesov,</li>
+<li>pridávať a odstraňovať pravidlá brány Windows Firewall.</li>
+</ul>
+
+<div class="callout note" title="Obmedzené zobrazenie">Bez oprávnení správcu niektoré hodnoty zobrazujú pomlčku a hlavné okno zobrazuje <i>Obmedzené zobrazenie - bez oprávnení správcu</i>.</div>
+
+<div class="callout note" title="Verzia z Microsoft Store">Verzia z Microsoft Store beží vždy bez oprávnení správcu: zobrazuje a hodnotí procesy, ale nemôže blokovať prevádzku a nemeria sieťovú prevádzku. Na úplnú ochranu použite inštalačný program Mund.</div>
+
+<h2>Súkromie</h2>
+
+<ul>
+<li>Mund <b>nič</b> nikam neodosiela a nič nenačítava z internetu.</li>
+<li>Podpisy sa overujú podľa certifikátov uložených vo vašom počítači.</li>
+<li>Sieťová prevádzka sa meria súkromnou lokálnou reláciou sledovania Windows.</li>
+<li>Nastavenia, zoznam dôveryhodných a časy prvého spustenia sa ukladajú iba vo vašej databáze Registry pod <code>HKCU\Software\Mund\Mund</code>.</li>
+</ul>
+
+<div class="callout ok" title="Odinštalovanie">Odinštalovanie aplikácie Mund nainštalovanej inštalačným programom odstráni jej kľúč databázy Registry a všetky pravidlá brány firewall, ktoré vytvorila, takže žiadny program nezostane zablokovaný. Inštalácia novej verzie najprv odinštaluje existujúcu, ale zachová nastavenia, zoznam dôveryhodných a blokovania v bráne firewall.</div>
+
+<div class="callout note" title="Verzia z Microsoft Store">Odinštalovanie verzie z obchodu odstráni jej nastavenia, zoznam dôveryhodných a časy prvého spustenia. Nevytvára pravidlá brány firewall ani úlohu pri prihlásení, takže po nej nič nezostane.</div>
+
+<p style="color:{{muted}};">Mund - Windows Protector {{version}} · Pronic Apps, Roman Verhovšek s.p.</p>

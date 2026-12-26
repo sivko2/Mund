@@ -1,0 +1,194 @@
+<!--
+  Mund help text, language "lv". Translation of help.html, which also describes
+  the structure of this file. Keep the headings and blocks of both in step.
+-->
+<h2>Laipni lūdzam</h2>
+
+<p style="font-size:16px;"><b>Mund - Windows Protector</b> aizsargā jūsu Windows datoru. Tas nemanāmi darbojas paziņojumu apgabalā un pastāvīgi pārbauda, vai kāds darbojošais process nav ļaunprātīgs.</p>
+
+<div class="cards">
+<div title="Izsekošanas programmatūra un taustiņsitienu reģistratori">Programmas, kas slepeni reģistrē, ko rakstāt, redzat un darāt.</div>
+<div title="Noziedzīgi rīki">Attālās piekļuves Trojas zirgi, banku Trojas zirgi un paroļu zagļi.</div>
+<div title="Uzdošanās">Viltoti attālā atbalsta rīki un viltoti Windows procesi.</div>
+<div title="Novērošana un kontrole">Lietotnes darbinieku novērošanai, iekšējo draudu noteikšanai, skolas un vecāku kontrolei.</div>
+</div>
+
+<p>Tas brīdina arī par programmām, kuru <b>autors</b> vai <b>lietotāja konts</b> nav likumīgs.</p>
+
+<div class="callout ok" title="Privātums jau pamatā">Viss tiek pārbaudīts lokāli jūsu datorā. Mund nekad nesazinās ar citiem serveriem.</div>
+
+<h2>Paziņojumu apgabala ikona</h2>
+
+<p>Mund atrodas uzdevumjoslas paziņojumu apgabalā. <b>Noklikšķiniet</b> uz ikonas, lai parādītu galveno logu, vai noklikšķiniet ar <b>peles labo pogu</b>, lai atvērtu izvēlni:</p>
+
+<div class="defs">
+<div title="Atvērt Mund">Parāda galveno logu</div>
+<div title="Iestatījumi">Maina Mund darbību</div>
+<div title="Palīdzība">Atver šo logu</div>
+<div title="Par programmu">Parāda versiju un autortiesības</div>
+<div title="Iziet">Aptur Mund pēc jūsu apstiprinājuma</div>
+</div>
+
+<div class="callout tip" title="Padoms">Galvenā loga aizvēršana to tikai paslēpj; aizsardzība turpina darboties paziņojumu apgabalā.</div>
+
+<div class="callout note" title="Startēšana piesakoties">Ar instalēšanas programmu instalēts Mund startē ar administratora tiesībām katrā pieteikšanās reizē. Microsoft Store versija startē piesakoties, kad esat to vienreiz atvēris no izvēlnes Sākt; to var izslēgt Uzdevumu pārvaldniekā sadaļā <i>Startēšanas programmas</i>.</div>
+
+<div class="callout note" title="Bloķēšanas uznirstošais logs">Kad automātiskā bloķēšana bloķē procesu, tieši virs datuma un laika uz 3 sekundēm parādās neliels uznirstošais logs. Noklikšķiniet uz tā, lai atvērtu galveno logu. Skatiet <i>Bloķēšana un uzticamo saraksts</i>.</div>
+
+<h2>Galvenais logs</h2>
+
+<p>Tabulā ir uzskaitīti darbojošies procesi ar šādām kolonnām:</p>
+
+<div class="defs">
+<div title="Pakalpojums vai lietojumprogramma">Nosaukums ar uzticamības izsaukuma zīmi, pulksteni jaunam pakalpojumam, birku <i>pakalpojums</i> Windows pakalpojumiem, <i>startēšana</i> lietojumprogrammām, kas startē sāknēšanas vai pieteikšanās brīdī, un <i>bloķēts</i>, ja to bloķē ugunsmūris</div>
+<div title="Uzticamība">KRITISKS, AIZDOMĪGS, NORMĀLS, UZTICAMS</div>
+<div title="Autors">Uzņēmums, kas izveidoja programmu</div>
+<div title="Lietotājs">Konts, ar kuru darbojas process</div>
+<div title="Integritāte">Windows integritātes līmenis (Zema, Vidēja, Augsta, Sistēma, ...)</div>
+<div title="Paaugstināts">Vai tas darbojas ar administratora tiesībām</div>
+<div title="Pārbaudīts">OK, ja koda paraksts un konts iztur pārbaudes</div>
+<div title="CPU">Procesora lietojums kopš iepriekšējās pārbaudes</div>
+<div title="Tīkla datplūsma">Kopš Mund startēšanas nosūtītie un saņemtie dati</div>
+</div>
+
+<h3 style="color:{{accent}};">Padomi</h3>
+<ul>
+<li><b>Noklikšķiniet uz kolonnas galvenes</b>, lai kārtotu pēc tās; vēlreiz noklikšķinot, secība tiek apgriezta.</li>
+<li><b>Rakstiet meklēšanas lodziņā</b>, lai filtrētu pēc jebkuras kolonnas vai atraduma.</li>
+<li>Atzīmējiet <b>Tikai svarīgie</b>, lai redzētu tikai procesus ar izsaukuma zīmi (KRITISKS vai AIZDOMĪGS) vai pulksteni (jauns pakalpojums).</li>
+<li>Blakus darbojošos procesu skaitam rīkjosla skaita procesus KRITISKS un AIZDOMĪGS (sarkanās un dzeltenās izsaukuma zīmes), jaunos pakalpojumus pēc pulksteņa krāsas (sarkans, dzeltens, zaļš), procesus ar birku <i>pakalpojums</i> un lietojumprogrammas ar birku <i>startēšana</i>. Skaitītājs ir paslēpts, kamēr tas ir 0; norādiet uz to, lai uzzinātu nozīmi.</li>
+<li><b>Norādiet uz nosaukumu</b>, lai redzētu failu, PID, ceļu, vecumu, pirmo palaišanu, automātiskās startēšanas veidu un visus atradumus.</li>
+<li><b>Noklikšķiniet uz rindas ar peles labo pogu</b>, lai to bloķētu, atbloķētu vai pievienotu uzticamo sarakstam.</li>
+<li>Domuzīme (<b>—</b>) nozīmē, ka Windows neatklāj vērtību.</li>
+</ul>
+
+<h3 style="color:{{accent}};">Startēšanas lietojumprogrammas</h3>
+<p>Lietojumprogramma, kas nav pakalpojums, saņem birku <i>startēšana</i>, ja Windows to startē sāknēšanas vai pieteikšanās brīdī, izmantojot:</p>
+<ul>
+<li>reģistra atslēgu <b>Run</b>, <b>RunOnce</b> vai politikas Run (datoram vai lietotājam),</li>
+<li>saīsni vai failu <b>startēšanas mapē</b> (pašreizējais lietotājs vai visi lietotāji),</li>
+<li>iespējotu <b>ieplānotu uzdevumu</b> ar sāknēšanas vai pieteikšanās trigeri.</li>
+</ul>
+<p>Uzdevumu pārvaldnieka lapā <i>Startēšanas programmas</i> atspējotie ieraksti netiek skaitīti. Vispārīgi palaidēji, piemēram, cmd.exe, PowerShell vai rundll32.exe, birku nekad nesaņem, jo tos izmanto daudzi nesaistīti procesi.</p>
+
+<div class="callout note" title="Kāpēc tas ir svarīgi">Slēpti rīki reti instalējas kā pakalpojumi; tie slēpjas Run atslēgās un ieplānotos uzdevumos. Birka <i>startēšana</i> programmai, ko neatpazīstat, ir pelnījusi rūpīgāku apskati.</div>
+
+<h2>Uzticamības līmeņi</h2>
+
+<p>Katrs process saņem vienu no četriem uzticamības līmeņiem:</p>
+
+<div class="trust" level="critical" title="KRITISKS"><b>Sarkana izsaukuma zīme.</b> Izsekošanas programmatūra, noziedzīgi rīki, uzdošanās, darbinieku novērošana vai vecāku kontrole.</div>
+
+<div class="trust" level="suspicious" title="AIZDOMĪGS"><b>Dzeltena izsaukuma zīme.</b> Autors vai lietotājs nav likumīgs, piemēram, neparakstīta programma ar administratora tiesībām vai programma, kas apgalvo, ka ir no Microsoft, bet bez Microsoft paraksta.</div>
+
+<div class="trust" level="normal" title="NORMĀLS"><b>Nav zīmes.</b> Nekas aizdomīgs netika atrasts.</div>
+
+<div class="trust" level="trusted" title="UZTICAMS"><b>Jūsu uzticamo sarakstā.</b> Pārsniedz visus citus līmeņus: nav zīmes, netiek uzskatīts par svarīgu un nekad netiek bloķēts.</div>
+
+<div class="callout tip" title="Noderīgi zināt">Atradumi ir norādes, nevis pierādījumi. Programmatūra, ko instalējusi jūsu IT nodaļa un kas norādīta lietošanas politikā, var būt likumīga - pievienojiet to uzticamo sarakstam.</div>
+
+<h2>Vecuma līmeņi</h2>
+
+<p>Mund arī pārbauda, <b>kad katrs process tika palaists pirmoreiz</b>. Jauna programmatūra ir pelnījusi rūpīgāku apskati: ļaunprogrammatūru un slēptus rīkus bieži instalē kā jaunu pakalpojumu īsi pirms tie sāk nodarīt kaitējumu.</p>
+
+<div class="defs">
+<div title="ZĪDAINIS">Pirmoreiz palaists pēdējo 24 stundu laikā - <b style="color:#C62828;">sarkans pulkstenis</b> pa labi no pakalpojuma nosaukuma</div>
+<div title="BĒRNS">Pirmoreiz palaists pēdējo 72 stundu laikā - <b style="color:#E6A800;">dzeltens pulkstenis</b></div>
+<div title="PUSAUDZIS">Pirmoreiz palaists pēdējo 168 stundu (nedēļas) laikā - <b style="color:#2E7D32;">zaļš pulkstenis</b></div>
+<div title="PIEAUGUŠAIS">Pirmoreiz palaists agrāk - nav pulksteņa</div>
+</div>
+
+<p>Pulksteņi tiek rādīti tikai <b>pakalpojumiem</b>; katra procesa vecums redzams, norādot uz tā nosaukumu. Pakalpojums ir tik jauns, cik jauna ir tā jaunākā daļa: tā programma vai jebkurš tajā viesotais pakalpojums.</p>
+
+<div class="callout note" title="Kā nosaka pirmo palaišanu">Mund atceras, kad tas pirmoreiz redzēja darbojamies katru programmu un pakalpojumu (glabājas reģistrā: <code>HKCU\Software\Mund\Mund\FirstRun</code>). Ar administratora tiesībām tas nolasa arī programmas Windows Prefetch faila izveides laiku; šo failu Windows raksta pirmajā palaišanas reizē. Programmas un pakalpojumi, kas jau pastāvēja, kad sākās uzskaite, tiek uzskatīti par PIEAUGUŠAIS, ja vien to Prefetch fails nav jaunāks.</div>
+
+<div class="callout tip" title="Noderīgi zināt">Jauns pakalpojums pats par sevi nav slikts - iespējams, jūs to tikko instalējāt. Pārbaudiet tā autoru, parakstu un atradumus; uzticieties tam, ja to pazīstat.</div>
+
+<h2>Bloķēšana un uzticamo saraksts</h2>
+
+<p><b>Noklikšķiniet ar peles labo pogu uz rindas</b> tabulā:</p>
+
+<div class="defs">
+<div title="Bloķēt datplūsmu">Pievieno programmu Windows ugunsmūra bloķēto sarakstam</div>
+<div title="Atbloķēt datplūsmu">Noņem to no bloķēto saraksta</div>
+<div title="Pievienot uzticamo sarakstam">Piešķir programmai uzticamību UZTICAMS, tāpēc tā nekad netiek bloķēta, un atbloķē to, ja tā ir bloķēta</div>
+<div title="Noņemt no uzticamo saraksta">Atjauno Mund noteikto uzticamību</div>
+<div title="Piespiedu kārtā beigt procesu">Uzreiz beidz procesu pēc jūsu apstiprinājuma (nesaglabātie dati tiek zaudēti)</div>
+</div>
+
+<p>Uzticamo saraksta programmas nebloķē ne <b>Bloķēt datplūsmu</b>, ne automātiskā bloķēšana. Pievienojot jau bloķētu programmu, tā tiek arī atbloķēta (vajadzīgas administratora tiesības). Saraksts tiek saglabāts un atjaunots nākamajā startēšanas reizē.</p>
+
+<p><b>Piespiedu kārtā beigt procesu</b> nekad nebeidz pašu Mund vai kritisku Windows procesu. Beidzot pakalpojumu viesotāju, tiek apturēti visi tā viesotie pakalpojumi. Citu lietotāju procesiem vajadzīgas administratora tiesības; aizsargātus procesus beigt nevar.</p>
+
+<h3 style="color:{{accent}};">Automātiskā bloķēšana</h3>
+
+<p>Kad <b>Automātiskā bloķēšana</b> ir ieslēgta, Mund pēc katras pārbaudes automātiski bloķē procesus atbilstoši iestatījumam <b>Automātiskās bloķēšanas līmenis</b>:</p>
+
+<div class="defs">
+<div title="Tikai kritiskie">Tiek bloķēti procesi KRITISKS (noklusējums)</div>
+<div title="Kritiskie un aizdomīgie">Tiek bloķēti procesi KRITISKS un AIZDOMĪGS</div>
+</div>
+
+<div class="callout note" title="Piezīme">Pats Mund, kritiski Windows procesi un uzticamo saraksta programmas nekad netiek bloķēti automātiski. Lai atzīmētu procesu atbloķētu pastāvīgi, pievienojiet to uzticamo sarakstam (tas to atbloķē), citādi nākamajā pārbaudē tas tiks bloķēts atkal.</div>
+
+<h3 style="color:{{accent}};">Bloķēšanas uznirstošais logs</h3>
+
+<p>Katru reizi, kad procesi tiek automātiski bloķēti, ekrāna apakšējā labajā stūrī tieši virs datuma un laika uz 3 sekundēm parādās neliels uznirstošais logs:</p>
+
+<div class="defs">
+<div title="Ko tas rāda">Bloķēto procesu nosaukumi ar izsaukuma zīmēm; ne vairāk kā trīs nosaukumi, pārējie kā <i>un vēl N</i></div>
+<div title="Vairākas bloķēšanas">Vienā pārbaudē bloķētie procesi tiek rādīti vienā uznirstošajā logā; jaunas bloķēšanas tam tiek pievienotas, kamēr tas ir redzams</div>
+<div title="Klikšķis">Atver galveno logu, kurā varat procesu atbloķēt vai tam uzticēties</div>
+<div title="Izslēgšana">Iestatījumos noņemiet atzīmi <b>Paziņojums par bloķēšanu</b></div>
+</div>
+
+<div class="callout tip" title="Noderīgi zināt">Uznirstošais logs nekad nepārņem fokusu, tāpēc tas nepārtrauc rakstīšanu. Bloķējot ar konteksta izvēlnes komandu <b>Bloķēt datplūsmu</b>, uznirstošais logs netiek rādīts.</div>
+
+<h2>Iestatījumi</h2>
+
+<p>Atveriet <b>Iestatījumi</b> no ikonas izvēlnes vai galvenā loga. Katra izmaiņa stājas spēkā uzreiz un tiek saglabāta nākamajai startēšanas reizei.</p>
+
+<div class="defs">
+<div title="Valoda">Mund valoda; pirmajā startēšanas reizē tiek izmantota Windows valoda</div>
+<div title="Aizsardzība">Ja izslēgta, ļaunprātību noteikšana ir apturēta</div>
+<div title="Automātiskā bloķēšana">Automātiski bloķē atzīmētos procesus</div>
+<div title="Automātiskās bloķēšanas līmenis">Tikai kritiskie vai Kritiskie un aizdomīgie</div>
+<div title="Paziņojums par bloķēšanu">Rāda uznirstošo logu 3 sekundes, kad process tiek bloķēts</div>
+<div title="Atsvaidzināšanas intervāls">Pauze starp divām pārbaudēm (no 1 sekundes līdz 1 minūtei)</div>
+<div title="Izpildes prioritāte">Fona pārbaudes prioritāte</div>
+<div title="Startēt paslēptu">Startē tikai ar paziņojumu apgabala ikonu</div>
+<div title="Nerādīt sistēmas dīkstāves procesu">Paslēpj dīkstāves laika rindu</div>
+<div title="Nerādīt Windows procesus">Paslēpj Microsoft programmas ar uzticamību NORMĀLS (pēc noklusējuma izslēgts)</div>
+<div title="Nerādīt procesus bez datplūsmas">Rāda tikai procesus, kas izmanto tīklu (pēc noklusējuma izslēgts)</div>
+</div>
+
+<div class="callout tip" title="Vienmēr redzami">Procesi KRITISKS un AIZDOMĪGS vienmēr tiek rādīti neatkarīgi no opcijām <i>Nerādīt</i>.</div>
+
+<h2>Administratora tiesības</h2>
+
+<p>Mund darbojas ar administratora tiesībām, lai varētu:</p>
+<ul>
+<li>nolasīt katra procesa kontu, integritātes līmeni un failu,</li>
+<li>redzēt visus ieplānotos uzdevumus, kas startē programmas sāknēšanas vai pieteikšanās brīdī,</li>
+<li>mērīt katra procesa tīkla datplūsmu,</li>
+<li>pievienot un noņemt Windows ugunsmūra kārtulas.</li>
+</ul>
+
+<div class="callout note" title="Ierobežots skats">Bez administratora tiesībām dažu vērtību vietā ir domuzīme, un galvenajā logā redzams <i>Ierobežots skats - bez administratora tiesībām</i>.</div>
+
+<div class="callout note" title="Microsoft Store versija">Microsoft Store versija vienmēr darbojas bez administratora tiesībām: tā rāda un novērtē procesus, bet nevar bloķēt datplūsmu un nemēra tīkla datplūsmu. Pilnīgai aizsardzībai izmantojiet Mund instalēšanas programmu.</div>
+
+<h2>Konfidencialitāte</h2>
+
+<ul>
+<li>Mund <b>neko</b> nekur nesūta un neko neielādē no interneta.</li>
+<li>Paraksti tiek pārbaudīti ar datorā saglabātajiem sertifikātiem.</li>
+<li>Tīkla datplūsmu mēra ar privātu, lokālu Windows trasēšanas sesiju.</li>
+<li>Iestatījumi, uzticamo saraksts un pirmās palaišanas laiki tiek glabāti tikai jūsu reģistrā: <code>HKCU\Software\Mund\Mund</code>.</li>
+</ul>
+
+<div class="callout ok" title="Atinstalēšana">Atinstalējot ar instalēšanas programmu instalētu Mund, tiek izdzēsta tā reģistra atslēga un visas tā izveidotās ugunsmūra kārtulas, tāpēc neviena programma nepaliek bloķēta. Instalējot jaunu versiju, vispirms tiek atinstalēta esošā, bet iestatījumi, uzticamo saraksts un ugunsmūra bloķējumi tiek saglabāti.</div>
+
+<div class="callout note" title="Microsoft Store versija">Atinstalējot Store versiju, tiek noņemti tās iestatījumi, uzticamo saraksts un pirmās palaišanas laiki. Tā neveido ugunsmūra kārtulas vai pieteikšanās uzdevumu, tāpēc nekas nepaliek.</div>
+
+<p style="color:{{muted}};">Mund - Windows Protector {{version}} · Pronic Apps, Roman Verhovšek s.p.</p>

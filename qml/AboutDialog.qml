@@ -47,6 +47,8 @@ ApplicationWindow {
         }
         Label {
             text: qsTr("Protects Windows 11 against cyber-attacks")
+            wrapMode: Text.WordWrap
+            Layout.fillWidth: true
             color: Theme.textMuted
             font.bold: true
             horizontalAlignment: Text.AlignHCenter

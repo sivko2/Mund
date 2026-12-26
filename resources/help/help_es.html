@@ -1,0 +1,194 @@
+<!--
+  Mund help text, language "es". Translation of help.html, which also describes
+  the structure of this file. Keep the headings and blocks of both in step.
+-->
+<h2>Bienvenida</h2>
+
+<p style="font-size:16px;"><b>Mund - Windows Protector</b> protege su equipo con Windows. Funciona discretamente en la bandeja del sistema y comprueba continuamente cada proceso activo en busca de abusos.</p>
+
+<div class="cards">
+<div title="Software de acoso y registradores de teclas">Programas que registran en secreto lo que escribe, ve y hace.</div>
+<div title="Herramientas delictivas">Troyanos de acceso remoto, troyanos bancarios y ladrones de contraseñas.</div>
+<div title="Suplantación">Falsas herramientas de asistencia remota y falsos procesos de Windows.</div>
+<div title="Vigilancia y control">Aplicaciones de vigilancia de empleados, amenazas internas y control escolar y parental.</div>
+</div>
+
+<p>También avisa de programas cuyo <b>autor</b> o <b>cuenta de usuario</b> no es legítimo.</p>
+
+<div class="callout ok" title="Privado por diseño">Todo se comprueba localmente en su equipo. Mund nunca contacta con otros servidores.</div>
+
+<h2>Icono de la bandeja</h2>
+
+<p>Mund está en el área de notificación de la barra de tareas. Haga <b>clic</b> en el icono para mostrar la ventana principal, o <b>clic con el botón derecho</b> para abrir el menú:</p>
+
+<div class="defs">
+<div title="Abrir Mund">Muestra la ventana principal</div>
+<div title="Configuración">Cambia el funcionamiento de Mund</div>
+<div title="Ayuda">Abre esta ventana</div>
+<div title="Acerca de">Muestra la versión y los derechos de autor</div>
+<div title="Salir">Detiene Mund tras su confirmación</div>
+</div>
+
+<div class="callout tip" title="Consejo">Cerrar la ventana principal solo la oculta; la protección sigue funcionando en la bandeja.</div>
+
+<div class="callout note" title="Inicio al iniciar sesión">Instalado con el instalador de Mund, Mund se inicia con derechos de administrador cada vez que inicia sesión. La versión de Microsoft Store se inicia al iniciar sesión después de abrirla una vez desde el menú Inicio; desactívelo en el Administrador de tareas, en <i>Aplicaciones de arranque</i>.</div>
+
+<div class="callout note" title="Aviso de bloqueo">Cuando el bloqueo automático bloquea un proceso, aparece un pequeño aviso durante 3 segundos justo encima de la fecha y la hora. Haga clic en él para abrir la ventana principal. Consulte <i>Bloqueo y lista de confianza</i>.</div>
+
+<h2>Ventana principal</h2>
+
+<p>La tabla enumera los procesos activos con estas columnas:</p>
+
+<div class="defs">
+<div title="Servicio o aplicación">Nombre, con un signo de exclamación según la confianza, un reloj para un servicio reciente, la etiqueta <i>servicio</i> para servicios de Windows, <i>inicio</i> para aplicaciones que se inician al arrancar o al iniciar sesión y <i>bloqueado</i> cuando el firewall lo bloquea</div>
+<div title="Confianza">CRÍTICO, SOSPECHOSO, NORMAL, DE CONFIANZA</div>
+<div title="Autor">Empresa que creó el programa</div>
+<div title="Usuario">Cuenta con la que se ejecuta el proceso</div>
+<div title="Integridad">Nivel de integridad de Windows (Baja, Media, Alta, Sistema, ...)</div>
+<div title="Elevado">Si se ejecuta con derechos de administrador</div>
+<div title="Verificado">OK cuando la firma del código y la cuenta superan las comprobaciones</div>
+<div title="CPU">Uso del procesador desde el análisis anterior</div>
+<div title="Tráfico de red">Datos enviados y recibidos desde que se inició Mund</div>
+</div>
+
+<h3 style="color:{{accent}};">Consejos</h3>
+<ul>
+<li><b>Haga clic en el encabezado de una columna</b> para ordenar por ella; otro clic invierte el orden.</li>
+<li><b>Escriba en el cuadro de búsqueda</b> para filtrar por cualquier columna o hallazgo.</li>
+<li>Marque <b>Solo importantes</b> para ver solo los procesos con signo de exclamación (CRÍTICO o SOSPECHOSO) o reloj (servicio reciente).</li>
+<li>Junto al número de procesos activos, la barra de herramientas cuenta los procesos CRÍTICO y SOSPECHOSO (exclamaciones rojas y amarillas), los servicios recientes por color de reloj (rojo, amarillo, verde), los procesos con la etiqueta <i>servicio</i> y las aplicaciones con la etiqueta <i>inicio</i>. Un contador se oculta mientras es 0; pase el ratón sobre él para ver su significado.</li>
+<li><b>Pase el ratón sobre un nombre</b> para ver el archivo, el PID, la ruta, la antigüedad, la primera ejecución, qué lo inicia automáticamente y todos los hallazgos.</li>
+<li><b>Haga clic con el botón derecho en una fila</b> para bloquearla, desbloquearla o añadirla a la lista de confianza.</li>
+<li>Un guion (<b>—</b>) significa que Windows no revela el valor.</li>
+</ul>
+
+<h3 style="color:{{accent}};">Aplicaciones de inicio</h3>
+<p>Una aplicación que no es un servicio recibe la etiqueta <i>inicio</i> cuando Windows la inicia al arrancar o al iniciar sesión mediante:</p>
+<ul>
+<li>una clave del Registro <b>Run</b>, <b>RunOnce</b> o Run de directiva (por equipo o por usuario),</li>
+<li>un acceso directo o archivo en una <b>carpeta Inicio</b> (usuario actual o todos los usuarios),</li>
+<li>una <b>tarea programada</b> activada con un desencadenador al arrancar o al iniciar sesión.</li>
+</ul>
+<p>Las entradas desactivadas en la página <i>Aplicaciones de arranque</i> del Administrador de tareas no cuentan. Los lanzadores genéricos como cmd.exe, PowerShell o rundll32.exe nunca reciben la etiqueta, porque los usan muchos procesos no relacionados.</p>
+
+<div class="callout note" title="Por qué es importante">Las herramientas encubiertas rara vez se instalan como servicios; se esconden en claves Run y tareas programadas. Una etiqueta <i>inicio</i> en un programa que no reconoce merece más atención.</div>
+
+<h2>Niveles de confianza</h2>
+
+<p>Cada proceso recibe uno de los cuatro niveles de confianza:</p>
+
+<div class="trust" level="critical" title="CRÍTICO"><b>Exclamación roja.</b> Software de acoso, herramientas delictivas, suplantación, vigilancia de empleados o control parental.</div>
+
+<div class="trust" level="suspicious" title="SOSPECHOSO"><b>Exclamación amarilla.</b> El autor o el usuario no es legítimo, p. ej. un programa sin firmar con derechos de administrador o uno que afirma ser de Microsoft sin su firma.</div>
+
+<div class="trust" level="normal" title="NORMAL"><b>Sin marca.</b> No se encontró nada sospechoso.</div>
+
+<div class="trust" level="trusted" title="DE CONFIANZA"><b>En su lista de confianza.</b> Prevalece sobre todos los demás niveles: sin marca, no cuenta como importante y nunca se bloquea.</div>
+
+<div class="callout tip" title="Conviene saber">Los hallazgos son indicios, no pruebas. El software instalado por su departamento de informática y declarado en una política de uso puede ser legítimo - añádalo a la lista de confianza.</div>
+
+<h2>Niveles de antigüedad</h2>
+
+<p>Mund también comprueba <b>cuándo se ejecutó cada proceso por primera vez</b>. El software nuevo merece más atención: el malware y las herramientas encubiertas suelen instalarse como un servicio nuevo poco antes de empezar a causar daño.</p>
+
+<div class="defs">
+<div title="BEBÉ">Primera ejecución hace menos de 24 horas - <b style="color:#C62828;">reloj rojo</b> a la derecha del nombre de un servicio</div>
+<div title="NIÑO">Primera ejecución hace menos de 72 horas - <b style="color:#E6A800;">reloj amarillo</b></div>
+<div title="ADOLESCENTE">Primera ejecución hace menos de 168 horas (una semana) - <b style="color:#2E7D32;">reloj verde</b></div>
+<div title="ADULTO">Primera ejecución anterior - sin reloj</div>
+</div>
+
+<p>Los relojes solo se muestran en los <b>servicios</b>; la antigüedad de cada proceso se ve al pasar el ratón sobre su nombre. Un servicio es tan reciente como su parte más reciente: su programa o cualquier servicio que aloje.</p>
+
+<div class="callout note" title="Cómo se determina la primera ejecución">Mund recuerda la primera vez que vio en ejecución cada programa y servicio (guardado en el Registro, en <code>HKCU\Software\Mund\Mund\FirstRun</code>). Con derechos de administrador también lee la fecha de creación del archivo Windows Prefetch del programa, que Windows escribe en la primera ejecución. Los programas y servicios que ya existían al comenzar el seguimiento cuentan como ADULTO, salvo que su archivo Prefetch sea más reciente.</div>
+
+<div class="callout tip" title="Conviene saber">Un servicio reciente no es malo en sí mismo - puede que acabe de instalarlo. Compruebe su autor, su firma y los hallazgos; confíe en él si lo conoce.</div>
+
+<h2>Bloqueo y lista de confianza</h2>
+
+<p><b>Haga clic con el botón derecho en una fila</b> de la tabla:</p>
+
+<div class="defs">
+<div title="Bloquear tráfico">Añade el programa a la lista de bloqueados del Firewall de Windows</div>
+<div title="Desbloquear tráfico">Lo quita de nuevo de la lista de bloqueados</div>
+<div title="Añadir a la lista de confianza">Da al programa la confianza DE CONFIANZA, por lo que nunca se bloquea, y lo desbloquea si está bloqueado</div>
+<div title="Quitar de la lista de confianza">Le devuelve la confianza que detectó Mund</div>
+<div title="Forzar cierre del proceso">Cierra el proceso al instante tras su confirmación (se pierden los datos no guardados)</div>
+</div>
+
+<p>Los programas de la lista de confianza no se bloquean ni con <b>Bloquear tráfico</b> ni con el bloqueo automático. Añadir un programa ya bloqueado también lo desbloquea (requiere derechos de administrador). La lista de confianza se guarda y se restaura en el siguiente inicio.</p>
+
+<p><b>Forzar cierre del proceso</b> nunca cierra Mund ni un proceso crítico de Windows. Cerrar un host de servicios detiene todos los servicios que aloja. Los procesos de otros usuarios requieren derechos de administrador; los procesos protegidos no se pueden cerrar.</p>
+
+<h3 style="color:{{accent}};">Bloqueo automático</h3>
+
+<p>Con <b>Bloqueo automático</b> activado, Mund bloquea procesos automáticamente después de cada análisis, según el ajuste <b>Nivel de bloqueo automático</b>:</p>
+
+<div class="defs">
+<div title="Solo críticos">Se bloquean los procesos CRÍTICO (predeterminado)</div>
+<div title="Críticos y sospechosos">Se bloquean los procesos CRÍTICO y SOSPECHOSO</div>
+</div>
+
+<div class="callout note" title="Nota">Mund, los procesos críticos de Windows y los programas de la lista de confianza nunca se bloquean automáticamente. Para desbloquear de forma permanente un proceso marcado, añádalo a la lista de confianza (esto lo desbloquea); de lo contrario, se volverá a bloquear en el siguiente análisis.</div>
+
+<h3 style="color:{{accent}};">Aviso de bloqueo</h3>
+
+<p>Cada vez que se bloquean procesos automáticamente, aparece un pequeño aviso durante 3 segundos en la parte inferior derecha de la pantalla, justo encima de la fecha y la hora:</p>
+
+<div class="defs">
+<div title="Qué muestra">Los nombres de los procesos bloqueados con sus exclamaciones; hasta tres nombres, el resto como <i>y N más</i></div>
+<div title="Varios bloqueos">Los procesos bloqueados en un mismo análisis comparten un aviso; los nuevos bloqueos se añaden mientras se muestra</div>
+<div title="Clic">Abre la ventana principal, donde puede desbloquear el proceso o confiar en él</div>
+<div title="Desactivar">Desmarque <b>Aviso de bloqueo</b> en la configuración</div>
+</div>
+
+<div class="callout tip" title="Conviene saber">El aviso nunca toma el foco, por lo que no interrumpe su escritura. Bloquear con <b>Bloquear tráfico</b> desde el menú contextual no muestra ningún aviso.</div>
+
+<h2>Configuración</h2>
+
+<p>Abra <b>Configuración</b> desde el menú de la bandeja o la ventana principal. Cada cambio se aplica al instante y se conserva para el siguiente inicio.</p>
+
+<div class="defs">
+<div title="Idioma">Idioma de Mund; el primer inicio usa el idioma de Windows</div>
+<div title="Protección">Si está desactivada, la detección de abusos queda en pausa</div>
+<div title="Bloqueo automático">Bloquea automáticamente los procesos marcados</div>
+<div title="Nivel de bloqueo automático">Solo críticos o Críticos y sospechosos</div>
+<div title="Aviso de bloqueo">Muestra un aviso de 3 segundos cuando se bloquea un proceso</div>
+<div title="Intervalo de actualización">Pausa entre dos análisis (de 1 segundo a 1 minuto)</div>
+<div title="Prioridad de ejecución">Prioridad del analizador en segundo plano</div>
+<div title="Iniciar oculto">Se inicia solo con el icono de la bandeja</div>
+<div title="No mostrar el proceso inactivo del sistema">Oculta la fila del tiempo de inactividad</div>
+<div title="No mostrar procesos de Windows">Oculta los programas de Microsoft con confianza NORMAL (desactivado de forma predeterminada)</div>
+<div title="No mostrar procesos sin tráfico">Muestra solo los procesos que usan la red (desactivado de forma predeterminada)</div>
+</div>
+
+<div class="callout tip" title="Siempre visibles">Los procesos CRÍTICO y SOSPECHOSO siempre se muestran, digan lo que digan las opciones <i>No mostrar</i>.</div>
+
+<h2>Derechos de administrador</h2>
+
+<p>Mund se ejecuta con derechos de administrador para poder:</p>
+<ul>
+<li>leer la cuenta, el nivel de integridad y el archivo de cada proceso,</li>
+<li>ver todas las tareas programadas que inician programas al arrancar o al iniciar sesión,</li>
+<li>medir el tráfico de red por proceso,</li>
+<li>añadir y eliminar reglas del Firewall de Windows.</li>
+</ul>
+
+<div class="callout note" title="Vista limitada">Sin derechos de administrador, algunos valores muestran un guion y la ventana principal muestra <i>Vista limitada - sin derechos de administrador</i>.</div>
+
+<div class="callout note" title="Versión de Microsoft Store">La versión de Microsoft Store siempre se ejecuta sin derechos de administrador: muestra y evalúa los procesos, pero no puede bloquear tráfico ni mide el tráfico de red. Para una protección completa, use el instalador de Mund.</div>
+
+<h2>Privacidad</h2>
+
+<ul>
+<li>Mund no envía <b>nada</b> a ningún sitio ni carga nada de internet.</li>
+<li>Las firmas se comprueban con los certificados almacenados en su equipo.</li>
+<li>El tráfico de red se mide con una sesión de seguimiento de Windows privada y local.</li>
+<li>La configuración, la lista de confianza y las fechas de primera ejecución se guardan solo en su Registro, en <code>HKCU\Software\Mund\Mund</code>.</li>
+</ul>
+
+<div class="callout ok" title="Desinstalación">Al desinstalar Mund instalado con su instalador se eliminan su clave del Registro y todas las reglas del firewall que creó, por lo que ningún programa queda bloqueado. Al instalar una versión nueva primero se desinstala la existente, pero se conservan la configuración, la lista de confianza y los bloqueos del firewall.</div>
+
+<div class="callout note" title="Versión de Microsoft Store">Al desinstalar la versión de la Store se eliminan su configuración, su lista de confianza y las fechas de primera ejecución. No crea reglas del firewall ni tareas de inicio de sesión, por lo que no queda nada.</div>
+
+<p style="color:{{muted}};">Mund - Windows Protector {{version}} · Pronic Apps, Roman Verhovšek s.p.</p>

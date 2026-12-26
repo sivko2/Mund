@@ -105,6 +105,7 @@ public:
                         int role = Qt::DisplayRole) const override;
     QHash<int, QByteArray> roleNames() const override;
 
+    void retranslate();
     void setProcesses(const ProcessInfoList &processes);
     bool processByPid(quint32 pid, ProcessInfo &info) const;
     void setFirewallBlocked(quint32 pid, int blocked);
@@ -169,6 +170,7 @@ public:
     Q_INVOKABLE void refresh();
 
 public slots:
+    void retranslate();
     void updateProcesses(const ProcessInfoList &processes);
 
 signals:

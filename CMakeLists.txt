@@ -7,7 +7,7 @@ cmake_minimum_required(VERSION 3.25)
 #   (stored in buildrun.txt next to this file, see cmake/BumpBuildRun.cmake).
 # ---------------------------------------------------------------------------
 set(MUND_VERSION_MAJOR 1)
-set(MUND_VERSION_MINOR 1)
+set(MUND_VERSION_MINOR 2)
 
 project(Mund
     VERSION ${MUND_VERSION_MAJOR}.${MUND_VERSION_MINOR}
@@ -17,7 +17,12 @@ project(Mund
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(Qt6 REQUIRED COMPONENTS Quick QuickControls2 Widgets Network)
+find_package(Qt6 REQUIRED COMPONENTS Quick QuickControls2 Widgets Network LinguistTools)
+
+# Languages of the user interface: all official languages of the European
+# Union. English is the source language (no translation file). The same list,
+# with the native names, is in src/translation.cpp.
+set(MUND_LANGUAGES bg cs da de el es et fi fr ga hr hu it lt lv mt nl pl pt ro sk sl sv)
 
 qt_standard_project_setup(REQUIRES 6.10)
 
@@ -95,6 +100,8 @@ qt_add_executable(appMund
     src/startupentries.cpp
     src/singleinstance.h
     src/singleinstance.cpp
+    src/translation.h
+    src/translation.cpp
     src/mund.rc
 )
 
@@ -105,6 +112,15 @@ add_dependencies(appMund mund_buildrun)
 
 # Must be set before qt_add_qml_module() to take effect.
 set_source_files_properties(qml/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+
+# Help text: help.html (English) and one help_<language>.html per translation
+set(MUND_HELP_FILES resources/help/help.html)
+set(MUND_TS_FILES "")
+
+foreach(language IN LISTS MUND_LANGUAGES)
+    list(APPEND MUND_HELP_FILES resources/help/help_${language}.html)
+    list(APPEND MUND_TS_FILES translations/mund_${language}.ts)
+endforeach()
 
 qt_add_qml_module(appMund
     URI Mund
@@ -137,7 +153,15 @@ qt_add_qml_module(appMund
         resources/icons/clock_red.svg
         resources/icons/clock_yellow.svg
         resources/icons/clock_green.svg
-        resources/help/help.html
+        ${MUND_HELP_FILES}
+)
+
+# Translations, built into the application as :/i18n/mund_<language>.qm.
+# After changing texts, update the .ts files with the target update_translations.
+qt_add_translations(appMund
+    TS_FILES ${MUND_TS_FILES}
+    RESOURCE_PREFIX "/i18n"
+    LUPDATE_OPTIONS -no-obsolete -locations none
 )
 
 # Qt Quick Controls style configuration (Material), read from :/qtquickcontrols2.conf.

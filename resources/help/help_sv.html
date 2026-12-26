@@ -1,0 +1,194 @@
+<!--
+  Mund help text, language "sv". Translation of help.html, which also describes
+  the structure of this file. Keep the headings and blocks of both in step.
+-->
+<h2>Välkommen</h2>
+
+<p style="font-size:16px;"><b>Mund - Windows Protector</b> skyddar din Windows-dator. Det körs diskret i meddelandefältet och kontrollerar ständigt varje aktiv process efter missbruk.</p>
+
+<div class="cards">
+<div title="Stalkerware och tangentloggare">Program som i hemlighet registrerar vad du skriver, ser och gör.</div>
+<div title="Kriminella verktyg">Fjärråtkomsttrojaner, banktrojaner och lösenordstjuvar.</div>
+<div title="Efterapning">Falska fjärrsupportverktyg och falska Windows-processer.</div>
+<div title="Övervakning och kontroll">Appar för personalövervakning, insiderhot samt skol- och föräldrakontroll.</div>
+</div>
+
+<p>Det varnar också för program vars <b>utgivare</b> eller <b>användarkonto</b> inte är legitim.</p>
+
+<div class="callout ok" title="Privat från grunden">Allt kontrolleras lokalt på din dator. Mund kontaktar aldrig andra servrar.</div>
+
+<h2>Ikon i meddelandefältet</h2>
+
+<p>Mund finns i meddelandefältet i Aktivitetsfältet. <b>Klicka</b> på ikonen för att visa huvudfönstret eller <b>högerklicka</b> på den för att öppna menyn:</p>
+
+<div class="defs">
+<div title="Öppna Mund">Visar huvudfönstret</div>
+<div title="Inställningar">Ändrar hur Mund fungerar</div>
+<div title="Hjälp">Öppnar det här fönstret</div>
+<div title="Om">Visar version och upphovsrätt</div>
+<div title="Avsluta">Stoppar Mund efter att du bekräftat</div>
+</div>
+
+<div class="callout tip" title="Tips">När huvudfönstret stängs döljs det bara; skyddet fortsätter i meddelandefältet.</div>
+
+<div class="callout note" title="Start vid inloggning">Mund som installerats med installationsprogrammet startar med administratörsrättigheter varje gång du loggar in. Microsoft Store-versionen startar vid inloggning när du har öppnat den en gång från Start-menyn; stäng av detta i Aktivitetshanteraren under <i>Autostartappar</i>.</div>
+
+<div class="callout note" title="Popup om blockering">När automatisk blockering blockerar en process visas ett litet popup-fönster i 3 sekunder precis ovanför datum och tid. Klicka på det för att öppna huvudfönstret. Se <i>Blockering och förtroendelista</i>.</div>
+
+<h2>Huvudfönster</h2>
+
+<p>Tabellen visar de aktiva processerna med dessa kolumner:</p>
+
+<div class="defs">
+<div title="Tjänst eller program">Namn med utropstecken för förtroendet, en klocka för en ung tjänst, etiketten <i>tjänst</i> för Windows-tjänster, <i>autostart</i> för program som startar vid uppstart eller inloggning och <i>blockerad</i> när brandväggen blockerar det</div>
+<div title="Förtroende">KRITISK, MISSTÄNKT, NORMAL, BETRODD</div>
+<div title="Utgivare">Företaget som har gjort programmet</div>
+<div title="Användare">Kontot som processen körs under</div>
+<div title="Integritet">Windows-integritetsnivå (Låg, Medel, Hög, System, ...)</div>
+<div title="Förhöjd">Om den körs med administratörsrättigheter</div>
+<div title="Verifierad">OK när kodsignaturen och kontot klarar kontrollerna</div>
+<div title="CPU">Processoranvändning sedan föregående genomsökning</div>
+<div title="Nätverkstrafik">Data skickade och mottagna sedan Mund startade</div>
+</div>
+
+<h3 style="color:{{accent}};">Tips</h3>
+<ul>
+<li><b>Klicka på en kolumnrubrik</b> för att sortera efter den; klicka igen för att vända ordningen.</li>
+<li><b>Skriv i sökrutan</b> för att filtrera efter valfri kolumn eller valfritt fynd.</li>
+<li>Markera <b>Endast viktiga</b> för att bara se processer med utropstecken (KRITISK eller MISSTÄNKT) eller klocka (ung tjänst).</li>
+<li>Bredvid antalet aktiva processer räknar verktygsfältet processer med KRITISK och MISSTÄNKT (röda och gula utropstecken), unga tjänster per klockfärg (röd, gul, grön), processer med etiketten <i>tjänst</i> och program med etiketten <i>autostart</i>. En räknare är dold medan den är 0; peka på den för att se vad den betyder.</li>
+<li><b>Peka på ett namn</b> för att se fil, PID, sökväg, ålder, första körning, vad som startar det automatiskt och alla fynd.</li>
+<li><b>Högerklicka på en rad</b> för att blockera den, avblockera den eller lägga den på förtroendelistan.</li>
+<li>Ett streck (<b>—</b>) betyder att Windows inte avslöjar värdet.</li>
+</ul>
+
+<h3 style="color:{{accent}};">Autostartprogram</h3>
+<p>Ett program som inte är en tjänst får etiketten <i>autostart</i> när Windows startar det vid uppstart eller inloggning via:</p>
+<ul>
+<li>en registernyckel <b>Run</b>, <b>RunOnce</b> eller princip-Run (per dator eller användare),</li>
+<li>en genväg eller fil i en <b>Autostart-mapp</b> (aktuell användare eller alla användare),</li>
+<li>en aktiverad <b>schemalagd aktivitet</b> med en utlösare vid uppstart eller inloggning.</li>
+</ul>
+<p>Poster som stängts av på sidan <i>Autostartappar</i> i Aktivitetshanteraren räknas inte. Allmänna startprogram som cmd.exe, PowerShell eller rundll32.exe får aldrig etiketten, eftersom många orelaterade processer använder dem.</p>
+
+<div class="callout note" title="Varför det är viktigt">Dolda verktyg installeras sällan som tjänster; de gömmer sig i stället i Run-nycklar och schemalagda aktiviteter. Etiketten <i>autostart</i> på ett program du inte känner igen är värd en närmare titt.</div>
+
+<h2>Förtroendenivåer</h2>
+
+<p>Varje process får en av fyra förtroendenivåer:</p>
+
+<div class="trust" level="critical" title="KRITISK"><b>Rött utropstecken.</b> Stalkerware, kriminella verktyg, efterapning, personalövervakning eller föräldrakontroll.</div>
+
+<div class="trust" level="suspicious" title="MISSTÄNKT"><b>Gult utropstecken.</b> Utgivaren eller användaren är inte legitim, t.ex. ett osignerat program med administratörsrättigheter eller ett som uppger sig vara från Microsoft utan Microsofts signatur.</div>
+
+<div class="trust" level="normal" title="NORMAL"><b>Inget märke.</b> Inget misstänkt hittades.</div>
+
+<div class="trust" level="trusted" title="BETRODD"><b>På din förtroendelista.</b> Går före alla andra nivåer: inget märke, räknas inte som viktig och blockeras aldrig.</div>
+
+<div class="callout tip" title="Bra att veta">Fynd är ledtrådar, inte bevis. Programvara som IT-avdelningen har installerat och redovisat i en användningspolicy kan vara legitim - lägg den på förtroendelistan.</div>
+
+<h2>Åldersnivåer</h2>
+
+<p>Mund kontrollerar också <b>när varje process kördes första gången</b>. Ny programvara förtjänar en närmare titt: skadlig kod och dolda verktyg installeras ofta som en ny tjänst kort innan de börjar göra skada.</p>
+
+<div class="defs">
+<div title="BEBIS">Första körning inom 24 timmar - <b style="color:#C62828;">röd klocka</b> till höger om tjänstens namn</div>
+<div title="BARN">Första körning inom 72 timmar - <b style="color:#E6A800;">gul klocka</b></div>
+<div title="TONÅRING">Första körning inom 168 timmar (en vecka) - <b style="color:#2E7D32;">grön klocka</b></div>
+<div title="VUXEN">Första körning tidigare - ingen klocka</div>
+</div>
+
+<p>Klockor visas bara för <b>tjänster</b>; varje process ålder visas när du pekar på namnet. En tjänst är lika ung som sin yngsta del: dess program eller en tjänst som den är värd för.</p>
+
+<div class="callout note" title="Så fastställs första körningen">Mund kommer ihåg när det först såg varje program och tjänst köras (sparat i registret under <code>HKCU\Software\Mund\Mund\FirstRun</code>). Med administratörsrättigheter läser det också när programmets Windows Prefetch-fil skapades, som Windows skriver vid första körningen. Program och tjänster som redan fanns när Mund började registrera räknas som VUXEN, om inte deras Prefetch-fil är nyare.</div>
+
+<div class="callout tip" title="Bra att veta">En ung tjänst är inte dålig i sig - du kanske just har installerat den. Kontrollera utgivare, signatur och fynd; lita på den om du känner till den.</div>
+
+<h2>Blockering och förtroendelista</h2>
+
+<p><b>Högerklicka på en rad</b> i tabellen:</p>
+
+<div class="defs">
+<div title="Blockera trafik">Lägger till programmet i Windows-brandväggens blockeringslista</div>
+<div title="Avblockera trafik">Tar bort det från blockeringslistan igen</div>
+<div title="Lägg till i förtroendelistan">Ger programmet förtroendet BETRODD, så att det aldrig blockeras, och avblockerar det om det är blockerat</div>
+<div title="Ta bort från förtroendelistan">Ger tillbaka det förtroende som Mund fastställde</div>
+<div title="Tvinga processen att avslutas">Avslutar processen direkt när du bekräftat (osparade data går förlorade)</div>
+</div>
+
+<p>Program på förtroendelistan blockeras varken av <b>Blockera trafik</b> eller av automatisk blockering. Om du lägger till ett redan blockerat program avblockeras det också (kräver administratörsrättigheter). Förtroendelistan sparas och återställs vid nästa start.</p>
+
+<p><b>Tvinga processen att avslutas</b> avslutar aldrig Mund självt eller en kritisk Windows-process. När en tjänstvärd avslutas stoppas alla dess tjänster. Andra användares processer kräver administratörsrättigheter; skyddade processer kan inte avslutas.</p>
+
+<h3 style="color:{{accent}};">Automatisk blockering</h3>
+
+<p>När <b>Automatisk blockering</b> är på blockerar Mund processer automatiskt efter varje genomsökning, beroende på <b>Nivå för automatisk blockering</b>:</p>
+
+<div class="defs">
+<div title="Endast kritiska">Processer med KRITISK blockeras (standard)</div>
+<div title="Kritiska och misstänkta">Processer med KRITISK och MISSTÄNKT blockeras</div>
+</div>
+
+<div class="callout note" title="Obs!">Mund självt, kritiska Windows-processer och program på förtroendelistan blockeras aldrig automatiskt. Lägg en markerad process på förtroendelistan för att avblockera den permanent, annars blockeras den igen vid nästa genomsökning.</div>
+
+<h3 style="color:{{accent}};">Popup om blockering</h3>
+
+<p>Varje gång processer blockeras automatiskt visas ett litet popup-fönster i 3 sekunder längst ned till höger på skärmen, precis ovanför datum och tid:</p>
+
+<div class="defs">
+<div title="Vad det visar">Namnen på de blockerade processerna med deras utropstecken; högst tre namn, resten som <i>och N till</i></div>
+<div title="Flera blockeringar">Processer som blockeras i samma genomsökning delar ett popup-fönster; nya blockeringar läggs till medan det visas</div>
+<div title="Klicka">Öppnar huvudfönstret, där du kan avblockera eller lita på processen</div>
+<div title="Stäng av">Avmarkera <b>Blockeringsavisering</b> i inställningarna</div>
+</div>
+
+<div class="callout tip" title="Bra att veta">Popup-fönstret tar aldrig fokus, så det avbryter inte din inmatning. Blockering med <b>Blockera trafik</b> i högerklicksmenyn visar inget popup-fönster.</div>
+
+<h2>Inställningar</h2>
+
+<p>Öppna <b>Inställningar</b> från ikonmenyn eller huvudfönstret. Varje ändring gäller direkt och behålls till nästa start.</p>
+
+<div class="defs">
+<div title="Språk">Munds språk; vid första starten används språket i Windows</div>
+<div title="Skydd">När det är av är missbruksidentifieringen pausad</div>
+<div title="Automatisk blockering">Blockerar markerade processer automatiskt</div>
+<div title="Nivå för automatisk blockering">Endast kritiska eller Kritiska och misstänkta</div>
+<div title="Blockeringsavisering">Visar ett popup-fönster i 3 sekunder när en process blockeras</div>
+<div title="Uppdateringsintervall">Paus mellan två genomsökningar (1 sekund till 1 minut)</div>
+<div title="Körningsprioritet">Bakgrundsskannerns prioritet</div>
+<div title="Starta dolt">Startar endast med ikonen i meddelandefältet</div>
+<div title="Visa inte systemets inaktiva process">Döljer raden med inaktiv tid</div>
+<div title="Visa inte Windows-processer">Döljer Microsoft-program med förtroendet NORMAL (av som standard)</div>
+<div title="Visa inte processer utan trafik">Visar endast processer som använder nätverket (av som standard)</div>
+</div>
+
+<div class="callout tip" title="Alltid synliga">Processer med KRITISK och MISSTÄNKT visas alltid, oavsett alternativen <i>Visa inte</i>.</div>
+
+<h2>Administratörsrättigheter</h2>
+
+<p>Mund körs med administratörsrättigheter för att kunna:</p>
+<ul>
+<li>läsa konto, integritetsnivå och fil för varje process,</li>
+<li>se alla schemalagda aktiviteter som startar program vid uppstart eller inloggning,</li>
+<li>mäta nätverkstrafik per process,</li>
+<li>lägga till och ta bort regler i Windows-brandväggen.</li>
+</ul>
+
+<div class="callout note" title="Begränsad vy">Utan administratörsrättigheter visar vissa värden ett streck och huvudfönstret visar <i>Begränsad vy - utan administratörsrättigheter</i>.</div>
+
+<div class="callout note" title="Microsoft Store-versionen">Microsoft Store-versionen körs alltid utan administratörsrättigheter: den visar och bedömer processerna men kan inte blockera trafik och mäter inte nätverkstrafik. Använd Munds installationsprogram för fullt skydd.</div>
+
+<h2>Sekretess</h2>
+
+<ul>
+<li>Mund skickar <b>ingenting</b> någonstans och läser inte in något från internet.</li>
+<li>Signaturer kontrolleras mot certifikaten som finns på datorn.</li>
+<li>Nätverkstrafik mäts med en privat, lokal Windows-spårningssession.</li>
+<li>Inställningar, förtroendelistan och tider för första körning lagras endast i ditt register under <code>HKCU\Software\Mund\Mund</code>.</li>
+</ul>
+
+<div class="callout ok" title="Avinstallation">När Mund som installerats med installationsprogrammet avinstalleras tas dess registernyckel och alla brandväggsregler det skapat bort, så inget program förblir blockerat. När en ny version installeras avinstalleras först den befintliga, men inställningar, förtroendelista och brandväggsblockeringar behålls.</div>
+
+<div class="callout note" title="Microsoft Store-versionen">När Store-versionen avinstalleras tas dess inställningar, förtroendelista och tider för första körning bort. Den skapar inga brandväggsregler och ingen inloggningsaktivitet, så ingenting blir kvar.</div>
+
+<p style="color:{{muted}};">Mund - Windows Protector {{version}} · Pronic Apps, Roman Verhovšek s.p.</p>
