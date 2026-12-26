@@ -7,6 +7,7 @@
 #include <atomic>
 #include <iterator>
 
+#include <QCoreApplication>
 #include <QFileInfo>
 #include <QHash>
 
@@ -274,10 +275,11 @@ QString errorText(HRESULT result)
 {
     if (result == E_ACCESSDENIED || result == HRESULT_FROM_WIN32(ERROR_ACCESS_DENIED))
     {
-        return QStringLiteral("Administrator rights are required to change the Windows firewall");
+        return QCoreApplication::translate("Firewall",
+                    "Administrator rights are required to change the Windows firewall");
     }
 
-    return QStringLiteral("Windows firewall error 0x%1")
+    return QCoreApplication::translate("Firewall", "Windows firewall error 0x%1")
         .arg(static_cast<quint32>(result), 8, 16, QLatin1Char('0'));
 }
 
@@ -652,7 +654,7 @@ bool Firewall::block(const QString &path, const QStringList &service_keys, const
 {
     if (path.isEmpty())
     {
-        message = QStringLiteral("The executable path is not known");
+        message = QCoreApplication::translate("Firewall", "The executable path is not known");
 
         return false;
     }
@@ -704,7 +706,7 @@ bool Firewall::block(const QString &path, const QStringList &service_keys, const
     }
 
     markChanged();
-    message = QStringLiteral("Blocked all network traffic of %1").arg(display_name);
+    message = QCoreApplication::translate("Firewall", "Blocked all network traffic of %1").arg(display_name);
 
     return true;
 }
@@ -728,7 +730,7 @@ bool Firewall::unblock(const QString &path, const QStringList &service_keys, QSt
 
     if (normalized.isEmpty())
     {
-        message = QStringLiteral("The executable path is not known");
+        message = QCoreApplication::translate("Firewall", "The executable path is not known");
 
         return false;
     }
@@ -803,25 +805,28 @@ bool Firewall::unblock(const QString &path, const QStringList &service_keys, QSt
 
     if (removed == 0 && disabled == 0 && failed == 0)
     {
-        message = QStringLiteral("No firewall rule blocks this application");
+        message = QCoreApplication::translate("Firewall", "No firewall rule blocks this application");
 
         return true;
     }
 
     if (failed > 0)
     {
-        message = QStringLiteral("%1 firewall rule(s) could not be changed (set by group policy?) - %2")
+        message = QCoreApplication::translate("Firewall",
+                    "%1 firewall rule(s) could not be changed (set by group policy?) - %2")
                       .arg(failed)
-                      .arg(FAILED(failure) ? errorText(failure) : QStringLiteral("access denied"));
+                      .arg(FAILED(failure) ? errorText(failure) : QCoreApplication::translate("Firewall",
+                                  "access denied"));
 
         return false;
     }
 
     message = disabled > 0
-                  ? QStringLiteral("Unblocked: removed %1 Mund rule(s), disabled %2 other block rule(s)")
+                  ? QCoreApplication::translate("Firewall",
+                              "Unblocked: removed %1 Mund rule(s), disabled %2 other block rule(s)")
                         .arg(removed)
                         .arg(disabled)
-                  : QStringLiteral("Unblocked network traffic");
+                  : QCoreApplication::translate("Firewall", "Unblocked network traffic");
 
     return true;
 }

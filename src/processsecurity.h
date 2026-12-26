@@ -38,7 +38,10 @@ private:
         // Name of the signer (empty when not validly signed)
         QString signer;
 
-        // Explanation of the result
+        // True when the signature comes from a security catalog
+        bool catalog = false;
+
+        // Explanation of the result (not cached, it depends on the language)
         QString detail;
 
         // True when the file has no signature at all (not even in a catalog)
@@ -68,6 +71,7 @@ private:
     QString accountName(void *sid_ptr, const QString &sid_text);
     bool isLocalSid(void *sid_ptr) const;
     SignatureResult verifyFile(const QString &path);
+    static QString signatureText(const SignatureResult &result);
 
     // User SIDs reported by the terminal services API for the current scan,
     // keyed by process identifier

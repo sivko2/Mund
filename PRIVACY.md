@@ -36,7 +36,7 @@ information never leaves your computer:
 Mund stores only the following, in the Windows registry of your user account
 (`HKEY_CURRENT_USER\Software\Mund\Mund`):
 
-- your settings (for example protection on/off, refresh time, display options),
+- your settings (for example language, protection on/off, refresh time, display options),
 - your trust list (the file paths and service names of programs you trust),
 - the first time each program and service was seen, used for the youth levels.
 

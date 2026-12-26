@@ -1,0 +1,194 @@
+<!--
+  Mund help text, language "pl". Translation of help.html, which also describes
+  the structure of this file. Keep the headings and blocks of both in step.
+-->
+<h2>Witamy</h2>
+
+<p style="font-size:16px;"><b>Mund - Windows Protector</b> chroni komputer z systemem Windows. Działa dyskretnie w zasobniku systemowym i stale sprawdza każdy działający proces pod kątem nadużyć.</p>
+
+<div class="cards">
+<div title="Stalkerware i keyloggery">Programy, które potajemnie zapisują, co piszesz, widzisz i robisz.</div>
+<div title="Narzędzia przestępcze">Trojany zdalnego dostępu, trojany bankowe i programy kradnące hasła.</div>
+<div title="Podszywanie się">Fałszywe narzędzia zdalnej pomocy i fałszywe procesy Windows.</div>
+<div title="Monitorowanie i kontrola">Aplikacje do monitorowania pracowników, zagrożeń wewnętrznych oraz kontroli szkolnej i rodzicielskiej.</div>
+</div>
+
+<p>Ostrzega też przed programami, których <b>autor</b> lub <b>konto użytkownika</b> nie jest wiarygodne.</p>
+
+<div class="callout ok" title="Prywatność w założeniu">Wszystko jest sprawdzane lokalnie na komputerze. Mund nigdy nie kontaktuje się z innymi serwerami.</div>
+
+<h2>Ikona w zasobniku</h2>
+
+<p>Mund znajduje się w obszarze powiadomień paska zadań. <b>Kliknij</b> ikonę, aby pokazać okno główne, lub kliknij ją <b>prawym przyciskiem</b>, aby otworzyć menu:</p>
+
+<div class="defs">
+<div title="Otwórz Mund">Pokazuje okno główne</div>
+<div title="Ustawienia">Zmienia sposób działania programu Mund</div>
+<div title="Pomoc">Otwiera to okno</div>
+<div title="O programie">Pokazuje wersję i prawa autorskie</div>
+<div title="Zakończ">Zatrzymuje Mund po potwierdzeniu</div>
+</div>
+
+<div class="callout tip" title="Wskazówka">Zamknięcie okna głównego tylko je ukrywa; ochrona nadal działa w zasobniku.</div>
+
+<div class="callout note" title="Uruchamianie przy logowaniu">Mund zainstalowany instalatorem uruchamia się z uprawnieniami administratora przy każdym logowaniu. Wersja ze sklepu Microsoft Store uruchamia się przy logowaniu, gdy raz otworzysz ją z menu Start; wyłączysz to w Menedżerze zadań w sekcji <i>Aplikacje autostartu</i>.</div>
+
+<div class="callout note" title="Okienko o blokadzie">Gdy automatyczne blokowanie zablokuje proces, na 3 sekundy pojawia się małe okienko tuż nad datą i godziną. Kliknij je, aby otworzyć okno główne. Zobacz <i>Blokowanie i lista zaufanych</i>.</div>
+
+<h2>Okno główne</h2>
+
+<p>Tabela pokazuje działające procesy w następujących kolumnach:</p>
+
+<div class="defs">
+<div title="Usługa lub aplikacja">Nazwa z wykrzyknikiem określającym zaufanie, zegarem przy młodej usłudze, etykietą <i>usługa</i> przy usługach Windows, etykietą <i>autostart</i> przy aplikacjach uruchamianych przy starcie lub logowaniu i etykietą <i>zablokowany</i>, gdy blokuje go zapora</div>
+<div title="Zaufanie">KRYTYCZNY, PODEJRZANY, NORMALNY, ZAUFANY</div>
+<div title="Autor">Firma, która stworzyła program</div>
+<div title="Użytkownik">Konto, na którym działa proces</div>
+<div title="Integralność">Poziom integralności Windows (Niski, Średni, Wysoki, Systemowy, ...)</div>
+<div title="Podwyższone">Czy działa z uprawnieniami administratora</div>
+<div title="Zweryfikowano">OK, gdy podpis kodu i konto przejdą sprawdzenie</div>
+<div title="CPU">Użycie procesora od poprzedniego skanowania</div>
+<div title="Ruch sieciowy">Dane wysłane i odebrane od uruchomienia programu Mund</div>
+</div>
+
+<h3 style="color:{{accent}};">Wskazówki</h3>
+<ul>
+<li><b>Kliknij nagłówek kolumny</b>, aby według niej sortować; kolejne kliknięcie odwraca kolejność.</li>
+<li><b>Pisz w polu wyszukiwania</b>, aby filtrować według dowolnej kolumny lub wyniku.</li>
+<li>Zaznacz <b>Tylko ważne</b>, aby widzieć tylko procesy z wykrzyknikiem (KRYTYCZNY lub PODEJRZANY) albo zegarem (młoda usługa).</li>
+<li>Obok liczby działających procesów pasek narzędzi zlicza procesy KRYTYCZNY i PODEJRZANY (czerwone i żółte wykrzykniki), młode usługi według koloru zegara (czerwony, żółty, zielony), procesy z etykietą <i>usługa</i> i aplikacje z etykietą <i>autostart</i>. Licznik jest ukryty, gdy wynosi 0; wskaż go, aby zobaczyć jego znaczenie.</li>
+<li><b>Wskaż nazwę</b>, aby zobaczyć plik, PID, ścieżkę, wiek, pierwsze uruchomienie, sposób autostartu i wszystkie wyniki.</li>
+<li><b>Kliknij wiersz prawym przyciskiem</b>, aby zablokować lub odblokować proces albo dodać go do listy zaufanych.</li>
+<li>Kreska (<b>—</b>) oznacza, że system Windows nie ujawnia wartości.</li>
+</ul>
+
+<h3 style="color:{{accent}};">Aplikacje autostartu</h3>
+<p>Aplikacja, która nie jest usługą, otrzymuje etykietę <i>autostart</i>, gdy system Windows uruchamia ją przy starcie lub logowaniu przez:</p>
+<ul>
+<li>klucz rejestru <b>Run</b>, <b>RunOnce</b> lub Run w zasadach (dla komputera lub użytkownika),</li>
+<li>skrót lub plik w <b>folderze Autostart</b> (bieżący użytkownik lub wszyscy użytkownicy),</li>
+<li>włączone <b>zaplanowane zadanie</b> z wyzwalaczem przy starcie lub logowaniu.</li>
+</ul>
+<p>Wpisy wyłączone na stronie <i>Aplikacje autostartu</i> w Menedżerze zadań nie są liczone. Ogólne programy uruchamiające, takie jak cmd.exe, PowerShell czy rundll32.exe, nigdy nie otrzymują etykiety, ponieważ korzysta z nich wiele niepowiązanych procesów.</p>
+
+<div class="callout note" title="Dlaczego to ważne">Ukryte narzędzia rzadko instalują się jako usługi; zamiast tego kryją się w kluczach Run i zaplanowanych zadaniach. Etykieta <i>autostart</i> przy nieznanym programie zasługuje na bliższe spojrzenie.</div>
+
+<h2>Poziomy zaufania</h2>
+
+<p>Każdy proces otrzymuje jeden z czterech poziomów zaufania:</p>
+
+<div class="trust" level="critical" title="KRYTYCZNY"><b>Czerwony wykrzyknik.</b> Stalkerware, narzędzia przestępcze, podszywanie się, monitorowanie pracowników lub kontrola rodzicielska.</div>
+
+<div class="trust" level="suspicious" title="PODEJRZANY"><b>Żółty wykrzyknik.</b> Autor lub użytkownik jest niewiarygodny, np. niepodpisany program z uprawnieniami administratora albo program, który podaje się za produkt Microsoft bez jego podpisu.</div>
+
+<div class="trust" level="normal" title="NORMALNY"><b>Bez oznaczenia.</b> Nie znaleziono niczego podejrzanego.</div>
+
+<div class="trust" level="trusted" title="ZAUFANY"><b>Na liście zaufanych.</b> Ma pierwszeństwo przed wszystkimi innymi poziomami: bez oznaczenia, nie jest liczony jako ważny i nigdy nie jest blokowany.</div>
+
+<div class="callout tip" title="Warto wiedzieć">Wyniki to wskazówki, a nie dowody. Oprogramowanie zainstalowane przez dział IT i ujawnione w zasadach użytkowania może być legalne - dodaj je do listy zaufanych.</div>
+
+<h2>Poziomy wieku</h2>
+
+<p>Mund sprawdza też, <b>kiedy każdy proces został uruchomiony po raz pierwszy</b>. Nowe oprogramowanie zasługuje na bliższe spojrzenie: złośliwe programy i ukryte narzędzia są często instalowane jako nowa usługa na krótko przed tym, zanim zaczną szkodzić.</p>
+
+<div class="defs">
+<div title="NIEMOWLĘ">Pierwsze uruchomienie w ciągu 24 godzin - <b style="color:#C62828;">czerwony zegar</b> po prawej stronie nazwy usługi</div>
+<div title="DZIECKO">Pierwsze uruchomienie w ciągu 72 godzin - <b style="color:#E6A800;">żółty zegar</b></div>
+<div title="NASTOLATEK">Pierwsze uruchomienie w ciągu 168 godzin (tydzień) - <b style="color:#2E7D32;">zielony zegar</b></div>
+<div title="DOROSŁY">Wcześniejsze pierwsze uruchomienie - bez zegara</div>
+</div>
+
+<p>Zegary są pokazywane tylko przy <b>usługach</b>; wiek każdego procesu zobaczysz po wskazaniu jego nazwy. Usługa jest tak młoda, jak jej najmłodsza część: jej program lub dowolna hostowana przez nią usługa.</p>
+
+<div class="callout note" title="Jak ustalane jest pierwsze uruchomienie">Mund zapamiętuje, kiedy po raz pierwszy widział działający program lub usługę (zapisane w rejestrze w <code>HKCU\Software\Mund\Mund\FirstRun</code>). Z uprawnieniami administratora odczytuje też czas utworzenia pliku Windows Prefetch, który system zapisuje przy pierwszym uruchomieniu programu. Programy i usługi istniejące już na początku śledzenia są liczone jako DOROSŁY, chyba że ich plik Prefetch jest nowszy.</div>
+
+<div class="callout tip" title="Warto wiedzieć">Młoda usługa sama w sobie nie jest zła - być może właśnie ją zainstalowano. Sprawdź jej autora, podpis i wyniki; jeśli ją znasz, zaufaj jej.</div>
+
+<h2>Blokowanie i lista zaufanych</h2>
+
+<p><b>Kliknij prawym przyciskiem wiersz</b> w tabeli:</p>
+
+<div class="defs">
+<div title="Zablokuj ruch">Dodaje program do listy zablokowanych w zaporze systemu Windows</div>
+<div title="Odblokuj ruch">Ponownie usuwa go z listy zablokowanych</div>
+<div title="Dodaj do listy zaufanych">Nadaje programowi zaufanie ZAUFANY, dzięki czemu nigdy nie jest blokowany, a jeśli był zablokowany, odblokowuje go</div>
+<div title="Usuń z listy zaufanych">Przywraca mu zaufanie wykryte przez Mund</div>
+<div title="Wymuś zakończenie procesu">Po potwierdzeniu natychmiast kończy proces (niezapisane dane zostaną utracone)</div>
+</div>
+
+<p>Programów z listy zaufanych nie blokuje ani <b>Zablokuj ruch</b>, ani automatyczne blokowanie. Dodanie już zablokowanego programu także go odblokowuje (wymaga to uprawnień administratora). Lista zaufanych jest zapisywana i przywracana przy następnym uruchomieniu.</p>
+
+<p><b>Wymuś zakończenie procesu</b> nigdy nie kończy samego programu Mund ani krytycznego procesu Windows. Zakończenie hosta usług zatrzymuje wszystkie hostowane usługi. Procesy innych użytkowników wymagają uprawnień administratora; procesów chronionych nie można zakończyć.</p>
+
+<h3 style="color:{{accent}};">Automatyczne blokowanie</h3>
+
+<p>Gdy włączone jest <b>Automatyczne blokowanie</b>, Mund po każdym skanowaniu automatycznie blokuje procesy zależnie od ustawienia <b>Poziom automatycznego blokowania</b>:</p>
+
+<div class="defs">
+<div title="Tylko krytyczne">Blokowane są procesy KRYTYCZNY (domyślnie)</div>
+<div title="Krytyczne i podejrzane">Blokowane są procesy KRYTYCZNY i PODEJRZANY</div>
+</div>
+
+<div class="callout note" title="Uwaga">Sam Mund, krytyczne procesy Windows i programy z listy zaufanych nigdy nie są blokowane automatycznie. Aby trwale odblokować oznaczony proces, dodaj go do listy zaufanych (to go odblokuje), w przeciwnym razie zostanie ponownie zablokowany przy następnym skanowaniu.</div>
+
+<h3 style="color:{{accent}};">Okienko o blokadzie</h3>
+
+<p>Za każdym razem, gdy procesy zostaną automatycznie zablokowane, na 3 sekundy pojawia się małe okienko w prawym dolnym rogu ekranu, tuż nad datą i godziną:</p>
+
+<div class="defs">
+<div title="Co pokazuje">Nazwy zablokowanych procesów z wykrzyknikami; najwyżej trzy nazwy, reszta jako <i>i jeszcze N</i></div>
+<div title="Kilka blokad">Procesy zablokowane w jednym skanowaniu mają wspólne okienko; nowe blokady są do niego dodawane, dopóki jest widoczne</div>
+<div title="Kliknięcie">Otwiera okno główne, gdzie można odblokować proces lub mu zaufać</div>
+<div title="Wyłączenie">Odznacz <b>Powiadomienie o blokadzie</b> w ustawieniach</div>
+</div>
+
+<div class="callout tip" title="Warto wiedzieć">Okienko nigdy nie przejmuje fokusu, więc nie przerywa pisania. Blokowanie poleceniem <b>Zablokuj ruch</b> z menu kontekstowego nie pokazuje okienka.</div>
+
+<h2>Ustawienia</h2>
+
+<p>Otwórz <b>Ustawienia</b> z menu zasobnika lub okna głównego. Każda zmiana działa od razu i zostaje zachowana na następne uruchomienie.</p>
+
+<div class="defs">
+<div title="Język">Język programu Mund; przy pierwszym uruchomieniu używany jest język systemu Windows</div>
+<div title="Ochrona">Gdy jest wyłączona, wykrywanie nadużyć jest wstrzymane</div>
+<div title="Automatyczne blokowanie">Automatycznie blokuje oznaczone procesy</div>
+<div title="Poziom automatycznego blokowania">Tylko krytyczne lub Krytyczne i podejrzane</div>
+<div title="Powiadomienie o blokadzie">Pokazuje na 3 sekundy okienko, gdy proces zostanie zablokowany</div>
+<div title="Czas odświeżania">Przerwa między dwoma skanowaniami (od 1 sekundy do 1 minuty)</div>
+<div title="Priorytet działania">Priorytet skanera działającego w tle</div>
+<div title="Uruchamiaj w ukryciu">Uruchamia się tylko z ikoną w zasobniku</div>
+<div title="Nie pokazuj procesu bezczynności systemu">Ukrywa wiersz czasu bezczynności</div>
+<div title="Nie pokazuj procesów systemu Windows">Ukrywa programy firmy Microsoft z zaufaniem NORMALNY (domyślnie wyłączone)</div>
+<div title="Nie pokazuj procesów bez ruchu">Pokazuje tylko procesy korzystające z sieci (domyślnie wyłączone)</div>
+</div>
+
+<div class="callout tip" title="Zawsze widoczne">Procesy KRYTYCZNY i PODEJRZANY są zawsze pokazywane, niezależnie od opcji <i>Nie pokazuj</i>.</div>
+
+<h2>Uprawnienia administratora</h2>
+
+<p>Mund działa z uprawnieniami administratora, aby móc:</p>
+<ul>
+<li>odczytywać konto, poziom integralności i plik każdego procesu,</li>
+<li>widzieć wszystkie zaplanowane zadania uruchamiające programy przy starcie lub logowaniu,</li>
+<li>mierzyć ruch sieciowy poszczególnych procesów,</li>
+<li>dodawać i usuwać reguły zapory systemu Windows.</li>
+</ul>
+
+<div class="callout note" title="Widok ograniczony">Bez uprawnień administratora niektóre wartości są zastąpione kreską, a okno główne pokazuje <i>Widok ograniczony - bez uprawnień administratora</i>.</div>
+
+<div class="callout note" title="Wersja ze sklepu Microsoft Store">Wersja ze sklepu Microsoft Store zawsze działa bez uprawnień administratora: pokazuje i ocenia procesy, ale nie może blokować ruchu i nie mierzy ruchu sieciowego. Aby uzyskać pełną ochronę, użyj instalatora programu Mund.</div>
+
+<h2>Prywatność</h2>
+
+<ul>
+<li>Mund <b>niczego</b> nigdzie nie wysyła i niczego nie pobiera z internetu.</li>
+<li>Podpisy są sprawdzane względem certyfikatów zapisanych na komputerze.</li>
+<li>Ruch sieciowy jest mierzony prywatną, lokalną sesją śledzenia systemu Windows.</li>
+<li>Ustawienia, lista zaufanych i czasy pierwszego uruchomienia są zapisywane tylko w rejestrze w <code>HKCU\Software\Mund\Mund</code>.</li>
+</ul>
+
+<div class="callout ok" title="Odinstalowanie">Odinstalowanie programu Mund zainstalowanego instalatorem usuwa jego klucz rejestru i wszystkie utworzone przez niego reguły zapory, więc żaden program nie pozostaje zablokowany. Instalacja nowej wersji najpierw odinstalowuje poprzednią, ale zachowuje ustawienia, listę zaufanych i blokady zapory.</div>
+
+<div class="callout note" title="Wersja ze sklepu Microsoft Store">Odinstalowanie wersji ze sklepu usuwa jej ustawienia, listę zaufanych i czasy pierwszego uruchomienia. Nie tworzy ona reguł zapory ani zadania przy logowaniu, więc nic po niej nie pozostaje.</div>
+
+<p style="color:{{muted}};">Mund - Windows Protector {{version}} · Pronic Apps, Roman Verhovšek s.p.</p>

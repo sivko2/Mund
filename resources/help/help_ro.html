@@ -1,0 +1,194 @@
+<!--
+  Mund help text, language "ro". Translation of help.html, which also describes
+  the structure of this file. Keep the headings and blocks of both in step.
+-->
+<h2>Bun venit</h2>
+
+<p style="font-size:16px;"><b>Mund - Windows Protector</b> vă protejează computerul Windows. Rulează discret în zona de notificare și verifică permanent fiecare proces activ pentru a depista abuzuri.</p>
+
+<div class="cards">
+<div title="Stalkerware și keyloggere">Programe care înregistrează în secret ce tastați, vedeți și faceți.</div>
+<div title="Instrumente infracționale">Troieni de acces la distanță, troieni bancari și programe care fură parole.</div>
+<div title="Uzurpare de identitate">Instrumente false de asistență la distanță și procese Windows false.</div>
+<div title="Monitorizare și control">Aplicații de monitorizare a angajaților, amenințări interne, control școlar și parental.</div>
+</div>
+
+<p>De asemenea, avertizează asupra programelor al căror <b>autor</b> sau <b>cont de utilizator</b> nu este legitim.</p>
+
+<div class="callout ok" title="Confidențial prin concepție">Totul se verifică local pe computerul dvs. Mund nu contactează niciodată alte servere.</div>
+
+<h2>Pictograma din zona de notificare</h2>
+
+<p>Mund se află în zona de notificare a barei de activități. Faceți <b>clic</b> pe pictogramă pentru a afișa fereastra principală sau <b>clic dreapta</b> pentru meniu:</p>
+
+<div class="defs">
+<div title="Deschidere Mund">Afișează fereastra principală</div>
+<div title="Setări">Modifică modul de funcționare al Mund</div>
+<div title="Ajutor">Deschide această fereastră</div>
+<div title="Despre">Afișează versiunea și drepturile de autor</div>
+<div title="Ieșire">Oprește Mund după confirmare</div>
+</div>
+
+<div class="callout tip" title="Sfat">Închiderea ferestrei principale doar o ascunde; protecția continuă în zona de notificare.</div>
+
+<div class="callout note" title="Pornire la conectare">Instalat cu programul de instalare, Mund pornește cu drepturi de administrator la fiecare conectare. Versiunea Microsoft Store pornește la conectare după ce o deschideți o dată din meniul Start; dezactivați acest lucru în Manager de activități, la <i>Aplicații la pornire</i>.</div>
+
+<div class="callout note" title="Fereastra de blocare">Când blocarea automată blochează un proces, o fereastră mică apare timp de 3 secunde chiar deasupra datei și orei. Faceți clic pe ea pentru a deschide fereastra principală. Consultați <i>Blocare și lista de încredere</i>.</div>
+
+<h2>Fereastra principală</h2>
+
+<p>Tabelul listează procesele active cu aceste coloane:</p>
+
+<div class="defs">
+<div title="Serviciu sau aplicație">Nume, cu semn de exclamare pentru încredere, ceas pentru un serviciu recent, eticheta <i>serviciu</i> pentru servicii Windows, <i>pornire</i> pentru aplicații care pornesc la inițializare sau la conectare și <i>blocat</i> când paravanul de protecție îl blochează</div>
+<div title="Încredere">CRITIC, SUSPECT, NORMAL, DE ÎNCREDERE</div>
+<div title="Autor">Compania care a creat programul</div>
+<div title="Utilizator">Contul sub care rulează procesul</div>
+<div title="Integritate">Nivelul de integritate Windows (Scăzută, Medie, Ridicată, Sistem, ...)</div>
+<div title="Elevat">Dacă rulează cu drepturi de administrator</div>
+<div title="Verificat">OK când semnătura codului și contul trec verificările</div>
+<div title="CPU">Utilizarea procesorului de la scanarea anterioară</div>
+<div title="Trafic de rețea">Date trimise și primite de la pornirea Mund</div>
+</div>
+
+<h3 style="color:{{accent}};">Sfaturi</h3>
+<ul>
+<li><b>Faceți clic pe antetul unei coloane</b> pentru a sorta; un nou clic inversează ordinea.</li>
+<li><b>Scrieți în caseta de căutare</b> pentru a filtra după orice coloană sau constatare.</li>
+<li>Bifați <b>Doar importante</b> pentru a vedea doar procesele cu semn de exclamare (CRITIC sau SUSPECT) sau ceas (serviciu recent).</li>
+<li>Lângă numărul de procese active, bara de instrumente numără procesele CRITIC și SUSPECT (semne de exclamare roșii și galbene), serviciile recente după culoarea ceasului (roșu, galben, verde), procesele cu eticheta <i>serviciu</i> și aplicațiile cu eticheta <i>pornire</i>. Un contor este ascuns cât timp este 0; indicați-l cu mouse-ul pentru a-i vedea semnificația.</li>
+<li><b>Indicați un nume cu mouse-ul</b> pentru a vedea fișierul, PID-ul, calea, vârsta, prima rulare, ce îl pornește automat și toate constatările.</li>
+<li><b>Faceți clic dreapta pe un rând</b> pentru a-l bloca, debloca sau adăuga în lista de încredere.</li>
+<li>O liniuță (<b>—</b>) înseamnă că Windows nu dezvăluie valoarea.</li>
+</ul>
+
+<h3 style="color:{{accent}};">Aplicații la pornire</h3>
+<p>O aplicație care nu este serviciu primește eticheta <i>pornire</i> când Windows o pornește la inițializare sau la conectare prin:</p>
+<ul>
+<li>o cheie Registry <b>Run</b>, <b>RunOnce</b> sau Run din politici (per computer sau per utilizator),</li>
+<li>o comandă rapidă sau un fișier într-un <b>folder Pornire</b> (utilizatorul curent sau toți utilizatorii),</li>
+<li>o <b>activitate programată</b> activată, cu declanșator la inițializare sau la conectare.</li>
+</ul>
+<p>Intrările dezactivate în pagina <i>Aplicații la pornire</i> din Manager de activități nu se numără. Lansatoarele generice precum cmd.exe, PowerShell sau rundll32.exe nu primesc niciodată eticheta, deoarece sunt folosite de multe procese fără legătură între ele.</p>
+
+<div class="callout note" title="De ce contează">Instrumentele ascunse se instalează rar ca servicii; se ascund în chei Run și activități programate. O etichetă <i>pornire</i> la un program pe care nu îl recunoașteți merită o privire mai atentă.</div>
+
+<h2>Niveluri de încredere</h2>
+
+<p>Fiecare proces primește unul dintre cele patru niveluri de încredere:</p>
+
+<div class="trust" level="critical" title="CRITIC"><b>Semn de exclamare roșu.</b> Stalkerware, instrumente infracționale, uzurpare de identitate, monitorizarea angajaților sau control parental.</div>
+
+<div class="trust" level="suspicious" title="SUSPECT"><b>Semn de exclamare galben.</b> Autorul sau utilizatorul nu este legitim, de ex. un program nesemnat cu drepturi de administrator sau unul care pretinde că provine de la Microsoft fără semnătura Microsoft.</div>
+
+<div class="trust" level="normal" title="NORMAL"><b>Fără semn.</b> Nu s-a găsit nimic suspect.</div>
+
+<div class="trust" level="trusted" title="DE ÎNCREDERE"><b>În lista dvs. de încredere.</b> Are prioritate față de toate celelalte niveluri: fără semn, nu se numără ca important și nu este blocat niciodată.</div>
+
+<div class="callout tip" title="Bine de știut">Constatările sunt indicii, nu dovezi. Software-ul instalat de departamentul IT și menționat într-o politică de utilizare poate fi legitim - adăugați-l în lista de încredere.</div>
+
+<h2>Niveluri de vârstă</h2>
+
+<p>Mund verifică și <b>când a fost rulat fiecare proces pentru prima dată</b>. Software-ul nou merită o privire mai atentă: programele malware și instrumentele ascunse sunt adesea instalate ca serviciu nou cu puțin timp înainte de a începe să facă rău.</p>
+
+<div class="defs">
+<div title="BEBELUȘ">Prima rulare în ultimele 24 de ore - <b style="color:#C62828;">ceas roșu</b> în dreapta numelui unui serviciu</div>
+<div title="COPIL">Prima rulare în ultimele 72 de ore - <b style="color:#E6A800;">ceas galben</b></div>
+<div title="ADOLESCENT">Prima rulare în ultimele 168 de ore (o săptămână) - <b style="color:#2E7D32;">ceas verde</b></div>
+<div title="ADULT">Prima rulare mai veche - fără ceas</div>
+</div>
+
+<p>Ceasurile apar doar la <b>servicii</b>; vârsta fiecărui proces se vede când îi indicați numele. Un serviciu este la fel de recent ca partea sa cea mai nouă: programul său sau orice serviciu pe care îl găzduiește.</p>
+
+<div class="callout note" title="Cum se stabilește prima rulare">Mund reține prima dată când a văzut rulând fiecare program și serviciu (stocat în Registry, la <code>HKCU\Software\Mund\Mund\FirstRun</code>). Cu drepturi de administrator citește și data creării fișierului Windows Prefetch al programului, pe care Windows îl scrie la prima rulare. Programele și serviciile care existau deja la începutul urmăririi se consideră ADULT, cu excepția cazului în care fișierul lor Prefetch este mai nou.</div>
+
+<div class="callout tip" title="Bine de știut">Un serviciu recent nu este rău în sine - poate tocmai l-ați instalat. Verificați-i autorul, semnătura și constatările; acordați-i încredere dacă îl cunoașteți.</div>
+
+<h2>Blocare și lista de încredere</h2>
+
+<p><b>Faceți clic dreapta pe un rând</b> din tabel:</p>
+
+<div class="defs">
+<div title="Blocare trafic">Adaugă programul în lista de blocări a paravanului de protecție Windows</div>
+<div title="Deblocare trafic">Îl elimină din lista de blocări</div>
+<div title="Adăugare în lista de încredere">Acordă programului încrederea DE ÎNCREDERE, deci nu este blocat niciodată, și îl deblochează dacă este blocat</div>
+<div title="Eliminare din lista de încredere">Îi redă încrederea detectată de Mund</div>
+<div title="Închidere forțată a procesului">Închide imediat procesul după confirmare (datele nesalvate se pierd)</div>
+</div>
+
+<p>Programele din lista de încredere nu sunt blocate nici de <b>Blocare trafic</b>, nici de blocarea automată. Adăugarea unui program deja blocat îl și deblochează (necesită drepturi de administrator). Lista de încredere se salvează și se restaurează la următoarea pornire.</p>
+
+<p><b>Închidere forțată a procesului</b> nu închide niciodată Mund sau un proces Windows critic. Închiderea unei gazde de servicii oprește toate serviciile găzduite. Procesele altor utilizatori necesită drepturi de administrator; procesele protejate nu pot fi închise.</p>
+
+<h3 style="color:{{accent}};">Blocare automată</h3>
+
+<p>Când <b>Blocare automată</b> este activată, Mund blochează automat procese după fiecare scanare, în funcție de setarea <b>Nivel de blocare automată</b>:</p>
+
+<div class="defs">
+<div title="Doar critice">Se blochează procesele CRITIC (implicit)</div>
+<div title="Critice și suspecte">Se blochează procesele CRITIC și SUSPECT</div>
+</div>
+
+<div class="callout note" title="Notă">Mund, procesele Windows critice și programele din lista de încredere nu sunt blocate niciodată automat. Pentru a debloca definitiv un proces marcat, adăugați-l în lista de încredere (acest lucru îl deblochează), altfel va fi blocat din nou la următoarea scanare.</div>
+
+<h3 style="color:{{accent}};">Fereastra de blocare</h3>
+
+<p>De fiecare dată când se blochează automat procese, o fereastră mică apare timp de 3 secunde în colțul din dreapta jos al ecranului, chiar deasupra datei și orei:</p>
+
+<div class="defs">
+<div title="Ce afișează">Numele proceselor blocate cu semnele lor de exclamare; cel mult trei nume, restul ca <i>și încă N</i></div>
+<div title="Mai multe blocări">Procesele blocate la o scanare împart o singură fereastră; blocările noi i se adaugă cât timp este afișată</div>
+<div title="Clic">Deschide fereastra principală, unde puteți debloca procesul sau îi puteți acorda încredere</div>
+<div title="Dezactivare">Debifați <b>Notificare de blocare</b> în setări</div>
+</div>
+
+<div class="callout tip" title="Bine de știut">Fereastra nu preia niciodată focalizarea, deci nu vă întrerupe tastarea. Blocarea cu <b>Blocare trafic</b> din meniul contextual nu afișează nicio fereastră.</div>
+
+<h2>Setări</h2>
+
+<p>Deschideți <b>Setări</b> din meniul pictogramei sau din fereastra principală. Fiecare modificare se aplică imediat și se păstrează pentru următoarea pornire.</p>
+
+<div class="defs">
+<div title="Limbă">Limba Mund; la prima pornire se folosește limba Windows</div>
+<div title="Protecție">Când este dezactivată, detectarea abuzurilor este în pauză</div>
+<div title="Blocare automată">Blochează automat procesele marcate</div>
+<div title="Nivel de blocare automată">Doar critice sau Critice și suspecte</div>
+<div title="Notificare de blocare">Afișează o fereastră timp de 3 secunde când un proces este blocat</div>
+<div title="Interval de reîmprospătare">Pauza dintre două scanări (de la 1 secundă la 1 minut)</div>
+<div title="Prioritate de rulare">Prioritatea scanării din fundal</div>
+<div title="Pornire ascunsă">Pornește doar cu pictograma din zona de notificare</div>
+<div title="Nu afișa procesul inactiv al sistemului">Ascunde rândul timpului de inactivitate</div>
+<div title="Nu afișa procesele Windows">Ascunde programele Microsoft cu încredere NORMAL (implicit dezactivat)</div>
+<div title="Nu afișa procesele fără trafic">Afișează doar procesele care folosesc rețeaua (implicit dezactivat)</div>
+</div>
+
+<div class="callout tip" title="Mereu vizibile">Procesele CRITIC și SUSPECT sunt afișate întotdeauna, indiferent de opțiunile <i>Nu afișa</i>.</div>
+
+<h2>Drepturi de administrator</h2>
+
+<p>Mund rulează cu drepturi de administrator pentru a putea:</p>
+<ul>
+<li>citi contul, nivelul de integritate și fișierul fiecărui proces,</li>
+<li>vedea toate activitățile programate care pornesc programe la inițializare sau la conectare,</li>
+<li>măsura traficul de rețea pentru fiecare proces,</li>
+<li>adăuga și elimina reguli ale paravanului de protecție Windows.</li>
+</ul>
+
+<div class="callout note" title="Vizualizare limitată">Fără drepturi de administrator, unele valori afișează o liniuță, iar fereastra principală afișează <i>Vizualizare limitată - fără drepturi de administrator</i>.</div>
+
+<div class="callout note" title="Versiunea Microsoft Store">Versiunea Microsoft Store rulează întotdeauna fără drepturi de administrator: afișează și evaluează procesele, dar nu poate bloca trafic și nu măsoară traficul de rețea. Pentru protecție completă folosiți programul de instalare Mund.</div>
+
+<h2>Confidențialitate</h2>
+
+<ul>
+<li>Mund nu trimite <b>nimic</b> nicăieri și nu încarcă nimic de pe internet.</li>
+<li>Semnăturile sunt verificate cu certificatele stocate pe computerul dvs.</li>
+<li>Traficul de rețea este măsurat cu o sesiune de urmărire Windows privată și locală.</li>
+<li>Setările, lista de încredere și datele primei rulări sunt stocate doar în Registry, la <code>HKCU\Software\Mund\Mund</code>.</li>
+</ul>
+
+<div class="callout ok" title="Dezinstalare">Dezinstalarea Mund instalat cu programul de instalare îi șterge cheia Registry și toate regulile paravanului de protecție create de el, deci niciun program nu rămâne blocat. Instalarea unei versiuni noi o dezinstalează mai întâi pe cea existentă, dar păstrează setările, lista de încredere și blocările.</div>
+
+<div class="callout note" title="Versiunea Microsoft Store">Dezinstalarea versiunii din Store îi elimină setările, lista de încredere și datele primei rulări. Nu creează reguli ale paravanului de protecție și nici activități la conectare, deci nu rămâne nimic.</div>
+
+<p style="color:{{muted}};">Mund - Windows Protector {{version}} · Pronic Apps, Roman Verhovšek s.p.</p>

@@ -14,6 +14,7 @@
 #include <iterator>
 #include <vector>
 
+#include <QCoreApplication>
 #include <QStringList>
 
 namespace
@@ -373,32 +374,34 @@ QString trustFailureText(LONG status)
     case TRUST_E_NOSIGNATURE:
     case TRUST_E_SUBJECT_FORM_UNKNOWN:
     case TRUST_E_PROVIDER_UNKNOWN:
-        return QStringLiteral("Executable is not signed");
+        return QCoreApplication::translate("ProcessSecurity", "Executable is not signed");
 
     case TRUST_E_BAD_DIGEST:
-        return QStringLiteral("Executable was changed after it was signed");
+        return QCoreApplication::translate("ProcessSecurity", "Executable was changed after it was signed");
 
     case TRUST_E_EXPLICIT_DISTRUST:
-        return QStringLiteral("Signer is explicitly distrusted");
+        return QCoreApplication::translate("ProcessSecurity", "Signer is explicitly distrusted");
 
     case CERT_E_UNTRUSTEDROOT:
     case CERT_E_UNTRUSTEDTESTROOT:
-        return QStringLiteral("Signed with a certificate that is not trusted");
+        return QCoreApplication::translate("ProcessSecurity", "Signed with a certificate that is not trusted");
 
     case CERT_E_CHAINING:
-        return QStringLiteral("Signing certificate cannot be traced to a trusted root offline");
+        return QCoreApplication::translate("ProcessSecurity",
+                    "Signing certificate cannot be traced to a trusted root offline");
 
     case CERT_E_EXPIRED:
-        return QStringLiteral("Signing certificate expired and the signature has no timestamp");
+        return QCoreApplication::translate("ProcessSecurity",
+                    "Signing certificate expired and the signature has no timestamp");
 
     case CERT_E_REVOKED:
-        return QStringLiteral("Signing certificate was revoked");
+        return QCoreApplication::translate("ProcessSecurity", "Signing certificate was revoked");
 
     case CRYPT_E_SECURITY_SETTINGS:
-        return QStringLiteral("Signature blocked by the security settings");
+        return QCoreApplication::translate("ProcessSecurity", "Signature blocked by the security settings");
 
     default:
-        return QStringLiteral("Signature is not valid (0x%1)")
+        return QCoreApplication::translate("ProcessSecurity", "Signature is not valid (0x%1)")
             .arg(static_cast<quint32>(status), 8, 16, QLatin1Char('0'));
     }
 }
@@ -721,7 +724,7 @@ void ProcessSecurity::inspect(ProcessInfo &info, void *process_handle_ptr, bool 
     if (file_path.isEmpty())
     {
         info.verifyStatus = VerifyStatus::Unknown;
-        info.verifyDetail = QStringLiteral("Executable path is not accessible");
+        info.verifyDetail = QCoreApplication::translate("ProcessSecurity", "Executable path is not accessible");
 
         return;
     }
@@ -732,7 +735,7 @@ void ProcessSecurity::inspect(ProcessInfo &info, void *process_handle_ptr, bool 
     info.trustError = signature.trust_error;
     info.fileMissing = signature.file_missing;
     info.verifyDetail = kernel_process
-                        ? QStringLiteral("Windows kernel process - %1 (ntoskrnl.exe)")
+                        ? QCoreApplication::translate("ProcessSecurity", "Windows kernel process - %1 (ntoskrnl.exe)")
                               .arg(signature.detail)
                         : signature.detail;
 
@@ -750,8 +753,9 @@ void ProcessSecurity::inspect(ProcessInfo &info, void *process_handle_ptr, bool 
             info.verifyStatus = VerifyStatus::Ok;
             info.signer = package.publisher;
             info.trustError = 0;
-            info.verifyDetail = QStringLiteral("App package %1 by %2 (package signature verified "
-                                               "by Windows at installation)")
+            info.verifyDetail = QCoreApplication::translate("ProcessSecurity",
+                        "App package %1 by %2 (package signature verified "
+                        "by Windows at installation)")
                                     .arg(package.name, package.publisher);
         }
     }
@@ -768,7 +772,8 @@ void ProcessSecurity::inspect(ProcessInfo &info, void *process_handle_ptr, bool 
         && !info.signer.contains(microsoft, Qt::CaseInsensitive))
     {
         info.verifyStatus = VerifyStatus::NotOk;
-        info.verifyDetail = QStringLiteral("Claims to be from \"%1\" but is signed by \"%2\"")
+        info.verifyDetail = QCoreApplication::translate("ProcessSecurity",
+                    "Claims to be from \"%1\" but is signed by \"%2\"")
                                 .arg(company, info.signer);
 
         return;
@@ -778,7 +783,9 @@ void ProcessSecurity::inspect(ProcessInfo &info, void *process_handle_ptr, bool 
     if (!wts_sid.isEmpty() && !info.userSid.isEmpty() && wts_sid != info.userSid)
     {
         info.verifyStatus = VerifyStatus::NotOk;
-        info.verifyDetail = QStringLiteral("Account mismatch: token %1, session list %2")
+        info.accountMismatch = true;
+        info.verifyDetail = QCoreApplication::translate("ProcessSecurity",
+                    "Account mismatch: token %1, session list %2")
                                 .arg(info.userSid, wts_sid);
     }
 }
@@ -940,6 +947,32 @@ bool ProcessSecurity::isLocalSid(void *sid_ptr) const
 }
 
 /*
+ * Explains a checked signature in the current language. Called for every
+ * scan, so the text follows a language change although results are cached.
+ *
+ * Parameters:
+ * - result: Verification result with status OK or NOT OK.
+ *
+ * Returns: Explanation for the user.
+ */
+QString ProcessSecurity::signatureText(const SignatureResult &result)
+{
+    if (result.status != VerifyStatus::Ok)
+    {
+        return trustFailureText(static_cast<LONG>(result.trust_error));
+    }
+
+    if (result.signer.isEmpty())
+    {
+        return QCoreApplication::translate("ProcessSecurity", "Validly signed");
+    }
+
+    return result.catalog ? QCoreApplication::translate("ProcessSecurity",
+                "Signed by %1 (catalog)").arg(result.signer)
+                          : QCoreApplication::translate("ProcessSecurity", "Signed by %1").arg(result.signer);
+}
+
+/*
  * Verifies the Authenticode signature of an executable (embedded or through
  * a security catalog). Results are cached until the file changes.
  *
@@ -961,12 +994,13 @@ ProcessSecurity::SignatureResult ProcessSecurity::verifyFile(const QString &path
         if (error == ERROR_FILE_NOT_FOUND || error == ERROR_PATH_NOT_FOUND)
         {
             missing.status = VerifyStatus::NotOk;
-            missing.detail = QStringLiteral("Executable file no longer exists on disk");
+            missing.detail = QCoreApplication::translate("ProcessSecurity",
+                        "Executable file no longer exists on disk");
             missing.file_missing = true;
         }
         else
         {
-            missing.detail = QStringLiteral("Executable file cannot be read");
+            missing.detail = QCoreApplication::translate("ProcessSecurity", "Executable file cannot be read");
         }
 
         return missing;
@@ -981,7 +1015,10 @@ ProcessSecurity::SignatureResult ProcessSecurity::verifyFile(const QString &path
     if (cached != m_signatures.constEnd() && cached->write_time == write_time
         && cached->size == size)
     {
-        return cached->result;
+        SignatureResult known = cached->result;
+        known.detail = signatureText(known);
+
+        return known;
     }
 
     SignatureResult result;
@@ -1002,27 +1039,26 @@ ProcessSecurity::SignatureResult ProcessSecurity::verifyFile(const QString &path
         }
     }
 
+    result.trust_error = static_cast<quint32>(status);
+
     if (status == ERROR_SUCCESS)
     {
         result.status = VerifyStatus::Ok;
         result.signer = signer;
-        result.detail = signer.isEmpty()
-                            ? QStringLiteral("Validly signed")
-                            : QStringLiteral("Signed by %1%2")
-                                  .arg(signer, catalog ? QStringLiteral(" (catalog)") : QString());
+        result.catalog = catalog;
     }
     else if (status > 0 && status < 0x10000)
     {
         // A plain Windows error code: the file could not be read.
-        result.detail = QStringLiteral("Executable file cannot be read (error %1)").arg(status);
+        result.trust_error = 0;
+        result.detail = QCoreApplication::translate("ProcessSecurity",
+                    "Executable file cannot be read (error %1)").arg(status);
     }
     else
     {
         result.status = VerifyStatus::NotOk;
-        result.detail = trustFailureText(status);
         result.not_signed = status == TRUST_E_NOSIGNATURE || status == TRUST_E_SUBJECT_FORM_UNKNOWN
                             || status == TRUST_E_PROVIDER_UNKNOWN;
-        result.trust_error = static_cast<quint32>(status);
     }
 
     // A file that could not be read is checked again at the next scan.
@@ -1036,6 +1072,7 @@ ProcessSecurity::SignatureResult ProcessSecurity::verifyFile(const QString &path
     entry.size = size;
     entry.result = result;
     m_signatures.insert(path, entry);
+    result.detail = signatureText(result);
 
     return result;
 }

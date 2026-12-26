@@ -1,0 +1,194 @@
+<!--
+  Mund help text, language "hr". Translation of help.html, which also describes
+  the structure of this file. Keep the headings and blocks of both in step.
+-->
+<h2>Dobro došli</h2>
+
+<p style="font-size:16px;"><b>Mund - Windows Protector</b> štiti vaše računalo sa sustavom Windows. Tiho radi u traci sustava i neprestano provjerava zlouporabu u svim aktivnim procesima na računalu.</p>
+
+<div class="cards">
+<div title="Softver za uhođenje i zapisivači tipkanja">Programi koji potajno bilježe što tipkate, vidite i radite.</div>
+<div title="Kriminalni alati">Trojanci za udaljeni pristup, bankovni trojanci i kradljivci lozinki.</div>
+<div title="Lažno predstavljanje">Lažni alati za udaljenu podršku i lažni procesi Windows.</div>
+<div title="Nadzor i kontrola">Aplikacije za nadzor zaposlenika, otkrivanje unutarnjih prijetnji te školski i roditeljski nadzor.</div>
+</div>
+
+<p>Upozorava i na programe čiji <b>autor</b> ili <b>korisnički račun</b> nije legitiman.</p>
+
+<div class="callout ok" title="Osmišljeno za privatnost">Sve se provjerava lokalno na vašem računalu. Mund nikad ne kontaktira druge poslužitelje.</div>
+
+<h2>Ikona u traci</h2>
+
+<p>Mund se nalazi u području obavijesti na programskoj traci. <b>Kliknite</b> ikonu za prikaz glavnog prozora ili je kliknite <b>desnom tipkom</b> za izbornik:</p>
+
+<div class="defs">
+<div title="Otvori Mund">Prikazuje glavni prozor</div>
+<div title="Postavke">Mijenja način rada programa Mund</div>
+<div title="Pomoć">Otvara ovaj prozor</div>
+<div title="O programu">Prikazuje verziju i autorska prava</div>
+<div title="Izlaz">Zaustavlja Mund nakon vaše potvrde</div>
+</div>
+
+<div class="callout tip" title="Savjet">Zatvaranje glavnog prozora samo ga skriva; zaštita nastavlja raditi u traci.</div>
+
+<div class="callout note" title="Pokretanje pri prijavi">Mund instaliran instalacijskim programom Mund pokreće se s administratorskim pravima pri svakoj prijavi. Verzija iz trgovine Microsoft Store pokreće se pri prijavi nakon što je jednom otvorite iz izbornika Start; to isključite u Upravitelju zadataka pod <i>Aplikacije pri pokretanju</i>.</div>
+
+<div class="callout note" title="Skočni prozor o blokiranju">Kad automatsko blokiranje blokira proces, na 3 sekunde pojavljuje se mali skočni prozor neposredno iznad datuma i vremena. Kliknite ga da otvorite glavni prozor. Pogledajte <i>Blokiranje i popis pouzdanih</i>.</div>
+
+<h2>Glavni prozor</h2>
+
+<p>Tablica prikazuje aktivne procese s ovim stupcima:</p>
+
+<div class="defs">
+<div title="Usluga ili aplikacija">Naziv s uskličnikom za povjerenje, satom za mladu uslugu, oznakom <i>usluga</i> za usluge Windows, oznakom <i>pokretanje</i> za aplikacije koje se pokreću pri podizanju sustava ili prijavi i oznakom <i>blokirano</i> kad ga vatrozid blokira</div>
+<div title="Povjerenje">KRITIČAN, SUMNJIV, NORMALAN, POUZDAN</div>
+<div title="Autor">Tvrtka koja je izradila program</div>
+<div title="Korisnik">Račun pod kojim proces radi</div>
+<div title="Integritet">Razina integriteta Windows (Nizak, Srednji, Visok, Sustav, ...)</div>
+<div title="Povišeno">Radi li s administratorskim pravima</div>
+<div title="Provjereno">OK kad potpis i račun prođu provjere</div>
+<div title="CPU">Korištenje procesora od prethodnog skeniranja</div>
+<div title="Mrežni promet">Podaci poslani i primljeni od pokretanja programa Mund</div>
+</div>
+
+<h3 style="color:{{accent}};">Savjeti</h3>
+<ul>
+<li><b>Kliknite zaglavlje stupca</b> za sortiranje po njemu; ponovni klik obrće redoslijed.</li>
+<li><b>Upišite tekst u polje za pretraživanje</b> za filtriranje po bilo kojem stupcu ili nalazu.</li>
+<li>Označite <b>Samo važni</b> da biste vidjeli samo procese s uskličnikom (KRITIČAN ili SUMNJIV) ili satom (mlada usluga).</li>
+<li>Uz broj aktivnih procesa alatna traka broji procese KRITIČAN i SUMNJIV (crveni i žuti uskličnici), mlade usluge po boji sata (crvena, žuta, zelena), procese s oznakom <i>usluga</i> i aplikacije s oznakom <i>pokretanje</i>. Brojač je skriven dok je 0; zadržite pokazivač na njemu za značenje.</li>
+<li><b>Zadržite pokazivač na nazivu</b> za prikaz datoteke, PID-a, putanje, starosti, prvog pokretanja, načina automatskog pokretanja i svih nalaza.</li>
+<li><b>Desnom tipkom kliknite redak</b> da biste ga blokirali, deblokirali ili stavili na popis pouzdanih.</li>
+<li>Crtica (<b>—</b>) znači da Windows ne otkriva vrijednost.</li>
+</ul>
+
+<h3 style="color:{{accent}};">Aplikacije pri pokretanju</h3>
+<p>Aplikacija koja nije usluga dobiva oznaku <i>pokretanje</i> kad je Windows pri podizanju sustava ili prijavi pokreće putem:</p>
+<ul>
+<li>ključa registra <b>Run</b>, <b>RunOnce</b> ili Run iz pravilnika (za računalo ili korisnika),</li>
+<li>prečaca ili datoteke u <b>mapi za pokretanje</b> (trenutačni korisnik ili svi korisnici),</li>
+<li>omogućenog <b>planiranog zadatka</b> s okidačem pri podizanju sustava ili prijavi.</li>
+</ul>
+<p>Stavke isključene na stranici <i>Aplikacije pri pokretanju</i> u Upravitelju zadataka ne računaju se. Opći pokretači kao što su cmd.exe, PowerShell ili rundll32.exe nikad ne dobivaju oznaku jer ih koriste mnogi nepovezani procesi.</p>
+
+<div class="callout note" title="Zašto je to važno">Prikriveni alati rijetko se instaliraju kao usluge; radije se skrivaju u ključevima Run i planiranim zadacima. Oznaka <i>pokretanje</i> na programu koji ne prepoznajete zaslužuje pomniji pogled.</div>
+
+<h2>Razine povjerenja</h2>
+
+<p>Svaki proces dobiva jednu od četiri razine povjerenja:</p>
+
+<div class="trust" level="critical" title="KRITIČAN"><b>Crveni uskličnik.</b> Softver za uhođenje, kriminalni alati, lažno predstavljanje, nadzor zaposlenika ili roditeljski nadzor.</div>
+
+<div class="trust" level="suspicious" title="SUMNJIV"><b>Žuti uskličnik.</b> Autor ili korisnik nije legitiman, npr. nepotpisan program s administratorskim pravima ili program koji tvrdi da je Microsoftov, a nema Microsoftov potpis.</div>
+
+<div class="trust" level="normal" title="NORMALAN"><b>Bez oznake.</b> Nije pronađeno ništa sumnjivo.</div>
+
+<div class="trust" level="trusted" title="POUZDAN"><b>Na vašem popisu pouzdanih.</b> Nadjačava sve druge razine: bez oznake, ne računa se kao važan i nikad se ne blokira.</div>
+
+<div class="callout tip" title="Dobro je znati">Nalazi su naznake, a ne dokazi. Softver koji je instalirao vaš IT odjel i koji je naveden u pravilima prihvatljive uporabe može biti legitiman - stavite ga na popis pouzdanih.</div>
+
+<h2>Razine starosti</h2>
+
+<p>Mund provjerava i <b>kada je svaki proces prvi put pokrenut</b>. Novi softver zaslužuje pomniji pogled: zlonamjerni softver i prikriveni alati često se instaliraju kao nova usluga neposredno prije nego što počnu nanositi štetu.</p>
+
+<div class="defs">
+<div title="BEBA">Prvo pokretanje u zadnja 24 sata - <b style="color:#C62828;">crveni sat</b> desno od naziva usluge</div>
+<div title="DIJETE">Prvo pokretanje u zadnja 72 sata - <b style="color:#E6A800;">žuti sat</b></div>
+<div title="TINEJDŽER">Prvo pokretanje u zadnjih 168 sati (tjedan dana) - <b style="color:#2E7D32;">zeleni sat</b></div>
+<div title="ODRASTAO">Prvo pokretanje ranije - bez sata</div>
+</div>
+
+<p>Satovi se prikazuju samo za <b>usluge</b>; starost svakog procesa vidi se kad zadržite pokazivač na njegovu nazivu. Usluga je stara koliko i njezin najmlađi dio: njezin program ili bilo koja usluga koju poslužuje.</p>
+
+<div class="callout note" title="Kako se utvrđuje prvo pokretanje">Mund pamti kad je prvi put vidio da svaki program i usluga radi (pohranjeno u registru pod <code>HKCU\Software\Mund\Mund\FirstRun</code>). S administratorskim pravima čita i vrijeme nastanka datoteke Windows Prefetch, koju Windows zapisuje pri prvom pokretanju programa. Programi i usluge koji su već postojali kad je Mund počeo bilježiti računaju se kao ODRASTAO, osim ako je njihova datoteka Prefetch novija.</div>
+
+<div class="callout tip" title="Dobro je znati">Mlada usluga nije sama po sebi loša - možda ste je upravo instalirali. Provjerite njezina autora, potpis i nalaze; ako je poznajete, označite je pouzdanom.</div>
+
+<h2>Blokiranje i popis pouzdanih</h2>
+
+<p><b>Desnom tipkom kliknite redak</b> u tablici:</p>
+
+<div class="defs">
+<div title="Blokiraj promet">Dodaje program na popis blokiranih u vatrozidu Windows</div>
+<div title="Deblokiraj promet">Ponovno ga uklanja s popisa blokiranih</div>
+<div title="Dodaj na popis pouzdanih">Programu dodjeljuje povjerenje POUZDAN pa se nikad ne blokira, a ako je blokiran, deblokira ga</div>
+<div title="Ukloni s popisa pouzdanih">Vraća mu povjerenje koje je Mund utvrdio</div>
+<div title="Prisilno završi proces">Odmah završava proces nakon vaše potvrde (nespremljeni podaci se gube)</div>
+</div>
+
+<p>Programe na popisu pouzdanih ne blokira ni <b>Blokiraj promet</b> ni automatsko blokiranje. Dodavanje već blokiranog programa ujedno ga deblokira (za to su potrebna administratorska prava). Popis pouzdanih sprema se i vraća pri sljedećem pokretanju.</p>
+
+<p><b>Prisilno završi proces</b> nikad ne završava sam Mund ni kritičan proces Windows. Završetak poslužitelja usluga zaustavlja sve usluge koje poslužuje. Za procese drugih korisnika potrebna su administratorska prava; zaštićeni procesi ne mogu se završiti.</p>
+
+<h3 style="color:{{accent}};">Automatsko blokiranje</h3>
+
+<p>Kad je <b>Automatsko blokiranje</b> uključeno, Mund nakon svakog skeniranja automatski blokira procese ovisno o postavci <b>Razina automatskog blokiranja</b>:</p>
+
+<div class="defs">
+<div title="Samo kritični">Blokiraju se procesi KRITIČAN (zadano)</div>
+<div title="Kritični i sumnjivi">Blokiraju se procesi KRITIČAN i SUMNJIV</div>
+</div>
+
+<div class="callout note" title="Napomena">Sam Mund, kritični procesi Windows i programi na popisu pouzdanih nikad se ne blokiraju automatski. Za trajno deblokiranje označenog procesa stavite ga na popis pouzdanih (time se deblokira), inače će pri sljedećem skeniranju ponovno biti blokiran.</div>
+
+<h3 style="color:{{accent}};">Skočni prozor o blokiranju</h3>
+
+<p>Svaki put kad se procesi automatski blokiraju, na 3 sekunde pojavljuje se mali skočni prozor u donjem desnom kutu zaslona, neposredno iznad datuma i vremena:</p>
+
+<div class="defs">
+<div title="Što prikazuje">Nazivi blokiranih procesa s uskličnicima; do tri naziva, ostali kao <i>i još N</i></div>
+<div title="Više blokiranja">Procesi blokirani u jednom skeniranju dijele jedan skočni prozor; nova blokiranja dodaju mu se dok je prikazan</div>
+<div title="Klik">Otvara glavni prozor, gdje proces možete deblokirati ili označiti pouzdanim</div>
+<div title="Isključivanje">Poništite oznaku <b>Obavijest o blokiranju</b> u postavkama</div>
+</div>
+
+<div class="callout tip" title="Dobro je znati">Skočni prozor nikad ne preuzima fokus pa ne prekida vaše tipkanje. Blokiranje naredbom <b>Blokiraj promet</b> iz kontekstnog izbornika ne prikazuje skočni prozor.</div>
+
+<h2>Postavke</h2>
+
+<p>Otvorite <b>Postavke</b> u izborniku trake ili glavnom prozoru. Svaka promjena djeluje odmah i čuva se za sljedeće pokretanje.</p>
+
+<div class="defs">
+<div title="Jezik">Jezik programa Mund; pri prvom pokretanju koristi se jezik sustava Windows</div>
+<div title="Zaštita">Kad je isključena, otkrivanje zlouporabe je pauzirano</div>
+<div title="Automatsko blokiranje">Automatski blokira označene procese</div>
+<div title="Razina automatskog blokiranja">Samo kritični ili Kritični i sumnjivi</div>
+<div title="Obavijest o blokiranju">Prikazuje skočni prozor na 3 sekunde kad je proces blokiran</div>
+<div title="Vrijeme osvježavanja">Stanka između dva skeniranja (od 1 sekunde do 1 minute)</div>
+<div title="Prioritet izvođenja">Prioritet pozadinskog skenera</div>
+<div title="Skriveno pokretanje">Pokretanje samo s ikonom u traci</div>
+<div title="Ne prikazuj proces mirovanja sustava">Skriva redak s vremenom mirovanja</div>
+<div title="Ne prikazuj procese Windows">Skriva Microsoftove programe s povjerenjem NORMALAN (zadano isključeno)</div>
+<div title="Ne prikazuj procese bez prometa">Prikazuje samo procese koji koriste mrežu (zadano isključeno)</div>
+</div>
+
+<div class="callout tip" title="Uvijek vidljivo">Procesi KRITIČAN i SUMNJIV uvijek se prikazuju, bez obzira na mogućnosti <i>Ne prikazuj</i>.</div>
+
+<h2>Administratorska prava</h2>
+
+<p>Mund radi s administratorskim pravima kako bi mogao:</p>
+<ul>
+<li>pročitati račun, razinu integriteta i datoteku svakog procesa,</li>
+<li>vidjeti sve planirane zadatke koji pokreću programe pri podizanju sustava ili prijavi,</li>
+<li>mjeriti mrežni promet po procesu,</li>
+<li>dodavati i uklanjati pravila vatrozida Windows.</li>
+</ul>
+
+<div class="callout note" title="Ograničen prikaz">Bez administratorskih prava neke vrijednosti prikazuju crticu, a glavni prozor <i>Ograničen prikaz - bez administratorskih prava</i>.</div>
+
+<div class="callout note" title="Verzija iz trgovine Microsoft Store">Verzija iz trgovine Microsoft Store uvijek radi bez administratorskih prava: prikazuje i ocjenjuje procese, ali ne može blokirati promet i ne mjeri mrežni promet. Za potpunu zaštitu upotrijebite instalacijski program Mund.</div>
+
+<h2>Privatnost</h2>
+
+<ul>
+<li>Mund <b>ništa</b> nikamo ne šalje i ništa ne učitava s interneta.</li>
+<li>Potpisi se provjeravaju pomoću certifikata pohranjenih na vašem računalu.</li>
+<li>Mrežni promet mjeri se privatnom, lokalnom sesijom praćenja sustava Windows.</li>
+<li>Postavke, popis pouzdanih i vremena prvog pokretanja pohranjeni su samo u vašem registru pod <code>HKCU\Software\Mund\Mund</code>.</li>
+</ul>
+
+<div class="callout ok" title="Deinstalacija">Deinstalacija programa Mund instaliranog instalacijskim programom briše njegov ključ registra i sva pravila vatrozida koja je stvorio, pa nijedan program ne ostaje blokiran. Instalacija nove verzije najprije deinstalira postojeću, ali čuva postavke, popis pouzdanih i blokade vatrozida.</div>
+
+<div class="callout note" title="Verzija iz trgovine Microsoft Store">Deinstalacija verzije iz trgovine uklanja njezine postavke, popis pouzdanih i vremena prvog pokretanja. Ne stvara pravila vatrozida ni zadatak pri prijavi pa ništa ne ostaje.</div>
+
+<p style="color:{{muted}};">Mund - Windows Protector {{version}} · Pronic Apps, Roman Verhovšek s.p.</p>

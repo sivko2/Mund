@@ -6,7 +6,7 @@ import Mund
 // Modal settings window opened from the tray menu "Settings" item. Every
 // change is stored at once (AppSettings) and propagated to the background
 // scanner, so there is only a Close button. Items in the order required by
-// CLAUDE.md: Protection, Auto-blocking, Auto-blocking level, Block
+// CLAUDE.md: Language, separator, Protection, Auto-blocking, Auto-blocking level, Block
 // notification, separator,
 // Refresh time, Runtime priority, separator, Start hidden, Don't show System
 // Idle Process, Don't show Windows applications and services, Don't show
@@ -16,8 +16,11 @@ import Mund
 ApplicationWindow {
     id: window
 
-    width: 680
-    height: 590
+    // Widest the setting names may get before they wrap (long translations)
+    readonly property int labelWidth: 330
+
+    width: 760
+    height: 640
     minimumWidth: width
     maximumWidth: width
     minimumHeight: 240
@@ -49,8 +52,31 @@ ApplicationWindow {
                 rowSpacing: 8
 
                 Label {
+                    text: qsTr("Language:")
+                    color: Theme.text
+                    wrapMode: Text.WordWrap
+                    Layout.maximumWidth: window.labelWidth
+                }
+                ComboBox {
+                    id: languageBox
+                    model: AppSettings.languageNames
+                    currentIndex: AppSettings.languageIndex
+                    Layout.fillWidth: true
+                    onActivated: function (index) {
+                        AppSettings.languageIndex = index;
+                    }
+                }
+
+                MenuSeparator {
+                    Layout.columnSpan: 2
+                    Layout.fillWidth: true
+                }
+
+                Label {
                     text: qsTr("Protection:")
                     color: Theme.text
+                    wrapMode: Text.WordWrap
+                    Layout.maximumWidth: window.labelWidth
                 }
                 CheckBox {
                     id: protectionBox
@@ -63,6 +89,8 @@ ApplicationWindow {
                 Label {
                     text: qsTr("Auto-blocking:")
                     color: Theme.text
+                    wrapMode: Text.WordWrap
+                    Layout.maximumWidth: window.labelWidth
                 }
                 CheckBox {
                     id: autoBlockBox
@@ -76,6 +104,8 @@ ApplicationWindow {
                 Label {
                     text: qsTr("Auto-blocking level:")
                     color: Theme.text
+                    wrapMode: Text.WordWrap
+                    Layout.maximumWidth: window.labelWidth
                     enabled: autoBlockBox.checked
                 }
                 ComboBox {
@@ -84,6 +114,8 @@ ApplicationWindow {
                     currentIndex: AppSettings.autoBlockLevelIndex
                     enabled: autoBlockBox.checked
                     Layout.fillWidth: true
+                    // A new list (language change) resets the selection
+                    onModelChanged: currentIndex = Qt.binding(() => AppSettings.autoBlockLevelIndex)
                     onActivated: function (index) {
                         AppSettings.autoBlockLevelIndex = index;
                     }
@@ -107,6 +139,8 @@ ApplicationWindow {
                 Label {
                     text: qsTr("Block notification:")
                     color: Theme.text
+                    wrapMode: Text.WordWrap
+                    Layout.maximumWidth: window.labelWidth
                     enabled: autoBlockBox.checked
                 }
                 CheckBox {
@@ -127,12 +161,15 @@ ApplicationWindow {
                 Label {
                     text: qsTr("Refresh time:")
                     color: Theme.text
+                    wrapMode: Text.WordWrap
+                    Layout.maximumWidth: window.labelWidth
                 }
                 ComboBox {
                     id: refreshTimeBox
                     model: AppSettings.refreshTimeNames
                     currentIndex: AppSettings.refreshTimeIndex
                     Layout.fillWidth: true
+                    onModelChanged: currentIndex = Qt.binding(() => AppSettings.refreshTimeIndex)
                     onActivated: function (index) {
                         AppSettings.refreshTimeIndex = index;
                     }
@@ -141,12 +178,15 @@ ApplicationWindow {
                 Label {
                     text: qsTr("Runtime priority:")
                     color: Theme.text
+                    wrapMode: Text.WordWrap
+                    Layout.maximumWidth: window.labelWidth
                 }
                 ComboBox {
                     id: runtimePriorityBox
                     model: AppSettings.runtimePriorityNames
                     currentIndex: AppSettings.runtimePriorityIndex
                     Layout.fillWidth: true
+                    onModelChanged: currentIndex = Qt.binding(() => AppSettings.runtimePriorityIndex)
                     onActivated: function (index) {
                         AppSettings.runtimePriorityIndex = index;
                     }
@@ -160,6 +200,8 @@ ApplicationWindow {
                 Label {
                     text: qsTr("Start hidden:")
                     color: Theme.text
+                    wrapMode: Text.WordWrap
+                    Layout.maximumWidth: window.labelWidth
                 }
                 CheckBox {
                     id: startHiddenBox
@@ -173,6 +215,8 @@ ApplicationWindow {
                 Label {
                     text: qsTr("Don't show System Idle Process:")
                     color: Theme.text
+                    wrapMode: Text.WordWrap
+                    Layout.maximumWidth: window.labelWidth
                 }
                 CheckBox {
                     id: hideIdleProcessBox
@@ -186,6 +230,8 @@ ApplicationWindow {
                 Label {
                     text: qsTr("Don't show Windows processes:")
                     color: Theme.text
+                    wrapMode: Text.WordWrap
+                    Layout.maximumWidth: window.labelWidth
                 }
                 CheckBox {
                     id: hideWindowsProcessesBox
@@ -199,6 +245,8 @@ ApplicationWindow {
                 Label {
                     text: qsTr("Don't show processes without any traffic:")
                     color: Theme.text
+                    wrapMode: Text.WordWrap
+                    Layout.maximumWidth: window.labelWidth
                 }
                 CheckBox {
                     id: hideNoTrafficBox

@@ -110,7 +110,7 @@ QString formatTrafficBytes(double kib)
         return QString();
     }
 
-    return QStringLiteral("%1 bytes").arg(QLocale().toString(static_cast<qint64>(kib * BYTES_PER_KIB + 0.5)));
+    return ProcessListModel::tr("%1 bytes").arg(QLocale().toString(static_cast<qint64>(kib * BYTES_PER_KIB + 0.5)));
 }
 
 /*
@@ -133,31 +133,31 @@ QString formatIntegrity(int level, bool app_container)
 
     if (level < 0x1000)
     {
-        text = QStringLiteral("Untrusted");
+        text = ProcessListModel::tr("Untrusted");
     }
     else if (level < 0x2000)
     {
-        text = QStringLiteral("Low");
+        text = ProcessListModel::tr("Low");
     }
     else if (level < 0x2100)
     {
-        text = QStringLiteral("Medium");
+        text = ProcessListModel::tr("Medium");
     }
     else if (level < 0x3000)
     {
-        text = QStringLiteral("Medium Plus");
+        text = ProcessListModel::tr("Medium Plus");
     }
     else if (level < 0x4000)
     {
-        text = QStringLiteral("High");
+        text = ProcessListModel::tr("High");
     }
     else if (level < 0x5000)
     {
-        text = QStringLiteral("System");
+        text = ProcessListModel::tr("System");
     }
     else
     {
-        text = QStringLiteral("Protected");
+        text = ProcessListModel::tr("Protected");
     }
 
     if (app_container)
@@ -183,7 +183,7 @@ QString formatElevated(int elevated)
         return QString::fromUtf8(UNKNOWN_TEXT);
     }
 
-    return elevated != 0 ? QStringLiteral("Yes") : QStringLiteral("No");
+    return elevated != 0 ? ProcessListModel::tr("Yes") : ProcessListModel::tr("No");
 }
 
 /*
@@ -200,10 +200,10 @@ QString formatVerified(VerifyStatus status)
     {
 
     case VerifyStatus::Ok:
-        return QStringLiteral("OK");
+        return ProcessListModel::tr("OK");
 
     case VerifyStatus::NotOk:
-        return QStringLiteral("NOT OK");
+        return ProcessListModel::tr("NOT OK");
 
     default:
         return QString::fromUtf8(UNKNOWN_TEXT);
@@ -224,20 +224,20 @@ QString formatTrust(const ProcessInfo &info)
 {
     if (info.trusted)
     {
-        return QStringLiteral("TRUSTED");
+        return ProcessListModel::tr("TRUSTED");
     }
 
     switch (info.threatLevel)
     {
 
     case ThreatLevel::Malicious:
-        return QStringLiteral("CRITICAL");
+        return ProcessListModel::tr("CRITICAL");
 
     case ThreatLevel::Suspicious:
-        return QStringLiteral("SUSPICIOUS");
+        return ProcessListModel::tr("SUSPICIOUS");
 
     default:
-        return QStringLiteral("NORMAL");
+        return ProcessListModel::tr("NORMAL");
     }
 }
 
@@ -571,6 +571,19 @@ QHash<int, QByteArray> ProcessListModel::roleNames() const
     names.insert(StartupDetailRole, "startupDetail");
 
     return names;
+}
+
+/*
+ * Shows the column titles and the cells again after the language changed.
+ */
+void ProcessListModel::retranslate()
+{
+    emit headerDataChanged(Qt::Horizontal, 0, ColumnCount - 1);
+
+    if (!m_processes.isEmpty())
+    {
+        emit dataChanged(index(0, 0), index(static_cast<int>(m_processes.size()) - 1, ColumnCount - 1));
+    }
 }
 
 /*
@@ -1403,6 +1416,16 @@ QVariantMap ProcessModel::killProcess(quint32 pid)
  */
 void ProcessModel::refresh()
 {
+    emit refreshRequested();
+}
+
+/*
+ * Shows the table in the new language and asks for an immediate scan, because
+ * the findings are written by the background scanner.
+ */
+void ProcessModel::retranslate()
+{
+    m_source.retranslate();
     emit refreshRequested();
 }
 

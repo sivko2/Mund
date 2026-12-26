@@ -1,0 +1,194 @@
+<!--
+  Mund help text, language "nl". Translation of help.html, which also describes
+  the structure of this file. Keep the headings and blocks of both in step.
+-->
+<h2>Welkom</h2>
+
+<p style="font-size:16px;"><b>Mund - Windows Protector</b> beschermt uw Windows-computer. Het werkt onopvallend in het systeemvak en controleert voortdurend elk actief proces op misbruik.</p>
+
+<div class="cards">
+<div title="Stalkerware en keyloggers">Programma's die heimelijk vastleggen wat u typt, ziet en doet.</div>
+<div title="Criminele hulpmiddelen">Trojans voor externe toegang, banktrojans en wachtwoorddieven.</div>
+<div title="Imitatie">Valse hulpprogramma's voor ondersteuning op afstand en valse Windows-processen.</div>
+<div title="Monitoring en toezicht">Apps voor werknemersmonitoring, interne dreigingen en school- en ouderlijk toezicht.</div>
+</div>
+
+<p>Het waarschuwt ook voor programma's waarvan de <b>auteur</b> of het <b>gebruikersaccount</b> niet legitiem is.</p>
+
+<div class="callout ok" title="Privé door ontwerp">Alles wordt lokaal op uw computer gecontroleerd. Mund maakt nooit contact met andere servers.</div>
+
+<h2>Pictogram in het systeemvak</h2>
+
+<p>Mund staat in het systeemvak van de taakbalk. <b>Klik</b> op het pictogram om het hoofdvenster te tonen of klik er met de <b>rechtermuisknop</b> op voor het menu:</p>
+
+<div class="defs">
+<div title="Mund openen">Toont het hoofdvenster</div>
+<div title="Instellingen">Wijzigt hoe Mund werkt</div>
+<div title="Help">Opent dit venster</div>
+<div title="Info">Toont de versie en het auteursrecht</div>
+<div title="Afsluiten">Stopt Mund na uw bevestiging</div>
+</div>
+
+<div class="callout tip" title="Tip">Het hoofdvenster sluiten verbergt het alleen; de bescherming blijft actief in het systeemvak.</div>
+
+<div class="callout note" title="Starten bij aanmelden">Mund dat met het installatieprogramma is geïnstalleerd, start bij elke aanmelding met beheerdersrechten. De Microsoft Store-versie start bij het aanmelden nadat u deze eenmaal via het menu Start hebt geopend; schakel dit uit in Taakbeheer onder <i>Opstart-apps</i>.</div>
+
+<div class="callout note" title="Blokkeerpop-up">Wanneer automatisch blokkeren een proces blokkeert, verschijnt er 3 seconden een kleine pop-up net boven de datum en tijd. Klik erop om het hoofdvenster te openen. Zie <i>Blokkeren en vertrouwenslijst</i>.</div>
+
+<h2>Hoofdvenster</h2>
+
+<p>De tabel toont de actieve processen met deze kolommen:</p>
+
+<div class="defs">
+<div title="Service of toepassing">Naam, met een uitroepteken voor het vertrouwen, een klok voor een jonge service, het label <i>service</i> voor Windows-services, <i>opstart</i> voor toepassingen die bij het opstarten of aanmelden starten en <i>geblokkeerd</i> wanneer de firewall het blokkeert</div>
+<div title="Vertrouwen">KRITIEK, VERDACHT, NORMAAL, VERTROUWD</div>
+<div title="Auteur">Bedrijf dat het programma heeft gemaakt</div>
+<div title="Gebruiker">Account waaronder het proces draait</div>
+<div title="Integriteit">Windows-integriteitsniveau (Laag, Gemiddeld, Hoog, Systeem, ...)</div>
+<div title="Verhoogd">Of het met beheerdersrechten draait</div>
+<div title="Geverifieerd">OK wanneer de codehandtekening en het account de controles doorstaan</div>
+<div title="CPU">Processorgebruik sinds de vorige scan</div>
+<div title="Netwerkverkeer">Gegevens verzonden en ontvangen sinds Mund is gestart</div>
+</div>
+
+<h3 style="color:{{accent}};">Tips</h3>
+<ul>
+<li><b>Klik op een kolomkop</b> om erop te sorteren; klik nogmaals om de volgorde om te keren.</li>
+<li><b>Typ in het zoekvak</b> om te filteren op elke kolom of bevinding.</li>
+<li>Vink <b>Alleen belangrijke</b> aan om alleen processen met een uitroepteken (KRITIEK of VERDACHT) of een klok (jonge service) te zien.</li>
+<li>Naast het aantal actieve processen telt de werkbalk de processen met KRITIEK en VERDACHT (rode en gele uitroeptekens), de jonge services per klokkleur (rood, geel, groen), de processen met <i>service</i> en de toepassingen met <i>opstart</i>. Een teller is verborgen zolang hij 0 is; wijs hem aan voor de betekenis.</li>
+<li><b>Wijs een naam aan</b> om bestand, PID, pad, leeftijd, eerste uitvoering, wat het automatisch start en alle bevindingen te zien.</li>
+<li><b>Klik met de rechtermuisknop op een rij</b> om deze te blokkeren, te deblokkeren of op de vertrouwenslijst te zetten.</li>
+<li>Een streepje (<b>—</b>) betekent dat Windows de waarde niet vrijgeeft.</li>
+</ul>
+
+<h3 style="color:{{accent}};">Opstarttoepassingen</h3>
+<p>Een toepassing die geen service is, krijgt het label <i>opstart</i> wanneer Windows haar bij het opstarten of aanmelden start via:</p>
+<ul>
+<li>een registersleutel <b>Run</b>, <b>RunOnce</b> of beleids-Run (per computer of per gebruiker),</li>
+<li>een snelkoppeling of bestand in een <b>Opstartmap</b> (huidige gebruiker of alle gebruikers),</li>
+<li>een ingeschakelde <b>geplande taak</b> met een trigger bij opstarten of aanmelden.</li>
+</ul>
+<p>Items die op de pagina <i>Opstart-apps</i> van Taakbeheer zijn uitgeschakeld, tellen niet mee. Algemene startprogramma's zoals cmd.exe, PowerShell of rundll32.exe krijgen het label nooit, omdat veel niet-verwante processen ze gebruiken.</p>
+
+<div class="callout note" title="Waarom het belangrijk is">Verborgen hulpmiddelen installeren zich zelden als service; ze verstoppen zich in Run-sleutels en geplande taken. Een label <i>opstart</i> bij een programma dat u niet herkent, verdient extra aandacht.</div>
+
+<h2>Vertrouwensniveaus</h2>
+
+<p>Elk proces krijgt een van vier vertrouwensniveaus:</p>
+
+<div class="trust" level="critical" title="KRITIEK"><b>Rood uitroepteken.</b> Stalkerware, criminele hulpmiddelen, imitatie, werknemersmonitoring of ouderlijk toezicht.</div>
+
+<div class="trust" level="suspicious" title="VERDACHT"><b>Geel uitroepteken.</b> De auteur of gebruiker is niet legitiem, bijv. een niet-ondertekend programma met beheerdersrechten, of een programma dat beweert van Microsoft te zijn zonder de handtekening van Microsoft.</div>
+
+<div class="trust" level="normal" title="NORMAAL"><b>Geen teken.</b> Er is niets verdachts gevonden.</div>
+
+<div class="trust" level="trusted" title="VERTROUWD"><b>Op uw vertrouwenslijst.</b> Gaat vóór alle andere niveaus: geen teken, telt niet als belangrijk en wordt nooit geblokkeerd.</div>
+
+<div class="callout tip" title="Goed om te weten">Bevindingen zijn aanwijzingen, geen bewijs. Software die door uw IT-afdeling is geïnstalleerd en in een gebruiksbeleid is vermeld, kan legitiem zijn - zet deze op de vertrouwenslijst.</div>
+
+<h2>Leeftijdsniveaus</h2>
+
+<p>Mund controleert ook <b>wanneer elk proces voor het eerst werd uitgevoerd</b>. Nieuwe software verdient extra aandacht: malware en verborgen hulpmiddelen worden vaak als nieuwe service geïnstalleerd kort voordat ze schade aanrichten.</p>
+
+<div class="defs">
+<div title="BABY">Voor het eerst uitgevoerd binnen 24 uur - <b style="color:#C62828;">rode klok</b> rechts van de naam van een service</div>
+<div title="KIND">Voor het eerst uitgevoerd binnen 72 uur - <b style="color:#E6A800;">gele klok</b></div>
+<div title="TIENER">Voor het eerst uitgevoerd binnen 168 uur (één week) - <b style="color:#2E7D32;">groene klok</b></div>
+<div title="VOLWASSEN">Eerder voor het eerst uitgevoerd - geen klok</div>
+</div>
+
+<p>Klokken worden alleen bij <b>services</b> getoond; de leeftijd van elk proces ziet u als u de naam aanwijst. Een service is zo jong als het jongste onderdeel: het programma of een service die het host.</p>
+
+<div class="callout note" title="Hoe de eerste uitvoering wordt bepaald">Mund onthoudt wanneer het elk programma en elke service voor het eerst zag draaien (opgeslagen in het register onder <code>HKCU\Software\Mund\Mund\FirstRun</code>). Met beheerdersrechten leest het ook de aanmaaktijd van het Windows Prefetch-bestand van het programma, dat Windows bij de eerste uitvoering schrijft. Programma's en services die al aanwezig waren toen Mund begon met bijhouden, gelden als VOLWASSEN, tenzij hun Prefetch-bestand jonger is.</div>
+
+<div class="callout tip" title="Goed om te weten">Een jonge service is niet per se slecht - misschien hebt u die net geïnstalleerd. Controleer de auteur, handtekening en bevindingen; vertrouw de service als u die kent.</div>
+
+<h2>Blokkeren en vertrouwenslijst</h2>
+
+<p><b>Klik met de rechtermuisknop op een rij</b> in de tabel:</p>
+
+<div class="defs">
+<div title="Verkeer blokkeren">Voegt het programma toe aan de blokkeerlijst van de Windows-firewall</div>
+<div title="Verkeer deblokkeren">Verwijdert het weer van de blokkeerlijst</div>
+<div title="Aan vertrouwenslijst toevoegen">Geeft het programma het vertrouwen VERTROUWD, zodat het nooit wordt geblokkeerd, en deblokkeert het als het geblokkeerd is</div>
+<div title="Van vertrouwenslijst verwijderen">Geeft het het vertrouwen terug dat Mund heeft vastgesteld</div>
+<div title="Proces geforceerd beëindigen">Beëindigt het proces direct na uw bevestiging (niet-opgeslagen gegevens gaan verloren)</div>
+</div>
+
+<p>Programma's op de vertrouwenslijst worden niet geblokkeerd door <b>Verkeer blokkeren</b> of door automatisch blokkeren. Een al geblokkeerd programma toevoegen deblokkeert het ook (hiervoor zijn beheerdersrechten nodig). De vertrouwenslijst wordt opgeslagen en bij de volgende start hersteld.</p>
+
+<p><b>Proces geforceerd beëindigen</b> beëindigt nooit Mund zelf of een kritiek Windows-proces. Het beëindigen van een servicehost stopt alle services die deze host. Voor processen van andere gebruikers zijn beheerdersrechten nodig; beveiligde processen kunnen niet worden beëindigd.</p>
+
+<h3 style="color:{{accent}};">Automatisch blokkeren</h3>
+
+<p>Als <b>Automatisch blokkeren</b> is ingeschakeld, blokkeert Mund na elke scan automatisch processen, afhankelijk van <b>Niveau automatisch blokkeren</b>:</p>
+
+<div class="defs">
+<div title="Alleen kritiek">Processen met KRITIEK worden geblokkeerd (standaard)</div>
+<div title="Kritiek en verdacht">Processen met KRITIEK en VERDACHT worden geblokkeerd</div>
+</div>
+
+<div class="callout note" title="Opmerking">Mund zelf, kritieke Windows-processen en programma's op de vertrouwenslijst worden nooit automatisch geblokkeerd. Zet een gemarkeerd proces op de vertrouwenslijst om het permanent te deblokkeren, anders wordt het bij de volgende scan opnieuw geblokkeerd.</div>
+
+<h3 style="color:{{accent}};">Blokkeerpop-up</h3>
+
+<p>Telkens wanneer processen automatisch worden geblokkeerd, verschijnt er 3 seconden een kleine pop-up rechtsonder op het scherm, net boven de datum en tijd:</p>
+
+<div class="defs">
+<div title="Wat wordt getoond">De namen van de geblokkeerde processen met hun uitroeptekens; maximaal drie namen, de rest als <i>en nog N</i></div>
+<div title="Meerdere blokkeringen">Processen die in één scan worden geblokkeerd, delen één pop-up; nieuwe blokkeringen worden toegevoegd zolang deze zichtbaar is</div>
+<div title="Klikken">Opent het hoofdvenster, waar u het proces kunt deblokkeren of vertrouwen</div>
+<div title="Uitschakelen">Vink <b>Blokkeermelding</b> uit in de instellingen</div>
+</div>
+
+<div class="callout tip" title="Goed om te weten">De pop-up krijgt nooit de focus en onderbreekt dus uw typewerk niet. Blokkeren met <b>Verkeer blokkeren</b> in het contextmenu toont geen pop-up.</div>
+
+<h2>Instellingen</h2>
+
+<p>Open <b>Instellingen</b> via het systeemvakmenu of het hoofdvenster. Elke wijziging werkt direct en blijft bewaard voor de volgende start.</p>
+
+<div class="defs">
+<div title="Taal">Taal van Mund; bij de eerste start wordt de taal van Windows gebruikt</div>
+<div title="Bescherming">Indien uit, is de misbruikdetectie gepauzeerd</div>
+<div title="Automatisch blokkeren">Blokkeert gemarkeerde processen automatisch</div>
+<div title="Niveau automatisch blokkeren">Alleen kritiek of Kritiek en verdacht</div>
+<div title="Blokkeermelding">Toont 3 seconden een pop-up wanneer een proces wordt geblokkeerd</div>
+<div title="Vernieuwingsinterval">Pauze tussen twee scans (1 seconde tot 1 minuut)</div>
+<div title="Uitvoeringsprioriteit">Prioriteit van de achtergrondscanner</div>
+<div title="Verborgen starten">Start met alleen het pictogram in het systeemvak</div>
+<div title="Systeeminactiviteitsproces niet tonen">Verbergt de rij met inactieve tijd</div>
+<div title="Windows-processen niet tonen">Verbergt Microsoft-programma's met vertrouwen NORMAAL (standaard uit)</div>
+<div title="Processen zonder verkeer niet tonen">Toont alleen processen die het netwerk gebruiken (standaard uit)</div>
+</div>
+
+<div class="callout tip" title="Altijd zichtbaar">Processen met KRITIEK en VERDACHT worden altijd getoond, wat de opties <i>niet tonen</i> ook aangeven.</div>
+
+<h2>Beheerdersrechten</h2>
+
+<p>Mund draait met beheerdersrechten, zodat het:</p>
+<ul>
+<li>het account, integriteitsniveau en bestand van elk proces kan lezen,</li>
+<li>alle geplande taken kan zien die programma's bij het opstarten of aanmelden starten,</li>
+<li>het netwerkverkeer per proces kan meten,</li>
+<li>regels van de Windows-firewall kan toevoegen en verwijderen.</li>
+</ul>
+
+<div class="callout note" title="Beperkte weergave">Zonder beheerdersrechten tonen sommige waarden een streepje en toont het hoofdvenster <i>Beperkte weergave - zonder beheerdersrechten</i>.</div>
+
+<div class="callout note" title="Microsoft Store-versie">De Microsoft Store-versie draait altijd zonder beheerdersrechten: deze toont en beoordeelt de processen, maar kan geen verkeer blokkeren en meet geen netwerkverkeer. Gebruik het installatieprogramma van Mund voor volledige bescherming.</div>
+
+<h2>Privacy</h2>
+
+<ul>
+<li>Mund verstuurt <b>niets</b> en laadt niets van internet.</li>
+<li>Handtekeningen worden gecontroleerd met de certificaten op uw computer.</li>
+<li>Netwerkverkeer wordt gemeten met een lokale Windows-traceersessie die alleen Mund gebruikt.</li>
+<li>Instellingen, de vertrouwenslijst en tijden van eerste uitvoering worden alleen in uw register opgeslagen onder <code>HKCU\Software\Mund\Mund</code>.</li>
+</ul>
+
+<div class="callout ok" title="Verwijderen">Bij het verwijderen van Mund dat met het installatieprogramma is geïnstalleerd, worden de registersleutel en alle door Mund gemaakte firewallregels verwijderd, zodat geen programma geblokkeerd blijft. Bij installatie van een nieuwe versie wordt eerst de aanwezige verwijderd, maar blijven instellingen, vertrouwenslijst en firewallblokkeringen behouden.</div>
+
+<div class="callout note" title="Microsoft Store-versie">Bij het verwijderen van de Store-versie worden de instellingen, vertrouwenslijst en tijden van eerste uitvoering verwijderd. Deze maakt geen firewallregels en geen aanmeldtaak, dus er blijft niets achter.</div>
+
+<p style="color:{{muted}};">Mund - Windows Protector {{version}} · Pronic Apps, Roman Verhovšek s.p.</p>

@@ -12,7 +12,7 @@
 class QJSEngine;
 class QQmlEngine;
 
-// User settings: protection on/off, auto-blocking on/off, auto-blocking
+// User settings: language of the user interface, protection on/off, auto-blocking on/off, auto-blocking
 // level, block notification on/off, start hidden, hiding the System Idle Process, hiding Windows
 // applications and services, hiding processes without network traffic, and
 // refresh time and runtime priority of the background scanner.
@@ -24,11 +24,14 @@ class AppSettings : public QObject
     QML_ELEMENT
     QML_SINGLETON
 
+    Q_PROPERTY(QStringList languageNames READ languageNames CONSTANT)
+    Q_PROPERTY(int languageIndex READ languageIndex WRITE setLanguageIndex NOTIFY languageIndexChanged)
+    Q_PROPERTY(QString languageCode READ languageCode NOTIFY languageIndexChanged)
     Q_PROPERTY(bool protectionEnabled READ protectionEnabled WRITE setProtectionEnabled
                NOTIFY protectionEnabledChanged)
     Q_PROPERTY(bool autoBlockEnabled READ autoBlockEnabled WRITE setAutoBlockEnabled
                NOTIFY autoBlockEnabledChanged)
-    Q_PROPERTY(QStringList autoBlockLevelNames READ autoBlockLevelNames CONSTANT)
+    Q_PROPERTY(QStringList autoBlockLevelNames READ autoBlockLevelNames NOTIFY languageIndexChanged)
     Q_PROPERTY(int autoBlockLevelIndex READ autoBlockLevelIndex WRITE setAutoBlockLevelIndex
                NOTIFY autoBlockLevelIndexChanged)
     Q_PROPERTY(bool blockNotificationEnabled READ blockNotificationEnabled
@@ -40,8 +43,9 @@ class AppSettings : public QObject
                NOTIFY hideWindowsProcessesChanged)
     Q_PROPERTY(bool hideNoTraffic READ hideNoTraffic WRITE setHideNoTraffic
                NOTIFY hideNoTrafficChanged)
-    Q_PROPERTY(QStringList refreshTimeNames READ refreshTimeNames CONSTANT)
-    Q_PROPERTY(QStringList runtimePriorityNames READ runtimePriorityNames CONSTANT)
+    Q_PROPERTY(QStringList refreshTimeNames READ refreshTimeNames NOTIFY languageIndexChanged)
+    Q_PROPERTY(QStringList runtimePriorityNames READ runtimePriorityNames
+               NOTIFY languageIndexChanged)
     Q_PROPERTY(int refreshTimeIndex READ refreshTimeIndex WRITE setRefreshTimeIndex
                NOTIFY refreshTimeIndexChanged)
     Q_PROPERTY(int runtimePriorityIndex READ runtimePriorityIndex WRITE setRuntimePriorityIndex
@@ -50,6 +54,11 @@ class AppSettings : public QObject
 public:
     static AppSettings *instance();
     static AppSettings *create(QQmlEngine *qml_engine_ptr, QJSEngine *js_engine_ptr);
+
+    QStringList languageNames() const;
+    int languageIndex() const;
+    void setLanguageIndex(int index);
+    QString languageCode() const;
 
     bool protectionEnabled() const;
     void setProtectionEnabled(bool enabled);
@@ -90,6 +99,10 @@ public:
     QThread::Priority threadPriority() const;
 
 signals:
+    // Emitted when the language changes (after it was installed, so texts
+    // read by the receivers are already translated).
+    void languageIndexChanged();
+
     // Emitted when protection is switched on or off.
     void protectionEnabledChanged();
 
@@ -130,6 +143,9 @@ private:
 
     void load();
     void save() const;
+
+    // Index into the language list
+    int m_language_index;
 
     // True when abuse detection runs; false puts it on hold
     bool m_protection_enabled;

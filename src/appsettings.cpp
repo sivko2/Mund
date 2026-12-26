@@ -1,5 +1,7 @@
 #include "appsettings.h"
 
+#include "translation.h"
+
 #include <QQmlEngine>
 #include <QSettings>
 
@@ -67,6 +69,9 @@ constexpr int RUNTIME_PRIORITY_COUNT = static_cast<int>(std::size(RUNTIME_PRIORI
 // Index of the default runtime priority (Lowest)
 constexpr int DEFAULT_RUNTIME_PRIORITY_INDEX = 0;
 
+// Registry value holding the language of the user interface (ISO 639-1 code)
+constexpr char KEY_LANGUAGE[] = "View/Language";
+
 // Registry value holding the Protection setting (true = abuse detection runs)
 constexpr char KEY_PROTECTION_ENABLED[] = "Background/ProtectionEnabled";
 
@@ -107,6 +112,7 @@ constexpr char KEY_RUNTIME_PRIORITY[] = "Background/RuntimePriority";
  */
 AppSettings::AppSettings(QObject *parent_ptr)
     : QObject(parent_ptr),
+      m_language_index(Translation::systemLanguageIndex()),
       m_protection_enabled(DEFAULT_PROTECTION_ENABLED),
       m_auto_block_enabled(DEFAULT_AUTO_BLOCK_ENABLED),
       m_auto_block_level_index(DEFAULT_AUTO_BLOCK_LEVEL_INDEX),
@@ -119,11 +125,13 @@ AppSettings::AppSettings(QObject *parent_ptr)
       m_runtime_priority_index(DEFAULT_RUNTIME_PRIORITY_INDEX)
 {
     load();
+    Translation::install(m_language_index);
 }
 
 /*
  * Returns the single application-wide settings object. The application and
- * organization names must be set before the first call.
+ * organization names must be set before the first call. The first call also
+ * installs the stored language.
  *
  * Returns: Pointer to the settings object (never nullptr).
  */
@@ -152,6 +160,57 @@ AppSettings *AppSettings::create(QQmlEngine *qml_engine_ptr, QJSEngine *js_engin
     QQmlEngine::setObjectOwnership(settings_ptr, QQmlEngine::CppOwnership);
 
     return settings_ptr;
+}
+
+/*
+ * Returns the languages shown in the Settings window.
+ *
+ * Returns: Native language names, matching the language indexes.
+ */
+QStringList AppSettings::languageNames() const
+{
+    return Translation::languageNames();
+}
+
+/*
+ * Returns the selected language of the user interface.
+ *
+ * Returns: Index into languageNames().
+ */
+int AppSettings::languageIndex() const
+{
+    return m_language_index;
+}
+
+/*
+ * Selects the language of the user interface, stores it, installs it and
+ * announces the change (takes effect at once).
+ *
+ * Parameters:
+ * - index: Index into languageNames(); invalid values are ignored.
+ */
+void AppSettings::setLanguageIndex(int index)
+{
+    if (index < 0 || index >= Translation::languageCount() || index == m_language_index)
+    {
+        return;
+    }
+
+    m_language_index = index;
+    save();
+    Translation::install(m_language_index);
+    emit languageIndexChanged();
+    emit settingsChanged();
+}
+
+/*
+ * Returns the code of the selected language, part of the help file name.
+ *
+ * Returns: ISO 639-1 code, for example "sl".
+ */
+QString AppSettings::languageCode() const
+{
+    return Translation::languageCode(m_language_index);
 }
 
 /*
@@ -520,11 +579,24 @@ QThread::Priority AppSettings::threadPriority() const
  * Loads the stored values. Missing or invalid values fall back to the
  * defaults (protection on, auto-blocking on, auto-blocking level Critical
  * only, block notification on, start hidden, System Idle Process, Windows applications and services and
- * processes without traffic hidden, 10 seconds, Lowest).
+ * processes without traffic hidden, 10 seconds, Lowest). On the first run
+ * no language is stored: the language of Windows is taken and stored.
  */
 void AppSettings::load()
 {
     QSettings settings;
+    const int language = Translation::indexOfCode(settings.value(KEY_LANGUAGE).toString());
+
+    if (language >= 0)
+    {
+        m_language_index = language;
+    }
+    else
+    {
+        m_language_index = Translation::systemLanguageIndex();
+        settings.setValue(KEY_LANGUAGE, Translation::languageCode(m_language_index));
+    }
+
     m_protection_enabled = settings.value(KEY_PROTECTION_ENABLED, DEFAULT_PROTECTION_ENABLED).toBool();
     m_auto_block_enabled = settings.value(KEY_AUTO_BLOCK_ENABLED, DEFAULT_AUTO_BLOCK_ENABLED).toBool();
     m_block_notification_enabled = settings.value(KEY_BLOCK_NOTIFICATION_ENABLED,
@@ -578,6 +650,7 @@ void AppSettings::load()
 void AppSettings::save() const
 {
     QSettings settings;
+    settings.setValue(KEY_LANGUAGE, Translation::languageCode(m_language_index));
     settings.setValue(KEY_PROTECTION_ENABLED, m_protection_enabled);
     settings.setValue(KEY_AUTO_BLOCK_ENABLED, m_auto_block_enabled);
     settings.setValue(KEY_AUTO_BLOCK_LEVEL, QString::fromLatin1(AUTO_BLOCK_LEVEL_KEYS[m_auto_block_level_index]));

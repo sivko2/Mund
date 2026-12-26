@@ -7,6 +7,7 @@
 #include <shobjidl.h>
 #include <taskschd.h>
 
+#include <QCoreApplication>
 #include <QDir>
 #include <QDirIterator>
 #include <QFileInfo>
@@ -419,7 +420,8 @@ void readRunKey(StartupSourceMap &sources, HKEY root, const QString &root_name, 
             continue;
         }
 
-        addEntry(sources, command, QStringLiteral("Registry: %1 (%2)").arg(key_name, value_name));
+        addEntry(sources, command, QCoreApplication::translate("StartupEntries",
+                    "Registry: %1 (%2)").arg(key_name, value_name));
     }
 
     RegCloseKey(key);
@@ -468,9 +470,9 @@ QString shortcutTarget(const QString &link_path)
  * - sources: Map that receives the entries.
  * - folder_id: CSIDL_STARTUP (current user) or CSIDL_COMMON_STARTUP (all users).
  * - approved_root: Registry root of the matching StartupApproved key.
- * - folder_name: Folder name shown to the user.
+ * - source_text: Description of the entries (%1 = file name).
  */
-void readStartupFolder(StartupSourceMap &sources, int folder_id, HKEY approved_root, const QString &folder_name)
+void readStartupFolder(StartupSourceMap &sources, int folder_id, HKEY approved_root, const QString &source_text)
 {
     wchar_t folder[MAX_PATH];
 
@@ -498,7 +500,7 @@ void readStartupFolder(StartupSourceMap &sources, int folder_id, HKEY approved_r
         if (!target.isEmpty())
         {
             addEntry(sources, QLatin1Char('"') + target + QLatin1Char('"'),
-                     QStringLiteral("Startup folder (%1): %2").arg(folder_name, file.fileName()));
+                     source_text.arg(file.fileName()));
         }
     }
 }
@@ -508,11 +510,11 @@ void readStartupFolder(StartupSourceMap &sources, int folder_id, HKEY approved_r
  *
  * Parameters:
  * - definition_ptr: Task definition.
- * - trigger_name: Receives "at boot" or "at logon".
+ * - source_text: Receives the description of the entry (%1 = task path).
  *
  * Returns: True when the task has an enabled boot or logon trigger.
  */
-bool hasStartupTrigger(ITaskDefinition *definition_ptr, QString &trigger_name)
+bool hasStartupTrigger(ITaskDefinition *definition_ptr, QString &source_text)
 {
     ComHolder<ITriggerCollection> triggers;
     LONG count = 0;
@@ -536,14 +538,14 @@ bool hasStartupTrigger(ITaskDefinition *definition_ptr, QString &trigger_name)
 
         if (type == TASK_TRIGGER_BOOT)
         {
-            trigger_name = QStringLiteral("at boot");
+            source_text = QCoreApplication::translate("StartupEntries", "Scheduled task at boot: %1");
 
             return true;
         }
 
         if (type == TASK_TRIGGER_LOGON)
         {
-            trigger_name = QStringLiteral("at logon");
+            source_text = QCoreApplication::translate("StartupEntries", "Scheduled task at logon: %1");
 
             return true;
         }
@@ -569,9 +571,9 @@ void readTask(StartupSourceMap &sources, IRegisteredTask *task_ptr)
     }
 
     ComHolder<ITaskDefinition> definition;
-    QString trigger_name;
+    QString source_text;
 
-    if (FAILED(task_ptr->get_Definition(definition.out())) || !hasStartupTrigger(definition.get(), trigger_name))
+    if (FAILED(task_ptr->get_Definition(definition.out())) || !hasStartupTrigger(definition.get(), source_text))
     {
         return;
     }
@@ -612,7 +614,7 @@ void readTask(StartupSourceMap &sources, IRegisteredTask *task_ptr)
             command = QLatin1Char('"') + command + QLatin1Char('"');
         }
 
-        addEntry(sources, command, QStringLiteral("Scheduled task %1: %2").arg(trigger_name, task_path.toString()));
+        addEntry(sources, command, source_text.arg(task_path.toString()));
     }
 }
 
@@ -725,8 +727,10 @@ void StartupEntries::refresh()
 
     if (com_ready)
     {
-        readStartupFolder(sources, CSIDL_STARTUP, HKEY_CURRENT_USER, QStringLiteral("current user"));
-        readStartupFolder(sources, CSIDL_COMMON_STARTUP, HKEY_LOCAL_MACHINE, QStringLiteral("all users"));
+        readStartupFolder(sources, CSIDL_STARTUP, HKEY_CURRENT_USER, QCoreApplication::translate("StartupEntries",
+                    "Startup folder (current user): %1"));
+        readStartupFolder(sources, CSIDL_COMMON_STARTUP, HKEY_LOCAL_MACHINE, QCoreApplication::translate("StartupEntries",
+                    "Startup folder (all users): %1"));
         readScheduledTasks(sources);
     }
 

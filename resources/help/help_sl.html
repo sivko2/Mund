@@ -1,0 +1,194 @@
+<!--
+  Mund help text, language "sl". Translation of help.html, which also describes
+  the structure of this file. Keep the headings and blocks of both in step.
+-->
+<h2>Dobrodošli</h2>
+
+<p style="font-size:16px;"><b>Mund - Windows Protector</b> ščiti vaš računalnik z Windows. Tiho deluje v sistemskem pladnju in neprestano preverja, ali kateri od aktivnih procesov v računalniku pomeni zlorabo.</p>
+
+<div class="cards">
+<div title="Zalezovalska oprema in zapisovalniki tipkanja">Programi, ki na skrivaj beležijo, kaj tipkate, vidite in počnete.</div>
+<div title="Kriminalna orodja">Trojanski konji za oddaljen dostop, bančni trojanski konji in kradljivci gesel.</div>
+<div title="Lažno predstavljanje">Lažna orodja za oddaljeno podporo in lažni procesi Windows.</div>
+<div title="Nadzor in spremljanje">Aplikacije za nadzor zaposlenih, odkrivanje notranjih groženj ter šolski in starševski nadzor.</div>
+</div>
+
+<p>Opozarja tudi na programe, katerih <b>avtor</b> ali <b>uporabniški račun</b> ni legitimen.</p>
+
+<div class="callout ok" title="Zasnovano za zasebnost">Vse se preverja lokalno v vašem računalniku. Mund nikoli ne vzpostavi stika z drugimi strežniki.</div>
+
+<h2>Ikona v pladnju</h2>
+
+<p>Mund najdete v območju za obvestila v opravilni vrstici. <b>Kliknite</b> ikono za prikaz glavnega okna ali jo kliknite z <b>desno tipko</b> za meni:</p>
+
+<div class="defs">
+<div title="Odpri Mund">Prikaže glavno okno</div>
+<div title="Nastavitve">Spremeni delovanje programa Mund</div>
+<div title="Pomoč">Odpre to okno</div>
+<div title="O programu">Prikaže različico in avtorske pravice</div>
+<div title="Izhod">Po potrditvi ustavi Mund</div>
+</div>
+
+<div class="callout tip" title="Nasvet">Zapiranje glavnega okna ga le skrije; zaščita še naprej deluje v pladnju.</div>
+
+<div class="callout note" title="Zagon ob prijavi">Mund, nameščen z namestitvenim programom Mund, se ob vsaki prijavi zažene s skrbniškimi pravicami. Različica iz trgovine Microsoft Store se zažene ob prijavi, potem ko jo enkrat odprete v meniju Start; to izklopite v upravitelju opravil pod <i>Zagonske aplikacije</i>.</div>
+
+<div class="callout note" title="Pojavno okno o blokiranju">Ko samodejno blokiranje blokira proces, se za 3 sekunde tik nad datumom in uro prikaže majhno pojavno okno. Kliknite ga, da odprete glavno okno. Glejte <i>Blokiranje in seznam zaupanja</i>.</div>
+
+<h2>Glavno okno</h2>
+
+<p>Tabela prikazuje aktivne procese s temi stolpci:</p>
+
+<div class="defs">
+<div title="Storitev ali aplikacija">Ime s klicajem glede na zaupanje, uro za mlado storitev, oznako <i>storitev</i> za storitve Windows, oznako <i>zagon</i> za aplikacije, ki se zaženejo ob vklopu ali prijavi, in oznako <i>blokirano</i>, kadar proces blokira požarni zid</div>
+<div title="Zaupanje">KRITIČEN, SUMLJIV, OBIČAJEN, ZAUPANJA VREDEN</div>
+<div title="Avtor">Podjetje, ki je izdelalo program</div>
+<div title="Uporabnik">Račun, pod katerim se proces izvaja</div>
+<div title="Integriteta">Raven integritete Windows (Nizka, Srednja, Visoka, Sistemska, ...)</div>
+<div title="Povišano">Ali se izvaja s skrbniškimi pravicami</div>
+<div title="Preverjeno">OK, ko podpis in račun uspešno prestaneta preverjanje</div>
+<div title="CPU">Uporaba procesorja od prejšnjega pregleda</div>
+<div title="Omrežni promet">Podatki, poslani in prejeti od zagona programa Mund</div>
+</div>
+
+<h3 style="color:{{accent}};">Nasveti</h3>
+<ul>
+<li><b>Kliknite glavo stolpca</b> za razvrščanje po njem; ponovni klik obrne vrstni red.</li>
+<li><b>Vpišite besedilo v iskalno polje</b> za filtriranje po poljubnem stolpcu ali ugotovitvi.</li>
+<li>Označite <b>Samo pomembni</b>, da vidite le procese s klicajem (KRITIČEN ali SUMLJIV) ali uro (mlada storitev).</li>
+<li>Poleg števila aktivnih procesov orodna vrstica šteje procese KRITIČEN in SUMLJIV (rdeči in rumeni klicaji), mlade storitve po barvi ure (rdeča, rumena, zelena), procese z oznako <i>storitev</i> in aplikacije z oznako <i>zagon</i>. Števec je skrit, dokler je 0; pomen vidite, ko nanj pokažete z miško.</li>
+<li><b>Pokažite na ime</b> za prikaz datoteke, PID, poti, starosti, prvega zagona, načina samodejnega zagona in vseh ugotovitev.</li>
+<li><b>Z desno tipko kliknite vrstico</b>, da proces blokirate, odblokirate ali dodate na seznam zaupanja.</li>
+<li>Pomišljaj (<b>—</b>) pomeni, da Windows vrednosti ne razkrije.</li>
+</ul>
+
+<h3 style="color:{{accent}};">Zagonske aplikacije</h3>
+<p>Aplikacija, ki ni storitev, dobi oznako <i>zagon</i>, kadar jo Windows ob vklopu ali prijavi zažene prek:</p>
+<ul>
+<li>ključa registra <b>Run</b>, <b>RunOnce</b> ali Run v pravilniku (za računalnik ali uporabnika),</li>
+<li>bližnjice ali datoteke v <b>zagonski mapi</b> (trenutni uporabnik ali vsi uporabniki),</li>
+<li>omogočenega <b>načrtovanega opravila</b> s sprožilcem ob vklopu ali prijavi.</li>
+</ul>
+<p>Vnosi, ki so v upravitelju opravil na strani <i>Zagonske aplikacije</i> izklopljeni, ne štejejo. Splošni zaganjalniki, kot so cmd.exe, PowerShell ali rundll32.exe, oznake nikoli ne dobijo, ker jih uporablja veliko nepovezanih procesov.</p>
+
+<div class="callout note" title="Zakaj je to pomembno">Prikrita orodja se redko namestijo kot storitve; raje se skrijejo v ključe Run in načrtovana opravila. Oznaka <i>zagon</i> pri programu, ki ga ne prepoznate, si zasluži podrobnejši pogled.</div>
+
+<h2>Ravni zaupanja</h2>
+
+<p>Vsak proces dobi eno od štirih ravni zaupanja:</p>
+
+<div class="trust" level="critical" title="KRITIČEN"><b>Rdeč klicaj.</b> Zalezovalska programska oprema, kriminalna orodja, lažno predstavljanje, nadzor zaposlenih ali starševski nadzor.</div>
+
+<div class="trust" level="suspicious" title="SUMLJIV"><b>Rumen klicaj.</b> Avtor ali uporabnik ni legitimen, npr. nepodpisan program s skrbniškimi pravicami ali program, ki se predstavlja kot Microsoftov, a nima Microsoftovega podpisa.</div>
+
+<div class="trust" level="normal" title="OBIČAJEN"><b>Brez oznake.</b> Nič sumljivega ni bilo najdeno.</div>
+
+<div class="trust" level="trusted" title="ZAUPANJA VREDEN"><b>Na vašem seznamu zaupanja.</b> Preglasi vse druge ravni: brez oznake, ne šteje kot pomemben in ni nikoli blokiran.</div>
+
+<div class="callout tip" title="Dobro je vedeti">Ugotovitve so namigi, ne dokazi. Programska oprema, ki jo je namestil vaš oddelek IT in je razkrita v pravilniku o uporabi, je lahko legitimna - dodajte jo na seznam zaupanja.</div>
+
+<h2>Starostne ravni</h2>
+
+<p>Mund preveri tudi, <b>kdaj je bil vsak proces prvič zagnan</b>. Nova programska oprema si zasluži podrobnejši pogled: zlonamerna programska oprema in prikrita orodja se pogosto namestijo kot nova storitev, tik preden začnejo škodovati.</p>
+
+<div class="defs">
+<div title="DOJENČEK">Prvi zagon v zadnjih 24 urah - <b style="color:#C62828;">rdeča ura</b> desno od imena storitve</div>
+<div title="OTROK">Prvi zagon v zadnjih 72 urah - <b style="color:#E6A800;">rumena ura</b></div>
+<div title="NAJSTNIK">Prvi zagon v zadnjih 168 urah (en teden) - <b style="color:#2E7D32;">zelena ura</b></div>
+<div title="ODRASEL">Prvi zagon pred tem - brez ure</div>
+</div>
+
+<p>Ure so prikazane samo pri <b>storitvah</b>; starost vsakega procesa vidite, ko pokažete na njegovo ime. Storitev je stara toliko kot njen najmlajši del: njen program ali katera koli storitev, ki jo gosti.</p>
+
+<div class="callout note" title="Kako se določi prvi zagon">Mund si zapomni, kdaj je vsak program in storitev prvič videl delovati (shranjeno v registru pod <code>HKCU\Software\Mund\Mund\FirstRun</code>). S skrbniškimi pravicami prebere tudi čas nastanka datoteke Windows Prefetch, ki jo Windows zapiše ob prvem zagonu programa. Programi in storitve, ki so obstajali že, ko je Mund začel beležiti, štejejo kot ODRASEL, razen če je njihova datoteka Prefetch novejša.</div>
+
+<div class="callout tip" title="Dobro je vedeti">Mlada storitev sama po sebi ni slaba - morda ste jo pravkar namestili. Preverite njenega avtorja, podpis in ugotovitve; če jo poznate, ji zaupajte.</div>
+
+<h2>Blokiranje in seznam zaupanja</h2>
+
+<p><b>Z desno tipko kliknite vrstico</b> v tabeli:</p>
+
+<div class="defs">
+<div title="Blokiraj promet">Doda program na seznam blokiranih v požarnem zidu Windows</div>
+<div title="Odblokiraj promet">Znova ga odstrani s seznama blokiranih</div>
+<div title="Dodaj na seznam zaupanja">Programu dodeli zaupanje ZAUPANJA VREDEN, zato ni nikoli blokiran, in ga odblokira, če je blokiran</div>
+<div title="Odstrani s seznama zaupanja">Vrne mu zaupanje, ki ga je zaznal Mund</div>
+<div title="Prisilno končaj proces">Po potrditvi takoj konča proces (neshranjeni podatki se izgubijo)</div>
+</div>
+
+<p>Programov na seznamu zaupanja ne blokira niti <b>Blokiraj promet</b> niti samodejno blokiranje. Če dodate že blokiran program, se ta tudi odblokira (za to so potrebne skrbniške pravice). Seznam zaupanja se shrani in ob naslednjem zagonu obnovi.</p>
+
+<p><b>Prisilno končaj proces</b> nikoli ne konča programa Mund ali kritičnega procesa Windows. Končanje gostitelja storitev ustavi vse storitve, ki jih gosti. Za procese drugih uporabnikov so potrebne skrbniške pravice; zaščitenih procesov ni mogoče končati.</p>
+
+<h3 style="color:{{accent}};">Samodejno blokiranje</h3>
+
+<p>Ko je <b>Samodejno blokiranje</b> vklopljeno, Mund po vsakem pregledu samodejno blokira procese glede na nastavitev <b>Raven samodejnega blokiranja</b>:</p>
+
+<div class="defs">
+<div title="Samo kritični">Blokirani so procesi KRITIČEN (privzeto)</div>
+<div title="Kritični in sumljivi">Blokirani so procesi KRITIČEN in SUMLJIV</div>
+</div>
+
+<div class="callout note" title="Opomba">Mund, kritični procesi Windows in programi na seznamu zaupanja niso nikoli samodejno blokirani. Če želite označen proces trajno odblokirati, ga dodajte na seznam zaupanja (s tem se odblokira), sicer bo ob naslednjem pregledu znova blokiran.</div>
+
+<h3 style="color:{{accent}};">Pojavno okno o blokiranju</h3>
+
+<p>Vsakič, ko so procesi samodejno blokirani, se za 3 sekunde v spodnjem desnem kotu zaslona, tik nad datumom in uro, prikaže majhno pojavno okno:</p>
+
+<div class="defs">
+<div title="Kaj prikazuje">Imena blokiranih procesov s klicaji; največ tri imena, preostala kot <i>in še N</i></div>
+<div title="Več blokiranj">Procesi, blokirani v enem pregledu, si delijo eno pojavno okno; nova blokiranja se dodajo, dokler je prikazano</div>
+<div title="Klik">Odpre glavno okno, kjer lahko proces odblokirate ali mu zaupate</div>
+<div title="Izklop">Počistite <b>Obvestilo o blokiranju</b> v nastavitvah</div>
+</div>
+
+<div class="callout tip" title="Dobro je vedeti">Pojavno okno nikoli ne prevzame fokusa, zato ne moti tipkanja. Blokiranje z ukazom <b>Blokiraj promet</b> v priročnem meniju ne prikaže pojavnega okna.</div>
+
+<h2>Nastavitve</h2>
+
+<p>Odprite <b>Nastavitve</b> v meniju pladnja ali glavnem oknu. Vsaka sprememba začne veljati takoj in se ohrani za naslednji zagon.</p>
+
+<div class="defs">
+<div title="Jezik">Jezik programa Mund; ob prvem zagonu se uporabi jezik sistema Windows</div>
+<div title="Zaščita">Ko je izklopljena, je zaznavanje zlorab zaustavljeno</div>
+<div title="Samodejno blokiranje">Samodejno blokira označene procese</div>
+<div title="Raven samodejnega blokiranja">Samo kritični ali Kritični in sumljivi</div>
+<div title="Obvestilo o blokiranju">Za 3 sekunde prikaže pojavno okno, ko je proces blokiran</div>
+<div title="Čas osveževanja">Premor med dvema pregledoma (od 1 sekunde do 1 minute)</div>
+<div title="Prednost izvajanja">Prednost pregledovalnika v ozadju</div>
+<div title="Skrit zagon">Zagon samo z ikono v pladnju</div>
+<div title="Ne prikaži nedejavnega procesa sistema">Skrije vrstico s časom nedejavnosti</div>
+<div title="Ne prikaži procesov Windows">Skrije Microsoftove programe z zaupanjem OBIČAJEN (privzeto izklopljeno)</div>
+<div title="Ne prikaži procesov brez prometa">Prikaže samo procese, ki uporabljajo omrežje (privzeto izklopljeno)</div>
+</div>
+
+<div class="callout tip" title="Vedno vidno">Procesi KRITIČEN in SUMLJIV so vedno prikazani, ne glede na možnosti <i>Ne prikaži</i>.</div>
+
+<h2>Skrbniške pravice</h2>
+
+<p>Mund deluje s skrbniškimi pravicami, da lahko:</p>
+<ul>
+<li>prebere račun, raven integritete in datoteko vsakega procesa,</li>
+<li>vidi vsa načrtovana opravila, ki zaženejo programe ob vklopu ali prijavi,</li>
+<li>meri omrežni promet posameznih procesov,</li>
+<li>dodaja in odstranjuje pravila požarnega zidu Windows.</li>
+</ul>
+
+<div class="callout note" title="Omejen pogled">Brez skrbniških pravic nekatere vrednosti prikazujejo pomišljaj, glavno okno pa <i>Omejen pogled - brez skrbniških pravic</i>.</div>
+
+<div class="callout note" title="Različica iz trgovine Microsoft Store">Različica iz trgovine Microsoft Store vedno deluje brez skrbniških pravic: prikaže in oceni procese, ne more pa blokirati prometa in ne meri omrežnega prometa. Za popolno zaščito uporabite namestitveni program Mund.</div>
+
+<h2>Zasebnost</h2>
+
+<ul>
+<li>Mund <b>ničesar</b> nikamor ne pošilja in ničesar ne nalaga z interneta.</li>
+<li>Podpisi se preverjajo s potrdili, shranjenimi v vašem računalniku.</li>
+<li>Omrežni promet se meri z zasebno, lokalno sejo sledenja Windows.</li>
+<li>Nastavitve, seznam zaupanja in časi prvih zagonov so shranjeni samo v vašem registru pod <code>HKCU\Software\Mund\Mund</code>.</li>
+</ul>
+
+<div class="callout ok" title="Odstranitev">Odstranitev programa Mund, nameščenega z namestitvenim programom, izbriše njegov ključ registra in vsa pravila požarnega zidu, ki jih je ustvaril, zato noben program ne ostane blokiran. Namestitev nove različice najprej odstrani že nameščeno, vendar ohrani nastavitve, seznam zaupanja in blokade v požarnem zidu.</div>
+
+<div class="callout note" title="Različica iz trgovine Microsoft Store">Odstranitev različice iz trgovine izbriše njene nastavitve, seznam zaupanja in čase prvih zagonov. Ne ustvari pravil požarnega zidu niti opravila ob prijavi, zato za njo ne ostane nič.</div>
+
+<p style="color:{{muted}};">Mund - Windows Protector {{version}} · Pronic Apps, Roman Verhovšek s.p.</p>

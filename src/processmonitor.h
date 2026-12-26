@@ -104,6 +104,9 @@ private:
     // Time since the startup entries were last read
     QElapsedTimer m_startup_timer;
 
+    // Language the startup entries were described in (-1 before the first read)
+    int m_startup_language = -1;
+
     // Process identifier of Mund itself
     quint32 m_own_pid;
 

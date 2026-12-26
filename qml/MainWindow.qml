@@ -196,7 +196,21 @@ ApplicationWindow {
         width: Math.min(460, window.width - 40)
         modal: true
         title: qsTr("Kill process")
-        standardButtons: Dialog.Yes | Dialog.No
+        // Own buttons: Qt has no translations of its standard buttons for
+        // several languages of Mund
+        footer: DialogButtonBox {
+            Button {
+                text: qsTr("Yes")
+                flat: true
+                DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
+            }
+            Button {
+                id: killNoButton
+                text: qsTr("No")
+                flat: true
+                DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
+            }
+        }
 
         Label {
             width: parent.width
@@ -210,13 +224,7 @@ ApplicationWindow {
         }
 
         // No is the default, so Enter does not kill by accident.
-        onOpened: {
-            const noButton = killDialog.standardButton(Dialog.No);
-
-            if (noButton) {
-                noButton.forceActiveFocus();
-            }
-        }
+        onOpened: killNoButton.forceActiveFocus()
         onAccepted: window.showActionResult(ProcessModel.killProcess(killDialog.pid))
     }
 
@@ -245,7 +253,7 @@ ApplicationWindow {
                     font.bold: true
                 }
                 Label {
-                    text: qsTr("Windows Protector  ·  %1").arg(AppInfo.versionText)
+                    text: "Windows Protector  ·  " + AppInfo.versionText
                     color: Theme.textMuted
                 }
             }
@@ -445,7 +453,11 @@ ApplicationWindow {
             TextField {
                 id: searchField
                 placeholderText: qsTr("Search name, author, user, finding…")
-                Layout.preferredWidth: 260
+                // Shrinks in a narrow window when translated texts are long
+                Layout.fillWidth: true
+                Layout.minimumWidth: 160
+                Layout.preferredWidth: 320
+                Layout.maximumWidth: 320
                 text: ProcessModel.filterText
                 onTextEdited: ProcessModel.filterText = text
             }
@@ -503,6 +515,7 @@ ApplicationWindow {
                             layoutDirection: headerCell.numeric ? Qt.RightToLeft : Qt.LeftToRight
 
                             Label {
+                                id: headerLabel
                                 text: headerCell.display
                                 color: Theme.text
                                 font.bold: true
@@ -530,6 +543,11 @@ ApplicationWindow {
                         TapHandler {
                             onTapped: ProcessModel.sortByColumn(headerCell.column)
                         }
+
+                        // Full name when the column is too narrow for it
+                        ToolTip.visible: headerHover.hovered && headerLabel.truncated
+                        ToolTip.delay: 300
+                        ToolTip.text: headerCell.display
                     }
                 }
 
@@ -820,7 +838,7 @@ ApplicationWindow {
                 Layout.fillWidth: true
             }
             Button {
-                text: qsTr("Setting...")
+                text: qsTr("Settings...")
                 onClicked: window.settingsRequested()
             }
             Button {
