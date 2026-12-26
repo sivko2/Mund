@@ -11,7 +11,9 @@ added in upcoming versions.
 Made by **Pronic Apps, Roman Verhovšek s.p.**
 
 The user interface uses the Qt Quick Controls **Material** style and follows the
-Windows light/dark setting.
+Windows light/dark setting. It is translated into all **24 official languages of
+the European Union**; the first run uses the language of Windows (English if it is
+not an EU language) and the language can be changed in *Settings*.
 
 Current version: **v1.2** (full version text: `v<MAJOR>.<MINOR>-b<BUILDRUN>`, e.g. `v1.2-b17`).
 
@@ -30,7 +32,7 @@ Tray icon:
 | Double-click / click the icon | Opens the main window |
 | Right-click → **Open Mund** | Opens the main window |
 | Right-click → **Settings...** | Modal settings window (see below) |
-| Right-click → **Help...** | Modal help window: header with logo, "Windows Protector" and version, contents list on the left, help sections as cards on the right (welcome, tray icon, main window, trust levels, youth levels, blocking and trust list, settings, administrator rights, privacy). The text is HTML built into the application (`resources/help/help.html`); callouts, feature tiles, striped name/description lists and trust badges are drawn as styled components and follow the light/dark theme |
+| Right-click → **Help...** | Modal help window: header with logo, "Windows Protector" and version, contents list on the left, help sections as cards on the right (welcome, tray icon, main window, trust levels, youth levels, blocking and trust list, settings, administrator rights, privacy). The text is HTML built into the application (`resources/help/help.html`, translations `help_<code>.html`) and shown in the language of Mund; callouts, feature tiles, striped name/description lists and trust badges are drawn as styled components and follow the light/dark theme |
 | Right-click → **About...** | Modal about dialog, title `Mund - Windows Protector v1.2-b<BUILDRUN>`: Mund logo, version, Qt version, small Pronic Apps logo and copyright |
 | Right-click → **Exit** | Modal YES/NO confirmation, then Mund quits |
 | Block popup | When auto-blocking blocks processes and *Block notification* is on, a 3-second popup appears above the taskbar date/time naming the blocked processes; clicking it opens the main window |
@@ -342,7 +344,7 @@ in step with what Mund reads and stores.
 | Inno Setup 6 | 6.x | only for the installer |
 | Windows 11 SDK | 10.0.22000+ (`makeappx`, `signtool`) | only for the MSIX package and signing |
 
-Qt modules: Quick, QuickControls2, Widgets, Network (only to block network access, see Privacy), Svg (Svg is only used by the icon tool).
+Qt modules: Quick, QuickControls2, Widgets, Network (only to block network access, see Privacy), Svg (Svg is only used by the icon tool), LinguistTools (compiles the translations).
 Windows libraries (part of MinGW): `version` (executable version resources),
 `advapi32` (service control manager, process tokens, ETW), `wintrust` and
 `crypt32` (signature verification), `wtsapi32` (session list of process
@@ -382,6 +384,7 @@ Output: `build\Release\Mund.exe`.
 | `installer` | Builds the app, deploys the Qt runtime and creates `build\Release\installer\MundSetup-v1.2-b<N>.exe` |
 | `msix` | Builds the app, deploys the Qt runtime and creates the MSIX package `build\Release\installer\Mund-v1.2-b<N>.msix` (see [MSIX package](#msix-package)) |
 | `icons` | Regenerates the PNG icons and `mund.ico` from `resources/icons/mund.svg`, and the MSIX logos in `resources/msix` |
+| `update_translations` | Refreshes `translations/mund_<code>.ts` from the texts in the C++ and QML sources (new texts must then be translated) |
 
 ```powershell
 cmake --build build\Release --target installer
@@ -466,7 +469,7 @@ Differences from the Inno Setup installer:
 - The version is shown in the About dialog and stored in the `.exe` file
   properties and the installer name.
 - Released installers are kept in `installables/` (current:
-  `installables/MundSetup-v1.1-b210.exe`).
+  `installables/MundSetup-v1.2-b211.exe`).
 
 ---
 
